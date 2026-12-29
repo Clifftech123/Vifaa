@@ -1,52 +1,28 @@
 namespace Vifaa;
 
 /// <summary>
-/// Configuration options for automatic retry policies.
-/// Provides sensible defaults for transient failure handling.
+/// How the Azure SDK retries a request that failed for a passing reason. The wait grows after each attempt.
 /// </summary>
 public class RetryOptions {
-    /// <summary>
-    /// Gets or sets the maximum number of retry attempts.
-    /// Default is 3 retries.
-    /// </summary>
+    /// <summary>The number of retries after the first attempt. The default is 3.</summary>
     public int MaxRetryAttempts { get; set; } = 3;
 
-    /// <summary>
-    /// Gets or sets the initial delay between retries.
-    /// Default is 1 second.
-    /// </summary>
+    /// <summary>The wait before the first retry. The default is 1 second.</summary>
     public TimeSpan InitialDelay { get; set; } = TimeSpan.FromSeconds(1);
 
-    /// <summary>
-    /// Gets or sets the maximum delay between retries.
-    /// Default is 30 seconds.
-    /// </summary>
+    /// <summary>The longest wait between two attempts. The default is 30 seconds.</summary>
     public TimeSpan MaxDelay { get; set; } = TimeSpan.FromSeconds(30);
 
-    /// <summary>
-    /// Gets or sets whether retry is enabled.
-    /// Default is true (automatic retries enabled).
-    /// </summary>
+    /// <summary>Whether failed requests are retried at all. The default is <c>true</c>.</summary>
     public bool Enabled { get; set; } = true;
 
-    /// <summary>
-    /// Creates retry options with default settings (recommended for most scenarios).
-    /// - 3 retry attempts
-    /// - Exponential backoff starting at 1 second
-    /// - Maximum 30 second delay
-    /// </summary>
+    /// <summary>A new instance with 3 retries, starting at 1 second. It suits most applications.</summary>
     public static RetryOptions Default => new RetryOptions();
 
-    /// <summary>
-    /// Creates retry options with no retries (for scenarios where immediate failure is preferred).
-    /// </summary>
+    /// <summary>A new instance that never retries, so a failure is reported at once.</summary>
     public static RetryOptions None => new RetryOptions { Enabled = false };
 
-    /// <summary>
-    /// Creates aggressive retry options (for critical operations).
-    /// - 5 retry attempts
-    /// - Shorter delays
-    /// </summary>
+    /// <summary>A new instance with 5 retries, starting at half a second and waiting at most 10 seconds.</summary>
     public static RetryOptions Aggressive => new RetryOptions {
         MaxRetryAttempts = 5,
         InitialDelay = TimeSpan.FromMilliseconds(500),
@@ -54,9 +30,11 @@ public class RetryOptions {
     };
 
     /// <summary>
-    /// Validates that the retry limits make sense
+    /// The <see cref="Validate"/> operation checks that the limits make sense.
     /// </summary>
-    /// <exception cref="ArgumentException">Thrown when a limit is negative, or MaxDelay is shorter than InitialDelay</exception>
+    /// <exception cref="ArgumentException">
+    /// A limit is negative, or <see cref="MaxDelay"/> is shorter than <see cref="InitialDelay"/>.
+    /// </exception>
     public void Validate() {
         if (MaxRetryAttempts < 0) throw new ArgumentException("Retry attempts cannot be negative.", nameof(MaxRetryAttempts));
         if (InitialDelay < TimeSpan.Zero) throw new ArgumentException("The initial delay cannot be negative.", nameof(InitialDelay));

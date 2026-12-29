@@ -35,13 +35,13 @@ internal static class StorageClientFactory {
 
         // A connection string carries its own address and credential.
         if (!string.IsNullOrWhiteSpace(storage.ConnectionString))
-            return fromConnectionString(storage.ConnectionString, clientOptions);
+            return fromConnectionString(storage.ConnectionString!, clientOptions);
 
-        var endpoint = storage.ServiceUri ?? GetDefaultEndpoint(storage.AccountName, service);
+        var endpoint = storage.ServiceUri ?? GetDefaultEndpoint(storage.AccountName!, service);
 
         return string.IsNullOrWhiteSpace(storage.SasToken)
-            ? fromAccountKey(endpoint, storage.AccountName, storage.AccountKey, clientOptions)
-            : fromSasToken(endpoint, new AzureSasCredential(storage.SasToken.TrimStart('?')), clientOptions);
+            ? fromAccountKey(endpoint, storage.AccountName!, storage.AccountKey!, clientOptions)
+            : fromSasToken(endpoint, new AzureSasCredential(storage.SasToken!.TrimStart('?')), clientOptions);
     }
 
     private static Uri GetDefaultEndpoint(string accountName, StorageService service) =>

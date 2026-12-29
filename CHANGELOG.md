@@ -23,6 +23,8 @@ Notable changes to Vifaa. Versions follow [Semantic Versioning](https://semver.o
 
 - The Blob SAS overloads that took the Azure SDK permissions type.
 - Blobs: clearer names and a smaller API. See `docs/migration.md`.
+- `VifaaBuilder.AddClient`, which no package used. `VifaaRegistration` is now `VifaaServiceCollectionExtensions`.
+- The setters of `AzureStorageException.StatusCode` and `ErrorCode`.
 - `AzureStorageFactory` and `IStorageFactory`, replaced by `AddVifaa(options => ...)`, which configures every storage client in one place.
 
 ### Fixed

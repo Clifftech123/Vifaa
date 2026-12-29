@@ -1,42 +1,39 @@
+using System.Text.RegularExpressions;
+
 namespace Vifaa;
 
 /// <summary>
-/// Configuration options for Azure Storage services.
-/// Supports three authentication methods:
-/// 1. Connection String (takes precedence)
-/// 2. Account Name + Account Key
-/// 3. Account Name + SAS Token
+/// How to reach a storage account. Give a connection string, or an account name with either an account key
+/// or a SAS token.
 /// </summary>
+/// <remarks>
+/// Keys, tokens and connection strings are secrets. Keep them out of source control.
+/// </remarks>
 public class StorageOptions {
-    /// <summary>
-    /// Azure Storage account name
-    /// </summary>
-    public string AccountName { get; set; }
+    /// <summary>The name of the storage account.</summary>
+    public string? AccountName { get; set; }
+
+    /// <summary>The account key. Set this or <see cref="SasToken"/>, not both.</summary>
+    public string? AccountKey { get; set; }
+
+    /// <summary>The connection string. When it is set, the other settings are not used.</summary>
+    public string? ConnectionString { get; set; }
 
     /// <summary>
-    /// Azure Storage account key for shared key authentication
+    /// Optional. The HTTPS address of one service, such as a private endpoint. The public address of the
+    /// account is used when this is not set.
     /// </summary>
-    public string AccountKey { get; set; }
+    public Uri? ServiceUri { get; set; }
+
+    /// <summary>A shared access signature (SAS) token. Set this or <see cref="AccountKey"/>, not both.</summary>
+    public string? SasToken { get; set; }
 
     /// <summary>
-    /// Connection string for Azure Storage (takes precedence over other authentication methods)
+    /// The <see cref="Validate"/> operation checks that the settings are complete and safe to use.
     /// </summary>
-    public string ConnectionString { get; set; }
-
-    /// <summary>
-    /// Custom service URI for Azure Storage (optional)
-    /// </summary>
-    public Uri ServiceUri { get; set; }
-
-    /// <summary>
-    /// SAS (Shared Access Signature) token for authentication
-    /// </summary>
-    public string SasToken { get; set; }
-
-    /// <summary>
-    /// Validates that the storage options are correctly configured with proper authentication
-    /// </summary>
-    /// <exception cref="ArgumentException">Thrown when configuration is invalid</exception>
+    /// <exception cref="ArgumentException">
+    /// A setting is missing or invalid, both a key and a token are set, or the address is not a plain HTTPS address.
+    /// </exception>
     public void Validate() {
         if (!string.IsNullOrWhiteSpace(ConnectionString)) {
             return; // Connection string authentication is sufficient
@@ -47,18 +44,24 @@ public class StorageOptions {
             ServiceUri.UserInfo.Length != 0 || ServiceUri.Query.Length != 0 || ServiceUri.Fragment.Length != 0))
             throw new ArgumentException("Use a trusted HTTPS service endpoint without embedded credentials.", nameof(ServiceUri));
 
-        if (ServiceUri == null && !System.Text.RegularExpressions.Regex.IsMatch(AccountName, @"^[a-z0-9]{3,24}\z"))
+        if (ServiceUri == null && !Regex.IsMatch(AccountName!, @"^[a-z0-9]{3,24}\z"))
             throw new ArgumentException("Invalid storage account name.", nameof(AccountName));
         if (string.IsNullOrWhiteSpace(AccountKey) == string.IsNullOrWhiteSpace(SasToken))
             throw new ArgumentException("Choose either a shared key or a SAS token.");
     }
 
     /// <summary>
-    /// Creates a storage options instance from a connection string
+    /// Creates settings that connect with a connection string.
     /// </summary>
-    /// <param name="connectionString">The connection string for Azure Storage</param>
-    /// <returns>A StorageOptions instance configured with the provided connection string</returns>
-    /// <exception cref="ArgumentException">Thrown when connectionString is null or empty</exception>
+    /// <param name="connectionString">
+    /// The connection string of the storage account.
+    /// </param>
+    /// <returns>
+    /// A new <see cref="StorageOptions"/> with those values.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// A value is <c>null</c>, empty or white space.
+    /// </exception>
     public static StorageOptions CreateFromConnectionString(string connectionString) {
         Guard.NotBlank(connectionString, nameof(connectionString));
 
@@ -68,12 +71,20 @@ public class StorageOptions {
     }
 
     /// <summary>
-    /// Creates a storage options instance from account name and key
+    /// Creates settings that connect with the account key.
     /// </summary>
-    /// <param name="accountName">The Azure Storage account name</param>
-    /// <param name="accountKey">The Azure Storage account key</param>
-    /// <returns>A StorageOptions instance configured with the provided account name and key</returns>
-    /// <exception cref="ArgumentException">Thrown when accountName or accountKey is null or empty</exception>
+    /// <param name="accountName">
+    /// The name of the storage account.
+    /// </param>
+    /// <param name="accountKey">
+    /// The account key.
+    /// </param>
+    /// <returns>
+    /// A new <see cref="StorageOptions"/> with those values.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// A value is <c>null</c>, empty or white space.
+    /// </exception>
     public static StorageOptions CreateFromAccountKey(string accountName, string accountKey) {
         Guard.NotBlank(accountName, nameof(accountName));
         Guard.NotBlank(accountKey, nameof(accountKey));
@@ -85,12 +96,20 @@ public class StorageOptions {
     }
 
     /// <summary>
-    /// Creates a storage options instance from account name and SAS token
+    /// Creates settings that connect with a SAS token.
     /// </summary>
-    /// <param name="accountName">The Azure Storage account name</param>
-    /// <param name="sasToken">The SAS (Shared Access Signature) token</param>
-    /// <returns>A StorageOptions instance configured with the provided account name and SAS token</returns>
-    /// <exception cref="ArgumentException">Thrown when accountName or sasToken is null or empty</exception>
+    /// <param name="accountName">
+    /// The name of the storage account.
+    /// </param>
+    /// <param name="sasToken">
+    /// The SAS token, with or without the leading question mark.
+    /// </param>
+    /// <returns>
+    /// A new <see cref="StorageOptions"/> with those values.
+    /// </returns>
+    /// <exception cref="ArgumentException">
+    /// A value is <c>null</c>, empty or white space.
+    /// </exception>
     public static StorageOptions CreateFromSasToken(string accountName, string sasToken) {
         Guard.NotBlank(accountName, nameof(accountName));
         Guard.NotBlank(sasToken, nameof(sasToken));

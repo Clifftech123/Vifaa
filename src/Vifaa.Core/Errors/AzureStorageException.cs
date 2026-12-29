@@ -1,49 +1,48 @@
 namespace Vifaa;
 
 /// <summary>
-/// Custom exception for Azure Storage operations
+/// Thrown when a request to Azure Storage fails. The original error is kept as the inner exception.
 /// </summary>
 public class AzureStorageException : Exception {
     /// <summary>
-    /// HTTP status code from the Azure Storage service
+    /// The HTTP status of the response, such as 404. It is 0 when Azure could not be reached and
+    /// <c>null</c> when no request was involved.
     /// </summary>
-    public int? StatusCode { get; set; }
+    public int? StatusCode { get; }
 
-    /// <summary>
-    /// Azure Storage error code
-    /// </summary>
-    public string ErrorCode { get; set; }
+    /// <summary>The Azure error code, such as <c>BlobNotFound</c>, when Azure sent one.</summary>
+    public string? ErrorCode { get; }
 
-    /// <summary>
-    /// Creates a new instance of AzureStorageException
-    /// </summary>
+    /// <summary>Creates the exception with a message.</summary>
+    /// <param name="message">What failed.</param>
     public AzureStorageException(string message) : base(message) {
     }
 
-    /// <summary>
-    /// Creates a new instance of AzureStorageException with inner exception
-    /// </summary>
-    public AzureStorageException(string message, Exception innerException)
+    /// <summary>Creates the exception with a message and the error that caused it.</summary>
+    /// <param name="message">What failed.</param>
+    /// <param name="innerException">The error that caused the failure.</param>
+    public AzureStorageException(string message, Exception? innerException)
         : base(message, innerException) {
     }
 
-    /// <summary>
-    /// Creates a new instance of AzureStorageException with error details
-    /// </summary>
-    public AzureStorageException(string message, string errorCode, int? statusCode = null)
+    /// <summary>Creates the exception with the details Azure returned.</summary>
+    /// <param name="message">What failed.</param>
+    /// <param name="errorCode">The Azure error code.</param>
+    /// <param name="statusCode">The HTTP status of the response.</param>
+    public AzureStorageException(string message, string? errorCode, int? statusCode = null)
         : base(message) {
         ErrorCode = errorCode;
         StatusCode = statusCode;
     }
 
-    /// <summary>
-    /// Creates a new instance of AzureStorageException with full details
-    /// </summary>
-    public AzureStorageException(string message, string errorCode, int? statusCode, Exception innerException)
+    /// <summary>Creates the exception with the details Azure returned and the error that caused it.</summary>
+    /// <param name="message">What failed.</param>
+    /// <param name="errorCode">The Azure error code.</param>
+    /// <param name="statusCode">The HTTP status of the response.</param>
+    /// <param name="innerException">The error that caused the failure.</param>
+    public AzureStorageException(string message, string? errorCode, int? statusCode, Exception? innerException)
         : base(message, innerException) {
         ErrorCode = errorCode;
         StatusCode = statusCode;
-
     }
-
 }

@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <PackageReference Include="Bogus" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <ProjectReference Include="../../src/Vifaa.Core/Vifaa.Core.csproj" />
     <ProjectReference Include="../../src/Vifaa.Blobs/Vifaa.Blobs.csproj" />
