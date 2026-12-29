@@ -47,7 +47,7 @@ public static class VifaaServiceCollectionExtensions {
         var options = new VifaaOptions();
         configure(options);
         if (options.Retry == null)
-            throw new ArgumentException("Retry cannot be null. Use RetryOptions.None to turn retries off.", nameof(configure));
+            throw new ArgumentException("Retry cannot be null. Use VifaaRetryOptions.None to turn retries off.", nameof(configure));
         if (options.Storage == null)
             throw new ArgumentException("Storage cannot be null.", nameof(configure));
         options.Retry.Validate();

@@ -42,7 +42,7 @@ public partial class FileShareClient {
     /// <exception cref="ArgumentException">Thrown when <paramref name="shareName"/> is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails.</exception>
     public async Task<bool> CreateShareIfNotExistsAsync(string shareName, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(shareName, nameof(shareName));
+        Guard.ResourceName(shareName, nameof(shareName));
 
         try {
             var shareClient = _shareServiceClient.GetShareClient(shareName);
@@ -69,7 +69,7 @@ public partial class FileShareClient {
     /// <exception cref="ArgumentException">Thrown when <paramref name="shareName"/> is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails.</exception>
     public async Task<bool> DeleteShareAsync(string shareName, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(shareName, nameof(shareName));
+        Guard.ResourceName(shareName, nameof(shareName));
 
         try {
             var shareClient = _shareServiceClient.GetShareClient(shareName);
@@ -93,7 +93,7 @@ public partial class FileShareClient {
     /// <exception cref="ArgumentException">Thrown when <paramref name="shareName"/> is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails.</exception>
     public async Task<bool> ShareExistsAsync(string shareName, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(shareName, nameof(shareName));
+        Guard.ResourceName(shareName, nameof(shareName));
 
         try {
             var shareClient = _shareServiceClient.GetShareClient(shareName);
@@ -121,7 +121,7 @@ public partial class FileShareClient {
     /// <exception cref="ArgumentOutOfRangeException">Thrown when quota is not between 1 and 102400 GB.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails.</exception>
     public async Task SetShareQuotaAsync(string shareName, int quotaInGB, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(shareName, nameof(shareName));
+        Guard.ResourceName(shareName, nameof(shareName));
 
         if (quotaInGB < 1 || quotaInGB > 102400)
             throw new ArgumentOutOfRangeException(nameof(quotaInGB), "Quota must be between 1 and 102400 GB.");

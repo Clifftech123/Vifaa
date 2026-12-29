@@ -15,14 +15,14 @@ public partial class BlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The identifier of the snapshot.
+    /// A <see cref="string"/> with the identifier of the snapshot.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -31,7 +31,7 @@ public partial class BlobStorageClient {
         var blob = GetBlob(containerName, blobName);
         var response = await StorageRequestExecutor.ExecuteAsync(
             () => blob.CreateSnapshotAsync(cancellationToken: cancellationToken),
-            $"Failed to create a snapshot of blob '{blobName}' in container '{containerName}'.").ConfigureAwait(false);
+            $"Failed to create a snapshot of blob '{blobName}' in container '{containerName}'.", cancellationToken).ConfigureAwait(false);
         return response.Value.Snapshot;
     }
 
@@ -58,14 +58,14 @@ public partial class BlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
     public IAsyncEnumerable<string> GetBlobSnapshotsAsync(string containerName, string blobName, CancellationToken cancellationToken = default) {
         var container = GetContainer(containerName);
-        Guard.NotBlank(blobName, nameof(blobName));
+        Guard.BlobName(blobName, nameof(blobName));
 
         // The prefix also matches longer names, so keep only this blob's snapshots.
         return StorageRequestExecutor.StreamAsync(

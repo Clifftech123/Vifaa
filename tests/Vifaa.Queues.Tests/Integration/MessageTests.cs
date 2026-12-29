@@ -9,7 +9,7 @@ public class MessageTests : QueueIntegrationTest {
         await Queues.SendMessagesAsync(Queue, texts);
         var messages = await Queues.ReceiveMessagesAsync(Queue, maxMessages: 10);
 
-        Assert.Equal(texts, messages.Select(message => message.Text));
+        Assert.Equal(texts, messages.Select(message => message.MessageText));
         Assert.All(messages, message => {
             Assert.NotNull(message.PopReceipt);
             Assert.Equal(1, message.DequeueCount);
@@ -34,9 +34,9 @@ public class MessageTests : QueueIntegrationTest {
 
         var peeked = Assert.Single(await Queues.PeekMessagesAsync(Queue));
 
-        Assert.Equal(text, peeked.Text);
+        Assert.Equal(text, peeked.MessageText);
         Assert.Null(peeked.PopReceipt);
-        Assert.Equal(text, Assert.Single(await Queues.ReceiveMessagesAsync(Queue)).Text);
+        Assert.Equal(text, Assert.Single(await Queues.ReceiveMessagesAsync(Queue)).MessageText);
     }
 
     [Fact]
@@ -54,10 +54,10 @@ public class MessageTests : QueueIntegrationTest {
 
         var updated = await Queues.UpdateMessageAsync(Queue, received.MessageId, received.PopReceipt!, text, TimeSpan.Zero);
 
-        Assert.Equal(text, Assert.Single(await Queues.PeekMessagesAsync(Queue)).Text);
+        Assert.Equal(text, Assert.Single(await Queues.PeekMessagesAsync(Queue)).MessageText);
         await Assert.ThrowsAsync<AzureStorageException>(
             () => Queues.DeleteMessageAsync(Queue, received.MessageId, received.PopReceipt!));
-        await Queues.DeleteMessageAsync(Queue, updated.MessageId, updated.PopReceipt!);
+        await Queues.DeleteMessageAsync(Queue, received.MessageId, updated.PopReceipt);
         Assert.Empty(await Queues.PeekMessagesAsync(Queue));
     }
 
@@ -69,5 +69,23 @@ public class MessageTests : QueueIntegrationTest {
         Assert.Equal(404, error.StatusCode);
         Assert.Equal("QueueNotFound", error.ErrorCode);
         Assert.StartsWith("Sent 0 messages", error.Message);
+    }
+
+    [Fact]
+    public async Task ADelayedMessageCanBeCancelledWithTheReceiptFromSending() {
+        var sent = await Queues.SendMessageAsync(Queue, Data.Text(), visibilityTimeout: TimeSpan.FromMinutes(5));
+
+        await Queues.DeleteMessageAsync(Queue, sent.MessageId, sent.PopReceipt);
+
+        Assert.Equal(0, await Queues.GetApproximateMessageCountAsync(Queue));
+    }
+
+    [Fact]
+    public async Task AMessageIsGoneAfterItsTimeToLive() {
+        await Queues.SendMessageAsync(Queue, Data.Text(), timeToLive: TimeSpan.FromSeconds(1));
+
+        await Task.Delay(TimeSpan.FromSeconds(2));
+
+        Assert.Empty(await Queues.PeekMessagesAsync(Queue));
     }
 }

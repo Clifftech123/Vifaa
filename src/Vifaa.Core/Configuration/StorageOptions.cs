@@ -29,7 +29,8 @@ public class StorageOptions {
     public string? SasToken { get; set; }
 
     /// <summary>
-    /// The <see cref="Validate"/> operation checks that the settings are complete and safe to use.
+    /// The <see cref="Validate"/> operation checks that the settings are complete and safe to use. A connection
+    /// string is not checked here; the Azure SDK checks it when the client is created.
     /// </summary>
     /// <exception cref="ArgumentException">
     /// A setting is missing or invalid, both a key and a token are set, or the address is not a plain HTTPS address.

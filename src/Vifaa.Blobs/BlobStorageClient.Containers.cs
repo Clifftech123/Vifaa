@@ -13,14 +13,14 @@ public partial class BlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// <c>true</c> if the container was created; <c>false</c> if it already existed.
+    /// A <see cref="bool"/> that is <c>true</c> if the container was created; <c>false</c> if it already existed.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -29,7 +29,7 @@ public partial class BlobStorageClient {
         var container = GetContainer(containerName);
         var response = await StorageRequestExecutor.ExecuteAsync(
             () => container.CreateIfNotExistsAsync(cancellationToken: cancellationToken),
-            $"Failed to create container '{containerName}'.").ConfigureAwait(false);
+            $"Failed to create container '{containerName}'.", cancellationToken).ConfigureAwait(false);
         return response != null;
     }
 
@@ -46,14 +46,14 @@ public partial class BlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// <c>true</c> if the container was deleted; <c>false</c> if it did not exist.
+    /// A <see cref="bool"/> that is <c>true</c> if the container was deleted; <c>false</c> if it did not exist.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -62,7 +62,7 @@ public partial class BlobStorageClient {
         var container = GetContainer(containerName);
         var response = await StorageRequestExecutor.ExecuteAsync(
             () => container.DeleteIfExistsAsync(cancellationToken: cancellationToken),
-            $"Failed to delete container '{containerName}'.").ConfigureAwait(false);
+            $"Failed to delete container '{containerName}'.", cancellationToken).ConfigureAwait(false);
         return response.Value;
     }
 
@@ -78,14 +78,14 @@ public partial class BlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// <c>true</c> if the container exists; otherwise <c>false</c>.
+    /// A <see cref="bool"/> that is <c>true</c> if the container exists; otherwise <c>false</c>.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -94,7 +94,7 @@ public partial class BlobStorageClient {
         var container = GetContainer(containerName);
         var response = await StorageRequestExecutor.ExecuteAsync(
             () => container.ExistsAsync(cancellationToken),
-            $"Failed to check whether container '{containerName}' exists.").ConfigureAwait(false);
+            $"Failed to check whether container '{containerName}' exists.", cancellationToken).ConfigureAwait(false);
         return response.Value;
     }
 
@@ -133,14 +133,14 @@ public partial class BlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The details of the container.
+    /// A <see cref="BlobContainerDetails"/> for the container.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -149,7 +149,7 @@ public partial class BlobStorageClient {
         var container = GetContainer(containerName);
         var response = await StorageRequestExecutor.ExecuteAsync(
             () => container.GetPropertiesAsync(cancellationToken: cancellationToken),
-            $"Failed to get details of container '{containerName}'.").ConfigureAwait(false);
+            $"Failed to get details of container '{containerName}'.", cancellationToken).ConfigureAwait(false);
         return BlobContainerDetailsMapper.ToBlobContainerDetails(response.Value, containerName);
     }
 
@@ -172,7 +172,7 @@ public partial class BlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -182,6 +182,6 @@ public partial class BlobStorageClient {
         if (metadata == null) throw new ArgumentNullException(nameof(metadata));
         await StorageRequestExecutor.ExecuteAsync(
             () => container.SetMetadataAsync(metadata, cancellationToken: cancellationToken),
-            $"Failed to set metadata on container '{containerName}'.").ConfigureAwait(false);
+            $"Failed to set metadata on container '{containerName}'.", cancellationToken).ConfigureAwait(false);
     }
 }

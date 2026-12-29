@@ -94,11 +94,11 @@ public interface ITableClient : IDisposable {
     /// <typeparam name="T">The type of entity, which must implement <see cref="ITableEntity"/>.</typeparam>
     /// <param name="tableName">The name of the table.</param>
     /// <param name="entity">The entity to update.</param>
-    /// <param name="eTag">The ETag for optimistic concurrency. Use "*" to ignore ETag checks.</param>
+    /// <param name="eTag">The version to replace. When null, the entity's own ETag is used, and it is an error if it has none. Use "*" to overwrite any version.</param>
     /// <param name="cancellationToken">A cancellation token to cancel the asynchronous operation.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="tableName"/> or <paramref name="entity"/> is null.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails (e.g., entity not found or ETag mismatch).</exception>
-    Task UpdateEntityAsync<T>(string tableName, T entity, string eTag = "*", CancellationToken cancellationToken = default) where T : class, ITableEntity;
+    Task UpdateEntityAsync<T>(string tableName, T entity, string eTag = null, CancellationToken cancellationToken = default) where T : class, ITableEntity;
 
     /// <summary>
     /// Deletes an entity from a table.

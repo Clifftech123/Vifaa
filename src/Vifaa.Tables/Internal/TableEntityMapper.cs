@@ -1,3 +1,4 @@
+using System.Globalization;
 using Azure;
 using ITableEntity = Vifaa.Tables.Models.ITableEntity;
 
@@ -23,7 +24,15 @@ internal static class TableEntityMapper {
         foreach (var property in properties) {
             var value = property.GetValue(entity);
             if (value != null) {
-                tableEntity[property.Name] = value;
+                // Table Storage has no enum, decimal or duration type. They are stored as text, which loses
+                // nothing. BinaryData is stored as bytes.
+                tableEntity[property.Name] = value switch {
+                    Enum name => name.ToString(),
+                    decimal number => number.ToString(CultureInfo.InvariantCulture),
+                    TimeSpan duration => duration.ToString("c"),
+                    BinaryData data => data.ToArray(),
+                    _ => value
+                };
             }
         }
 
@@ -57,24 +66,31 @@ internal static class TableEntityMapper {
         foreach (var property in properties) {
             if (tableEntity.TryGetValue(property.Name, out var value)) {
                 try {
-                    // Handle type conversion
-                    if (value != null && property.PropertyType != value.GetType()) {
-                        if (property.PropertyType.IsEnum) {
-                            value = Enum.Parse(property.PropertyType, value.ToString());
-                        }
-                        else {
-                            value = Convert.ChangeType(value, property.PropertyType);
-                        }
-                    }
-
-                    property.SetValue(entity, value);
+                    property.SetValue(entity, ConvertValue(value, property.PropertyType));
                 }
-                catch {
-                    // Ignore conversion errors for incompatible properties
+                catch (Exception error) when (error is InvalidCastException or FormatException or OverflowException or ArgumentException) {
+                    // Skipping the value would lose it for good the next time the entity is saved.
+                    throw new AzureStorageException(
+                        $"Property '{property.Name}' of entity '{tableEntity.RowKey}' cannot be read as {property.PropertyType.Name}.", error);
                 }
             }
         }
 
         return entity;
+    }
+
+    private static object ConvertValue(object value, Type propertyType) {
+        var type = Nullable.GetUnderlyingType(propertyType) ?? propertyType;
+        if (value == null || type.IsInstanceOfType(value))
+            return value;
+        if (type.IsEnum)
+            return Enum.Parse(type, value.ToString());
+        if (type == typeof(BinaryData) && value is byte[] bytes)
+            return BinaryData.FromBytes(bytes);
+        if (type == typeof(TimeSpan) && value is string text)
+            return TimeSpan.Parse(text, CultureInfo.InvariantCulture);
+        if (value is DateTimeOffset moment && type == typeof(DateTime))
+            return moment.UtcDateTime;
+        return Convert.ChangeType(value, type, CultureInfo.InvariantCulture);
     }
 }

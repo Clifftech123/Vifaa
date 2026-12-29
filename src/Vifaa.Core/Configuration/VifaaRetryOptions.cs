@@ -3,7 +3,7 @@ namespace Vifaa;
 /// <summary>
 /// How the Azure SDK retries a request that failed for a passing reason. The wait grows after each attempt.
 /// </summary>
-public class RetryOptions {
+public class VifaaRetryOptions {
     /// <summary>The number of retries after the first attempt. The default is 3.</summary>
     public int MaxRetryAttempts { get; set; } = 3;
 
@@ -17,13 +17,13 @@ public class RetryOptions {
     public bool Enabled { get; set; } = true;
 
     /// <summary>A new instance with 3 retries, starting at 1 second. It suits most applications.</summary>
-    public static RetryOptions Default => new RetryOptions();
+    public static VifaaRetryOptions Default => new VifaaRetryOptions();
 
     /// <summary>A new instance that never retries, so a failure is reported at once.</summary>
-    public static RetryOptions None => new RetryOptions { Enabled = false };
+    public static VifaaRetryOptions None => new VifaaRetryOptions { Enabled = false };
 
     /// <summary>A new instance with 5 retries, starting at half a second and waiting at most 10 seconds.</summary>
-    public static RetryOptions Aggressive => new RetryOptions {
+    public static VifaaRetryOptions Aggressive => new VifaaRetryOptions {
         MaxRetryAttempts = 5,
         InitialDelay = TimeSpan.FromMilliseconds(500),
         MaxDelay = TimeSpan.FromSeconds(10)

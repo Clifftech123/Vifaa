@@ -26,7 +26,7 @@ public partial class BlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -64,7 +64,7 @@ public partial class BlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space. The destination is the same blob as the source.
+    /// A name or path is empty, white space or not one that Azure accepts. The destination is the same blob as the source.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -77,7 +77,7 @@ public partial class BlobStorageClient {
 
         var failure = $"Failed to move blob '{sourceBlobName}' from container '{sourceContainerName}'.";
         var properties = (await StorageRequestExecutor.ExecuteAsync(
-            () => source.GetPropertiesAsync(cancellationToken: cancellationToken), failure).ConfigureAwait(false)).Value;
+            () => source.GetPropertiesAsync(cancellationToken: cancellationToken), failure, cancellationToken).ConfigureAwait(false)).Value;
 
         // Azure would refuse the final delete, leaving two blobs, so refuse before copying anything.
         await foreach (var _ in GetBlobSnapshotsAsync(sourceContainerName, sourceBlobName, cancellationToken).ConfigureAwait(false))
@@ -87,7 +87,7 @@ public partial class BlobStorageClient {
         var unchanged = new BlobRequestConditions { IfMatch = properties.ETag };
         await CopyAsync(source, destination, unchanged, cancellationToken).ConfigureAwait(false);
         await StorageRequestExecutor.ExecuteAsync(
-            () => source.DeleteAsync(conditions: unchanged, cancellationToken: cancellationToken), failure).ConfigureAwait(false);
+            () => source.DeleteAsync(conditions: unchanged, cancellationToken: cancellationToken), failure, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -113,25 +113,28 @@ public partial class BlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space. The new name is the same as the current name.
+    /// A name or path is empty, white space or not one that Azure accepts. The new name is the same as the current name.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public Task RenameBlobAsync(string containerName, string blobName, string newBlobName, CancellationToken cancellationToken = default) =>
-        MoveBlobAsync(containerName, blobName, containerName, newBlobName, cancellationToken);
+    public Task RenameBlobAsync(string containerName, string blobName, string newBlobName, CancellationToken cancellationToken = default) {
+        if (blobName == newBlobName)
+            throw new ArgumentException("The new name is the same as the current name.", nameof(newBlobName));
+        return MoveBlobAsync(containerName, blobName, containerName, newBlobName, cancellationToken);
+    }
 
     private static async Task CopyAsync(BlobClient source, BlobClient destination, BlobRequestConditions? sourceConditions, CancellationToken cancellationToken) {
         var failure = $"Failed to copy blob '{source.Name}' to '{destination.Name}'.";
         var options = new BlobCopyFromUriOptions { SourceConditions = sourceConditions };
 
         var copy = await StorageRequestExecutor.ExecuteAsync(
-            () => destination.StartCopyFromUriAsync(source.Uri, options, cancellationToken), failure).ConfigureAwait(false);
+            () => destination.StartCopyFromUriAsync(source.Uri, options, cancellationToken), failure, cancellationToken).ConfigureAwait(false);
         // Azure copies in the background. Wait for the result before reporting success.
-        await StorageRequestExecutor.ExecuteAsync(async () => await copy.WaitForCompletionAsync(cancellationToken).ConfigureAwait(false), failure).ConfigureAwait(false);
+        await StorageRequestExecutor.ExecuteAsync(async () => await copy.WaitForCompletionAsync(cancellationToken).ConfigureAwait(false), failure, cancellationToken).ConfigureAwait(false);
 
         var result = (await StorageRequestExecutor.ExecuteAsync(
-            () => destination.GetPropertiesAsync(cancellationToken: cancellationToken), failure).ConfigureAwait(false)).Value;
+            () => destination.GetPropertiesAsync(cancellationToken: cancellationToken), failure, cancellationToken).ConfigureAwait(false)).Value;
         if (result.BlobCopyStatus != CopyStatus.Success)
             throw new AzureStorageException($"{failure} {result.CopyStatusDescription}");
     }

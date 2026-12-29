@@ -8,7 +8,7 @@ public class FailureTests {
         var blobs = new BlobStorageClient(
             StorageOptions.CreateFromConnectionString(
                 "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=a2V5;BlobEndpoint=http://127.0.0.1:1/devstoreaccount1;"),
-            new RetryOptions { MaxRetryAttempts = 1, InitialDelay = TimeSpan.Zero, MaxDelay = TimeSpan.Zero });
+            new VifaaRetryOptions { MaxRetryAttempts = 1, InitialDelay = TimeSpan.Zero, MaxDelay = TimeSpan.Zero });
 
         await Assert.ThrowsAsync<AzureStorageException>(() => blobs.BlobExistsAsync("reports", "a.pdf"));
     }

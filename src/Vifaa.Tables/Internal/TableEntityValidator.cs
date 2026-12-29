@@ -12,4 +12,19 @@ internal static class TableEntityValidator {
         Guard.NotBlank(entity.PartitionKey, nameof(entity.PartitionKey));
         Guard.NotBlank(entity.RowKey, nameof(entity.RowKey));
     }
+
+    // A delete removes whatever version is there when neither the call nor the entity names one.
+    internal static string DeleteETag(ITableEntity entity, string eTag) {
+        if (!string.IsNullOrEmpty(eTag))
+            return eTag;
+        return string.IsNullOrEmpty(entity.ETag) ? "*" : entity.ETag;
+    }
+
+    // An update must say which version it replaces. Defaulting to "*" silently overwrote newer changes.
+    internal static string RequireETag(ITableEntity entity, string eTag) {
+        var expected = string.IsNullOrEmpty(eTag) ? entity.ETag : eTag;
+        if (string.IsNullOrEmpty(expected))
+            throw new ArgumentException("Read the entity first so it has an ETag, or pass \"*\" to overwrite any version.", nameof(eTag));
+        return expected;
+    }
 }

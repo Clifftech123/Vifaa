@@ -21,7 +21,7 @@ Vifaa replaces the `AzureStorage.Standard` packages. It starts at version 2.0 be
 | Type | Namespace |
 | --- | --- |
 | `AddVifaa()` and the `Add...()` methods | `Vifaa` |
-| `VifaaOptions`, `StorageOptions`, `RetryOptions`, `AzureStorageException` | `Vifaa` |
+| `VifaaOptions`, `StorageOptions`, `VifaaRetryOptions`, `AzureStorageException` | `Vifaa` |
 | `IBlobStorageClient`, `BlobStorageClient` | `Vifaa.Blobs` |
 | `BlobDetails`, `BlobContainerDetails`, `BlobAccessTier`, `BlobAccessPermissions` | `Vifaa.Blobs.Models` |
 | `IQueueStorageClient`, `QueueStorageClient` | `Vifaa.Queues` |
@@ -34,7 +34,7 @@ Vifaa replaces the `AzureStorage.Standard` packages. It starts at version 2.0 be
 ## Changed behaviour
 
 - `AzureStorageFactory` and `IStorageFactory` are gone. Use `AddVifaa(options => ...)` to configure every storage client in one place, or create the client you need directly.
-- `StorageOptions.RetryOptions` is gone. Set `options.Retry` in `AddVifaa(options => ...)`, or pass `RetryOptions` as the second argument when you create a client directly.
+- `StorageOptions.RetryOptions` is gone. Set `options.Retry` in `AddVifaa(options => ...)`, or pass `VifaaRetryOptions` as the second argument when you create a client directly.
 - Every client now throws `ArgumentNullException` for a null name and `ArgumentException` for a blank one.
 
 ## Blobs
@@ -75,7 +75,27 @@ Also note:
 | `ListQueuesAsync` (a list) | `GetQueuesAsync` (use `await foreach`) |
 | `GetMessageCountAsync` | `GetApproximateMessageCountAsync` |
 | `QueueMessageItem` | `QueueMessageDetails` |
-| `MessageText` | `Text` |
 | `MessageBytes` | `GetBytes()`, for messages sent as bytes |
+| `QueuesRegistration` | `QueueStorageBuilderExtensions` |
+| `SendMessageAsync(queueName, message: ...)` | `messageText:` for text, `messageTexts:` for several, `content:` for bytes |
+| `UpdateMessageAsync` returned a message | It returns `QueueMessageReceipt` |
+| `SendMessageAsync` and `SendMessagesAsync` returned nothing | They return receipts |
+| `DequeueCount` (`int`) | `long` |
+| Receive and peek returned `IEnumerable<T>` | `IReadOnlyList<T>` |
+
+Empty messages are now allowed. Names that Azure would not accept are rejected before a request is sent.
 
 The client is no longer `IDisposable`; there was nothing to dispose. Messages are stored the same way as before, so messages already in a queue still read.
+
+## All packages
+
+- `RetryOptions` is now `VifaaRetryOptions`, so it no longer clashes with `Azure.Core.RetryOptions`.
+- Names that Azure would not accept are rejected with `ArgumentException` before a request is sent.
+- A file path can no longer start or end with a slash.
+- Tables: deleting through a transaction now fails if the entity changed since it was read.
+- Blob uploads return `BlobUploadResult` with the ETag. A blob name can no longer start or end with a slash,
+  and a file share path segment can no longer end with a dot.
+- `GetBlobUri` no longer includes the SAS token the client connects with. Use `GenerateBlobSasUri` to share a blob.
+- Tables: `UpdateEntityAsync` and transaction updates now use the entity's ETag instead of overwriting any version.
+  Pass `"*"` to overwrite. A stored value that does not fit its property now throws instead of being skipped.
+  Enum and decimal properties are stored as text.

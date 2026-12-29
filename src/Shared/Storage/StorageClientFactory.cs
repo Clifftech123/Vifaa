@@ -23,7 +23,7 @@ internal static class StorageClientFactory {
     internal static TClient Create<TClient, TClientOptions>(
         StorageService service,
         StorageOptions storage,
-        RetryOptions? retry,
+        VifaaRetryOptions? retry,
         TClientOptions clientOptions,
         Func<string, TClientOptions, TClient> fromConnectionString,
         Func<Uri, AzureSasCredential, TClientOptions, TClient> fromSasToken,
@@ -31,7 +31,7 @@ internal static class StorageClientFactory {
         where TClientOptions : ClientOptions {
         if (storage == null) throw new ArgumentNullException(nameof(storage));
         storage.Validate();
-        clientOptions.ApplyRetry(retry ?? RetryOptions.Default);
+        clientOptions.ApplyRetry(retry ?? VifaaRetryOptions.Default);
 
         // A connection string carries its own address and credential.
         if (!string.IsNullOrWhiteSpace(storage.ConnectionString))

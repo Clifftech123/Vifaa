@@ -6,7 +6,7 @@ namespace Vifaa;
 /// </summary>
 public class VifaaOptions {
     /// <summary>How failed requests are retried. It applies to every client that Vifaa connects.</summary>
-    public RetryOptions Retry { get; set; } = RetryOptions.Default;
+    public VifaaRetryOptions Retry { get; set; } = VifaaRetryOptions.Default;
 
     /// <summary>The storage account used by Blobs, Queues, Tables and Files.</summary>
     public StorageOptions Storage { get; set; } = new StorageOptions();

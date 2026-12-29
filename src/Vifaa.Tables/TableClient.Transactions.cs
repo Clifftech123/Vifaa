@@ -24,7 +24,7 @@ public partial class TableClient {
     /// <exception cref="ArgumentException">Thrown when <paramref name="actions"/> is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails (e.g., mixed partition keys, too many operations).</exception>
     public async Task ExecuteBatchAsync(string tableName, IEnumerable<TableTransactionAction> actions, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(tableName, nameof(tableName));
+        Guard.TableName(tableName, nameof(tableName));
 
         if (actions == null || !actions.Any())
             throw new ArgumentException("Batch actions cannot be null or empty.", nameof(actions));
@@ -41,13 +41,13 @@ public partial class TableClient {
                         batchActions.Add(new Azure.Data.Tables.TableTransactionAction(Azure.Data.Tables.TableTransactionActionType.Add, tableEntity));
                         break;
                     case TableTransactionActionType.Update:
-                        batchActions.Add(new Azure.Data.Tables.TableTransactionAction(Azure.Data.Tables.TableTransactionActionType.UpdateMerge, tableEntity, new ETag(action.ETag)));
+                        batchActions.Add(new Azure.Data.Tables.TableTransactionAction(Azure.Data.Tables.TableTransactionActionType.UpdateMerge, tableEntity, new ETag(TableEntityValidator.RequireETag(action.Entity, action.ETag))));
                         break;
                     case TableTransactionActionType.Upsert:
                         batchActions.Add(new Azure.Data.Tables.TableTransactionAction(Azure.Data.Tables.TableTransactionActionType.UpsertReplace, tableEntity));
                         break;
                     case TableTransactionActionType.Delete:
-                        batchActions.Add(new Azure.Data.Tables.TableTransactionAction(Azure.Data.Tables.TableTransactionActionType.Delete, tableEntity, new ETag(action.ETag)));
+                        batchActions.Add(new Azure.Data.Tables.TableTransactionAction(Azure.Data.Tables.TableTransactionActionType.Delete, tableEntity, new ETag(TableEntityValidator.DeleteETag(action.Entity, action.ETag))));
                         break;
                 }
             }

@@ -24,7 +24,7 @@ public partial class TableClient {
     /// <exception cref="ArgumentException">Thrown when <paramref name="tableName"/> is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails.</exception>
     public async Task<IEnumerable<T>> QueryEntitiesAsync<T>(string tableName, string filter = null, int? maxPerPage = null, CancellationToken cancellationToken = default) where T : class, ITableEntity, new() {
-        Guard.NotBlank(tableName, nameof(tableName));
+        Guard.TableName(tableName, nameof(tableName));
 
         var results = new List<T>();
 
@@ -60,7 +60,8 @@ public partial class TableClient {
     public async Task<IEnumerable<T>> QueryByPartitionKeyAsync<T>(string tableName, string partitionKey, CancellationToken cancellationToken = default) where T : class, ITableEntity, new() {
         Guard.NotBlank(partitionKey, nameof(partitionKey));
 
-        var filter = $"PartitionKey eq '{partitionKey}'";
+        // The SDK quotes the value, so a key containing quotes cannot change the query.
+        var filter = Azure.Data.Tables.TableClient.CreateQueryFilter($"PartitionKey eq {partitionKey}");
         return await QueryEntitiesAsync<T>(tableName, filter, cancellationToken: cancellationToken);
     }
 

@@ -27,7 +27,7 @@ public partial class QueueStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="maxMessages"/> is not between 1 and 32.
@@ -37,8 +37,8 @@ public partial class QueueStorageClient {
         EnsureValidCount(maxMessages);
         var response = await StorageRequestExecutor.ExecuteAsync(
             () => queue.ReceiveMessagesAsync(maxMessages, visibilityTimeout, cancellationToken),
-            $"Failed to receive messages from queue '{queueName}'.").ConfigureAwait(false);
-        return response.Value.Select(QueueMessageMapper.ToDetails).ToList();
+            $"Failed to receive messages from queue '{queueName}'.", cancellationToken).ConfigureAwait(false);
+        return response.Value.Select(QueueMessageDetailsMapper.ToQueueMessageDetails).ToList();
     }
 
     /// <summary>
@@ -63,7 +63,7 @@ public partial class QueueStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="maxMessages"/> is not between 1 and 32.
@@ -73,8 +73,8 @@ public partial class QueueStorageClient {
         EnsureValidCount(maxMessages);
         var response = await StorageRequestExecutor.ExecuteAsync(
             () => queue.PeekMessagesAsync(maxMessages, cancellationToken),
-            $"Failed to peek at queue '{queueName}'.").ConfigureAwait(false);
-        return response.Value.Select(QueueMessageMapper.ToDetails).ToList();
+            $"Failed to peek at queue '{queueName}'.", cancellationToken).ConfigureAwait(false);
+        return response.Value.Select(QueueMessageDetailsMapper.ToQueueMessageDetails).ToList();
     }
 
     private static void EnsureValidCount(int maxMessages) {

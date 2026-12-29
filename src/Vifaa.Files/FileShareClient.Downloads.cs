@@ -21,8 +21,8 @@ public partial class FileShareClient {
     /// <exception cref="ArgumentException">Thrown when <paramref name="shareName"/> or <paramref name="filePath"/> is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails.</exception>
     public async Task<Stream> DownloadFileAsync(string shareName, string filePath, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(shareName, nameof(shareName));
-        Guard.NotBlank(filePath, nameof(filePath));
+        Guard.ResourceName(shareName, nameof(shareName));
+        Guard.SharePath(filePath, nameof(filePath));
 
         try {
             var shareClient = _shareServiceClient.GetShareClient(shareName);

@@ -15,14 +15,14 @@ public partial class BlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The name and value pairs. Keys ignore case.
+    /// A dictionary of the name and value pairs. Keys ignore case.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -31,7 +31,7 @@ public partial class BlobStorageClient {
         var blob = GetBlob(containerName, blobName);
         var response = await StorageRequestExecutor.ExecuteAsync(
             () => blob.GetPropertiesAsync(cancellationToken: cancellationToken),
-            $"Failed to get metadata of blob '{blobName}' in container '{containerName}'.").ConfigureAwait(false);
+            $"Failed to get metadata of blob '{blobName}' in container '{containerName}'.", cancellationToken).ConfigureAwait(false);
         return response.Value.Metadata.ToCaseInsensitiveDictionary();
     }
 
@@ -57,7 +57,7 @@ public partial class BlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -67,7 +67,7 @@ public partial class BlobStorageClient {
         if (metadata == null) throw new ArgumentNullException(nameof(metadata));
         await StorageRequestExecutor.ExecuteAsync(
             () => blob.SetMetadataAsync(metadata, cancellationToken: cancellationToken),
-            $"Failed to set metadata on blob '{blobName}' in container '{containerName}'.").ConfigureAwait(false);
+            $"Failed to set metadata on blob '{blobName}' in container '{containerName}'.", cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -92,7 +92,7 @@ public partial class BlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -103,7 +103,7 @@ public partial class BlobStorageClient {
         var failure = $"Failed to set the content type of blob '{blobName}' in container '{containerName}'.";
 
         var properties = (await StorageRequestExecutor.ExecuteAsync(
-            () => blob.GetPropertiesAsync(cancellationToken: cancellationToken), failure).ConfigureAwait(false)).Value;
+            () => blob.GetPropertiesAsync(cancellationToken: cancellationToken), failure, cancellationToken).ConfigureAwait(false)).Value;
 
         // Azure replaces every HTTP header at once, so the other headers have to be sent back unchanged.
         var headers = new BlobHttpHeaders {
@@ -115,7 +115,7 @@ public partial class BlobStorageClient {
             CacheControl = properties.CacheControl
         };
         var unchanged = new BlobRequestConditions { IfMatch = properties.ETag };
-        await StorageRequestExecutor.ExecuteAsync(() => blob.SetHttpHeadersAsync(headers, unchanged, cancellationToken), failure).ConfigureAwait(false);
+        await StorageRequestExecutor.ExecuteAsync(() => blob.SetHttpHeadersAsync(headers, unchanged, cancellationToken), failure, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -140,7 +140,7 @@ public partial class BlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -153,6 +153,6 @@ public partial class BlobStorageClient {
         var tier = accessTier.ToAccessTier();
         await StorageRequestExecutor.ExecuteAsync(
             () => blob.SetAccessTierAsync(tier, cancellationToken: cancellationToken),
-            $"Failed to set the access tier of blob '{blobName}' in container '{containerName}'.").ConfigureAwait(false);
+            $"Failed to set the access tier of blob '{blobName}' in container '{containerName}'.", cancellationToken).ConfigureAwait(false);
     }
 }

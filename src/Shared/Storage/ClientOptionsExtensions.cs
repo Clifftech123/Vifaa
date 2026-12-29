@@ -9,7 +9,7 @@ internal static class ClientOptionsExtensions {
     /// <param name="clientOptions">The options of the client being created.</param>
     /// <param name="retry">The retry settings to apply.</param>
     /// <exception cref="ArgumentException">A retry limit is invalid.</exception>
-    internal static void ApplyRetry(this ClientOptions clientOptions, RetryOptions retry) {
+    internal static void ApplyRetry(this ClientOptions clientOptions, VifaaRetryOptions retry) {
         if (!retry.Enabled) {
             clientOptions.Retry.MaxRetries = 0;
             return;

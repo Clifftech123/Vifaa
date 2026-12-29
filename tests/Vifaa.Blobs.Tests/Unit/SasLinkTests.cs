@@ -5,12 +5,12 @@ namespace Vifaa.Blobs.Tests.Unit;
 [Trait("Category", "Unit")]
 public class SasLinkTests {
     // A made-up account and key: links are signed on this machine, so nothing is sent anywhere.
-    private static readonly BlobStorageClient Blobs =
+    private static readonly BlobStorageClient s_blobs =
         new(StorageOptions.CreateFromAccountKey("example", Convert.ToBase64String(new byte[32])));
 
     [Fact]
     public void ABlobLinkGrantsOnlyTheRequestedPermissionsOverHttps() {
-        var link = Blobs.GenerateBlobSasUri("reports", "a.pdf", TimeSpan.FromHours(1),
+        var link = s_blobs.GenerateBlobSasUri("reports", "a.pdf", TimeSpan.FromHours(1),
             BlobAccessPermissions.Read | BlobAccessPermissions.Write);
 
         Assert.Contains("sr=b", link.Query);
@@ -20,7 +20,7 @@ public class SasLinkTests {
 
     [Fact]
     public void AContainerLinkIsReadOnlyByDefault() {
-        var link = Blobs.GenerateContainerSasUri("reports", TimeSpan.FromHours(1));
+        var link = s_blobs.GenerateContainerSasUri("reports", TimeSpan.FromHours(1));
 
         Assert.Contains("sr=c", link.Query);
         Assert.Contains("sp=r&", link.Query);
@@ -28,9 +28,9 @@ public class SasLinkTests {
 
     [Fact]
     public void ALinkNeedsAFutureExpiryAndAPermission() {
-        Assert.Throws<ArgumentOutOfRangeException>(() => Blobs.GenerateBlobSasUri("reports", "a", TimeSpan.Zero));
+        Assert.Throws<ArgumentOutOfRangeException>(() => s_blobs.GenerateBlobSasUri("reports", "a", TimeSpan.Zero));
         Assert.Throws<ArgumentException>(
-            () => Blobs.GenerateContainerSasUri("reports", TimeSpan.FromHours(1), BlobAccessPermissions.None));
+            () => s_blobs.GenerateContainerSasUri("reports", TimeSpan.FromHours(1), BlobAccessPermissions.None));
     }
 
     [Fact]

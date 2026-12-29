@@ -5,6 +5,7 @@ One section per method of `IBlobStorageClient`. In the examples, `blobs` is that
 ## Setup
 
 ```csharp
+using System.Text;         // Encoding, in the text examples
 using Vifaa;
 using Vifaa.Blobs;        // IBlobStorageClient
 using Vifaa.Blobs.Models; // BlobDetails, BlobAccessTier and the other data types
@@ -30,6 +31,9 @@ Failed requests to Azure throw `AzureStorageException`, which carries the HTTP s
 **Snapshots:** [CreateBlobSnapshotAsync](#createblobsnapshotasync), [GetBlobSnapshotsAsync](#getblobsnapshotsasync)
 
 **Temporary links:** [GenerateBlobSasUri](#generateblobsasuri), [GenerateContainerSasUri](#generatecontainersasuri)
+
+Container names are 3 to 63 lowercase letters, numbers and single hyphens. A blob name cannot start or end
+with a slash, or have `.` or `..` as a path segment. Other names throw `ArgumentException`.
 
 ## CreateContainerIfNotExistsAsync
 

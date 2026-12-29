@@ -13,15 +13,19 @@ public partial class BlobStorageClient {
     /// The name of the blob, including any virtual folders, such as <c>reports/2026/summary.pdf</c>.
     /// </param>
     /// <returns>
-    /// The address of the blob.
+    /// A <see cref="Uri"/> with the address of the blob.
     /// </returns>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public Uri GetBlobUri(string containerName, string blobName) => GetBlob(containerName, blobName).Uri;
+    public Uri GetBlobUri(string containerName, string blobName) {
+        // The client may connect with a SAS token. The token is a secret, so it is not part of the address.
+        var address = new BlobUriBuilder(GetBlob(containerName, blobName).Uri) { Sas = null, Query = string.Empty };
+        return address.ToUri();
+    }
 
     /// <summary>
     /// The <see cref="BlobExistsAsync"/> operation checks whether a blob exists in a container.
@@ -37,14 +41,14 @@ public partial class BlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// <c>true</c> if the blob exists; otherwise <c>false</c>.
+    /// A <see cref="bool"/> that is <c>true</c> if the blob exists; otherwise <c>false</c>.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -53,7 +57,7 @@ public partial class BlobStorageClient {
         var blob = GetBlob(containerName, blobName);
         var response = await StorageRequestExecutor.ExecuteAsync(
             () => blob.ExistsAsync(cancellationToken),
-            $"Failed to check whether blob '{blobName}' exists in container '{containerName}'.").ConfigureAwait(false);
+            $"Failed to check whether blob '{blobName}' exists in container '{containerName}'.", cancellationToken).ConfigureAwait(false);
         return response.Value;
     }
 
@@ -72,14 +76,14 @@ public partial class BlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The details of the blob.
+    /// A <see cref="BlobDetails"/> for the blob.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if the blob does not exist or a failure occurs. It
     /// carries the HTTP status and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -88,7 +92,7 @@ public partial class BlobStorageClient {
         var blob = GetBlob(containerName, blobName);
         var response = await StorageRequestExecutor.ExecuteAsync(
             () => blob.GetPropertiesAsync(cancellationToken: cancellationToken),
-            $"Failed to get details of blob '{blobName}' in container '{containerName}'.").ConfigureAwait(false);
+            $"Failed to get details of blob '{blobName}' in container '{containerName}'.", cancellationToken).ConfigureAwait(false);
         return BlobDetailsMapper.ToBlobDetails(response.Value, containerName, blobName);
     }
 
@@ -116,7 +120,7 @@ public partial class BlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.

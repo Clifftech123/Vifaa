@@ -15,9 +15,9 @@ public class TableTransactionAction {
     public ITableEntity Entity { get; set; }
 
     /// <summary>
-    /// ETag for optimistic concurrency (optional, defaults to "*")
+    /// The version the action expects (optional). When null, the entity's own ETag is used. A delete without either removes any version; an update without either is an error.
     /// </summary>
-    public string ETag { get; set; } = "*";
+    public string ETag { get; set; }
 
     /// <summary>
     /// Creates a new insert action
@@ -42,7 +42,7 @@ public class TableTransactionAction {
     /// <summary>
     /// Creates a new update action
     /// </summary>
-    public static TableTransactionAction Update(ITableEntity entity, string eTag = "*") {
+    public static TableTransactionAction Update(ITableEntity entity, string eTag = null) {
         return new TableTransactionAction {
             ActionType = TableTransactionActionType.Update,
             Entity = entity,
@@ -53,7 +53,7 @@ public class TableTransactionAction {
     /// <summary>
     /// Creates a new delete action
     /// </summary>
-    public static TableTransactionAction Delete(ITableEntity entity, string eTag = "*") {
+    public static TableTransactionAction Delete(ITableEntity entity, string eTag = null) {
         return new TableTransactionAction {
             ActionType = TableTransactionActionType.Delete,
             Entity = entity,

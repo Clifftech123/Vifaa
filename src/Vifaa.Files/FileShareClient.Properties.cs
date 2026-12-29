@@ -18,8 +18,8 @@ public partial class FileShareClient {
     /// <exception cref="ArgumentException">Thrown when <paramref name="shareName"/> or <paramref name="filePath"/> is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails.</exception>
     public async Task<bool> FileExistsAsync(string shareName, string filePath, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(shareName, nameof(shareName));
-        Guard.NotBlank(filePath, nameof(filePath));
+        Guard.ResourceName(shareName, nameof(shareName));
+        Guard.SharePath(filePath, nameof(filePath));
 
         try {
             var shareClient = _shareServiceClient.GetShareClient(shareName);
@@ -49,8 +49,8 @@ public partial class FileShareClient {
     /// <exception cref="ArgumentException">Thrown when <paramref name="shareName"/> or <paramref name="filePath"/> is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails.</exception>
     public async Task<FileShareItem> GetFilePropertiesAsync(string shareName, string filePath, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(shareName, nameof(shareName));
-        Guard.NotBlank(filePath, nameof(filePath));
+        Guard.ResourceName(shareName, nameof(shareName));
+        Guard.SharePath(filePath, nameof(filePath));
 
         try {
             var shareClient = _shareServiceClient.GetShareClient(shareName);
@@ -99,10 +99,10 @@ public partial class FileShareClient {
     /// <exception cref="ArgumentException">Thrown when any parameter is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails.</exception>
     public async Task CopyFileAsync(string sourceShare, string sourceFilePath, string destinationShare, string destinationFilePath, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(sourceShare, nameof(sourceShare));
-        Guard.NotBlank(sourceFilePath, nameof(sourceFilePath));
-        Guard.NotBlank(destinationShare, nameof(destinationShare));
-        Guard.NotBlank(destinationFilePath, nameof(destinationFilePath));
+        Guard.ResourceName(sourceShare, nameof(sourceShare));
+        Guard.SharePath(sourceFilePath, nameof(sourceFilePath));
+        Guard.ResourceName(destinationShare, nameof(destinationShare));
+        Guard.SharePath(destinationFilePath, nameof(destinationFilePath));
 
         try {
             var sourceShareClient = _shareServiceClient.GetShareClient(sourceShare);
@@ -137,8 +137,8 @@ public partial class FileShareClient {
     /// <exception cref="ArgumentException">Thrown when <paramref name="shareName"/>, <paramref name="filePath"/>, or <paramref name="metadata"/> is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails.</exception>
     public async Task SetFileMetadataAsync(string shareName, string filePath, IDictionary<string, string> metadata, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(shareName, nameof(shareName));
-        Guard.NotBlank(filePath, nameof(filePath));
+        Guard.ResourceName(shareName, nameof(shareName));
+        Guard.SharePath(filePath, nameof(filePath));
 
         if (metadata == null)
             throw new ArgumentNullException(nameof(metadata));

@@ -8,7 +8,7 @@ public partial class QueueStorageClient {
     /// <param name="queueName">
     /// The name of the queue: 3 to 63 lowercase letters, numbers and hyphens.
     /// </param>
-    /// <param name="message">
+    /// <param name="messageText">
     /// The text of the message.
     /// </param>
     /// <param name="visibilityTimeout">
@@ -21,22 +21,30 @@ public partial class QueueStorageClient {
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
     /// </param>
+    /// <returns>
+    /// A <see cref="QueueMessageReceipt"/> that can be used to update or delete the message.
+    /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public async Task SendMessageAsync(string queueName, string message, TimeSpan? visibilityTimeout = null, TimeSpan? timeToLive = null, CancellationToken cancellationToken = default) {
+    public async Task<QueueMessageReceipt> SendMessageAsync(string queueName, string messageText, TimeSpan? visibilityTimeout = null, TimeSpan? timeToLive = null, CancellationToken cancellationToken = default) {
         var queue = GetQueue(queueName);
-        if (message == null) throw new ArgumentNullException(nameof(message));
-        await StorageRequestExecutor.ExecuteAsync(
-            () => queue.SendMessageAsync(message, visibilityTimeout, timeToLive, cancellationToken),
-            $"Failed to send a message to queue '{queueName}'.").ConfigureAwait(false);
+        if (messageText == null) throw new ArgumentNullException(nameof(messageText));
+        var response = await StorageRequestExecutor.ExecuteAsync(
+            () => queue.SendMessageAsync(messageText, visibilityTimeout, timeToLive, cancellationToken),
+            $"Failed to send a message to queue '{queueName}'.", cancellationToken).ConfigureAwait(false);
+        return new QueueMessageReceipt {
+            MessageId = response.Value.MessageId,
+            PopReceipt = response.Value.PopReceipt,
+            NextVisibleOn = response.Value.TimeNextVisible
+        };
     }
 
     /// <summary>
@@ -60,17 +68,20 @@ public partial class QueueStorageClient {
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
     /// </param>
+    /// <returns>
+    /// A <see cref="QueueMessageReceipt"/> that can be used to update or delete the message.
+    /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public Task SendMessageAsync(string queueName, byte[] content, TimeSpan? visibilityTimeout = null, TimeSpan? timeToLive = null, CancellationToken cancellationToken = default) {
+    public Task<QueueMessageReceipt> SendMessageAsync(string queueName, byte[] content, TimeSpan? visibilityTimeout = null, TimeSpan? timeToLive = null, CancellationToken cancellationToken = default) {
         if (content == null) throw new ArgumentNullException(nameof(content));
         return SendMessageAsync(queueName, Convert.ToBase64String(content), visibilityTimeout, timeToLive, cancellationToken);
     }
@@ -83,37 +94,44 @@ public partial class QueueStorageClient {
     /// <param name="queueName">
     /// The name of the queue: 3 to 63 lowercase letters, numbers and hyphens.
     /// </param>
-    /// <param name="messages">
+    /// <param name="messageTexts">
     /// The texts of the messages.
     /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
     /// </param>
+    /// <returns>
+    /// A list of <see cref="QueueMessageReceipt"/> values, one for each message, in order.
+    /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public async Task SendMessagesAsync(string queueName, IEnumerable<string> messages, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(queueName, nameof(queueName));
-        if (messages == null) throw new ArgumentNullException(nameof(messages));
+    public async Task<IReadOnlyList<QueueMessageReceipt>> SendMessagesAsync(string queueName, IEnumerable<string> messageTexts, CancellationToken cancellationToken = default) {
+        Guard.ResourceName(queueName, nameof(queueName));
+        if (messageTexts == null) throw new ArgumentNullException(nameof(messageTexts));
+        // Check everything before sending, so bad input does not leave a batch half sent.
+        var batch = messageTexts.ToList();
+        if (batch.Any(text => text == null))
+            throw new ArgumentException("A message is null.", nameof(messageTexts));
 
-        var sent = 0;
+        var sent = new List<QueueMessageReceipt>();
         try {
-            foreach (var message in messages) {
-                await SendMessageAsync(queueName, message, cancellationToken: cancellationToken).ConfigureAwait(false);
-                sent++;
+            foreach (var messageText in batch) {
+                sent.Add(await SendMessageAsync(queueName, messageText, cancellationToken: cancellationToken).ConfigureAwait(false));
             }
+            return sent;
         }
         catch (AzureStorageException error) {
             throw new AzureStorageException(
-                $"Sent {sent} messages to queue '{queueName}' before a failure.", error.ErrorCode, error.StatusCode, error);
+                $"Sent {sent.Count} messages to queue '{queueName}' before a failure.", error.ErrorCode, error.StatusCode, error);
         }
     }
 }

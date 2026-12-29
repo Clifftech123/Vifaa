@@ -44,7 +44,7 @@ public sealed class CustomerStore(ITableClient tables)
 }
 ```
 
-Passing the entity's `ETag` makes the update fail if someone else changed the row first. The default, `"*"`, overwrites it.
+An update uses the entity's `ETag`, so it fails if someone else changed the row first. Pass `"*"` to overwrite any version.
 
 ## What you can do
 

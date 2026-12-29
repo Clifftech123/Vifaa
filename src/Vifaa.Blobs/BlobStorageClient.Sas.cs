@@ -19,10 +19,10 @@ public partial class BlobStorageClient {
     /// What the holder of the link may do. The default is read only.
     /// </param>
     /// <returns>
-    /// The address of the blob with a shared access signature.
+    /// A <see cref="Uri"/> with the address of the blob with a shared access signature.
     /// </returns>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -57,10 +57,10 @@ public partial class BlobStorageClient {
     /// What the holder of the link may do. The default is read only.
     /// </param>
     /// <returns>
-    /// The address of the container with a shared access signature.
+    /// A <see cref="Uri"/> with the address of the container with a shared access signature.
     /// </returns>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.

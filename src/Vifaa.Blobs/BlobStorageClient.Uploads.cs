@@ -25,17 +25,20 @@ public partial class BlobStorageClient {
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
     /// </param>
+    /// <returns>
+    /// A <see cref="BlobUploadResult"/> with the ETag of the stored blob.
+    /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public async Task UploadBlobAsync(string containerName, string blobName, Stream content, string? contentType = null, bool overwrite = true, CancellationToken cancellationToken = default) {
+    public async Task<BlobUploadResult> UploadBlobAsync(string containerName, string blobName, Stream content, string? contentType = null, bool overwrite = true, CancellationToken cancellationToken = default) {
         var blob = GetBlob(containerName, blobName);
         if (content == null) throw new ArgumentNullException(nameof(content));
 
@@ -43,9 +46,13 @@ public partial class BlobStorageClient {
         if (!overwrite) options.Conditions = new BlobRequestConditions { IfNoneMatch = ETag.All };
         if (!string.IsNullOrWhiteSpace(contentType)) options.HttpHeaders = new BlobHttpHeaders { ContentType = contentType };
 
-        await StorageRequestExecutor.ExecuteAsync(
+        var response = await StorageRequestExecutor.ExecuteAsync(
             () => blob.UploadAsync(content, options, cancellationToken),
-            $"Failed to upload blob '{blobName}' to container '{containerName}'.").ConfigureAwait(false);
+            $"Failed to upload blob '{blobName}' to container '{containerName}'.", cancellationToken).ConfigureAwait(false);
+        return new BlobUploadResult {
+            ETag = response.Value.ETag.ToString(),
+            LastModified = response.Value.LastModified
+        };
     }
 
     /// <summary>
@@ -72,20 +79,23 @@ public partial class BlobStorageClient {
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
     /// </param>
+    /// <returns>
+    /// A <see cref="BlobUploadResult"/> with the ETag of the stored blob.
+    /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public async Task UploadBlobAsync(string containerName, string blobName, byte[] content, string? contentType = null, bool overwrite = true, CancellationToken cancellationToken = default) {
+    public async Task<BlobUploadResult> UploadBlobAsync(string containerName, string blobName, byte[] content, string? contentType = null, bool overwrite = true, CancellationToken cancellationToken = default) {
         if (content == null) throw new ArgumentNullException(nameof(content));
         using var stream = new MemoryStream(content, writable: false);
-        await UploadBlobAsync(containerName, blobName, stream, contentType, overwrite, cancellationToken).ConfigureAwait(false);
+        return await UploadBlobAsync(containerName, blobName, stream, contentType, overwrite, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -111,12 +121,15 @@ public partial class BlobStorageClient {
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
     /// </param>
+    /// <returns>
+    /// A <see cref="BlobUploadResult"/> with the ETag of the stored blob.
+    /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -124,10 +137,10 @@ public partial class BlobStorageClient {
     /// <exception cref="FileNotFoundException">
     /// The local file does not exist.
     /// </exception>
-    public async Task UploadBlobFromFileAsync(string containerName, string blobName, string filePath, string? contentType = null, bool overwrite = true, CancellationToken cancellationToken = default) {
+    public async Task<BlobUploadResult> UploadBlobFromFileAsync(string containerName, string blobName, string filePath, string? contentType = null, bool overwrite = true, CancellationToken cancellationToken = default) {
         Guard.NotBlank(filePath, nameof(filePath));
         using var file = File.OpenRead(filePath);
-        await UploadBlobAsync(containerName, blobName, file, contentType, overwrite, cancellationToken).ConfigureAwait(false);
+        return await UploadBlobAsync(containerName, blobName, file, contentType, overwrite, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -149,21 +162,26 @@ public partial class BlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The names of the blobs that were uploaded.
+    /// A list of the names of the blobs that were uploaded.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
     public async Task<IReadOnlyList<string>> UploadBlobsFromFilesAsync(string containerName, IReadOnlyDictionary<string, string> filePathsByBlobName, bool overwrite = true, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(containerName, nameof(containerName));
+        _ = GetContainer(containerName);
         if (filePathsByBlobName == null) throw new ArgumentNullException(nameof(filePathsByBlobName));
+        // Check every entry before uploading, so bad input does not leave a batch half done.
+        foreach (var file in filePathsByBlobName) {
+            Guard.BlobName(file.Key, nameof(filePathsByBlobName));
+            Guard.NotBlank(file.Value, nameof(filePathsByBlobName));
+        }
 
         var uploaded = new List<string>();
         try {

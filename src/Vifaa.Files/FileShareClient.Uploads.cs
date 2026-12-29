@@ -25,8 +25,8 @@ public partial class FileShareClient {
     /// <exception cref="ArgumentException">Thrown when <paramref name="shareName"/>, <paramref name="filePath"/>, or <paramref name="content"/> is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails.</exception>
     public async Task UploadFileAsync(string shareName, string filePath, Stream content, bool overwrite = true, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(shareName, nameof(shareName));
-        Guard.NotBlank(filePath, nameof(filePath));
+        Guard.ResourceName(shareName, nameof(shareName));
+        Guard.SharePath(filePath, nameof(filePath));
 
         if (content == null)
             throw new ArgumentNullException(nameof(content));
@@ -38,7 +38,8 @@ public partial class FileShareClient {
             // Create parent directories if needed
             await SharePaths.CreateParentDirectoriesAsync(shareClient, filePath, cancellationToken);
 
-            // Check if file exists when overwrite is false
+            // Check if file exists when overwrite is false. These are two requests, so another writer
+            // can still create the file in between.
             if (!overwrite) {
                 bool exists = await fileClient.ExistsAsync(cancellationToken);
                 if (exists) {

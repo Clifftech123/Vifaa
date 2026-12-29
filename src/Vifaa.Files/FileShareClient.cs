@@ -32,7 +32,7 @@ public partial class FileShareClient : IFileShareClient {
     /// <param name="retry">Optional. Retry settings. The defaults are used when this is null.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="options"/> is null.</exception>
     /// <exception cref="ArgumentException">Thrown when required options are invalid or missing.</exception>
-    public FileShareClient(StorageOptions options, RetryOptions retry = null) {
+    public FileShareClient(StorageOptions options, VifaaRetryOptions retry = null) {
         _shareServiceClient = StorageClientFactory.Create(StorageService.File, options, retry, new ShareClientOptions(),
             fromConnectionString: static (connectionString, clientOptions) => new ShareServiceClient(connectionString, clientOptions),
             fromSasToken: static (endpoint, sasCredential, clientOptions) => new ShareServiceClient(endpoint, sasCredential, clientOptions),

@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/Clifftech123/Vifaa/actions/workflows/ci-cd.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/Clifftech123/Vifaa/ci-cd.yml?branch=main&label=build&labelColor=2B3037"></a>
-  <img alt=".NET 8, 9 ,10 and 11 " src="https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010-D9742D?labelColor=2B3037">
+  <img alt=".NET 8, 9, 10 and 11" src="https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010%20%7C%2011-D9742D?labelColor=2B3037">
   <img alt=".NET Standard 2.1" src="https://img.shields.io/badge/.NET_Standard-2.1-D9742D?labelColor=2B3037">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-12726B?labelColor=2B3037"></a>
   <img alt="Status: in development" src="https://img.shields.io/badge/status-in_development-12726B?labelColor=2B3037">

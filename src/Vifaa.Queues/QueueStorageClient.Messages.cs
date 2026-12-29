@@ -11,7 +11,7 @@ public partial class QueueStorageClient {
     /// The <see cref="QueueMessageDetails.MessageId"/> of the message.
     /// </param>
     /// <param name="popReceipt">
-    /// The <see cref="QueueMessageDetails.PopReceipt"/> returned when the message was received or last updated.
+    /// The <see cref="QueueMessageDetails.PopReceipt"/> returned when the message was received, or by the last update.
     /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
@@ -22,15 +22,15 @@ public partial class QueueStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name, identifier or receipt is <c>null</c>, empty or white space.
+    /// A name, identifier or receipt is <c>null</c>, empty or not valid.
     /// </exception>
     public async Task DeleteMessageAsync(string queueName, string messageId, string popReceipt, CancellationToken cancellationToken = default) {
         var queue = GetQueue(queueName);
-        Guard.NotBlank(messageId, nameof(messageId));
+        Guard.Identifier(messageId, nameof(messageId));
         Guard.NotBlank(popReceipt, nameof(popReceipt));
         await StorageRequestExecutor.ExecuteAsync(
             () => queue.DeleteMessageAsync(messageId, popReceipt, cancellationToken),
-            $"Failed to delete a message from queue '{queueName}'.").ConfigureAwait(false);
+            $"Failed to delete a message from queue '{queueName}'.", cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -45,9 +45,9 @@ public partial class QueueStorageClient {
     /// The <see cref="QueueMessageDetails.MessageId"/> of the message.
     /// </param>
     /// <param name="popReceipt">
-    /// The <see cref="QueueMessageDetails.PopReceipt"/> returned when the message was received or last updated.
+    /// The <see cref="QueueMessageDetails.PopReceipt"/> returned when the message was received, or by the last update.
     /// </param>
-    /// <param name="message">
+    /// <param name="messageText">
     /// The new text of the message.
     /// </param>
     /// <param name="visibilityTimeout">
@@ -58,31 +58,30 @@ public partial class QueueStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The message with its new <see cref="QueueMessageDetails.PopReceipt"/>.
+    /// A <see cref="QueueMessageReceipt"/> with the new pop receipt.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name, identifier or receipt is <c>null</c>, empty or white space.
+    /// A name, identifier or receipt is <c>null</c>, empty or not valid.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public async Task<QueueMessageDetails> UpdateMessageAsync(string queueName, string messageId, string popReceipt, string message, TimeSpan visibilityTimeout, CancellationToken cancellationToken = default) {
+    public async Task<QueueMessageReceipt> UpdateMessageAsync(string queueName, string messageId, string popReceipt, string messageText, TimeSpan visibilityTimeout, CancellationToken cancellationToken = default) {
         var queue = GetQueue(queueName);
-        Guard.NotBlank(messageId, nameof(messageId));
+        Guard.Identifier(messageId, nameof(messageId));
         Guard.NotBlank(popReceipt, nameof(popReceipt));
-        if (message == null) throw new ArgumentNullException(nameof(message));
+        if (messageText == null) throw new ArgumentNullException(nameof(messageText));
         var response = await StorageRequestExecutor.ExecuteAsync(
-            () => queue.UpdateMessageAsync(messageId, popReceipt, message, visibilityTimeout, cancellationToken),
-            $"Failed to update a message in queue '{queueName}'.").ConfigureAwait(false);
+            () => queue.UpdateMessageAsync(messageId, popReceipt, messageText, visibilityTimeout, cancellationToken),
+            $"Failed to update a message in queue '{queueName}'.", cancellationToken).ConfigureAwait(false);
 
-        return new QueueMessageDetails {
+        return new QueueMessageReceipt {
             MessageId = messageId,
             PopReceipt = response.Value.PopReceipt,
-            Text = message,
             NextVisibleOn = response.Value.NextVisibleOn
         };
     }
@@ -102,12 +101,12 @@ public partial class QueueStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     public async Task ClearMessagesAsync(string queueName, CancellationToken cancellationToken = default) {
         var queue = GetQueue(queueName);
         await StorageRequestExecutor.ExecuteAsync(
             () => queue.ClearMessagesAsync(cancellationToken),
-            $"Failed to clear queue '{queueName}'.").ConfigureAwait(false);
+            $"Failed to clear queue '{queueName}'.", cancellationToken).ConfigureAwait(false);
     }
 }

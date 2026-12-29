@@ -22,12 +22,12 @@ public partial class FileShareClient {
     /// <exception cref="ArgumentException">Thrown when <paramref name="shareName"/> or <paramref name="directoryPath"/> is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails.</exception>
     public async Task<bool> CreateDirectoryIfNotExistsAsync(string shareName, string directoryPath, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(shareName, nameof(shareName));
-        Guard.NotBlank(directoryPath, nameof(directoryPath));
+        Guard.ResourceName(shareName, nameof(shareName));
+        Guard.SharePath(directoryPath, nameof(directoryPath));
 
         try {
             var shareClient = _shareServiceClient.GetShareClient(shareName);
-            var directoryClient = shareClient.GetDirectoryClient(directoryPath);
+            var directoryClient = shareClient.GetDirectoryClient(directoryPath.Replace('\\', '/'));
             var response = await directoryClient.CreateIfNotExistsAsync(cancellationToken: cancellationToken);
             return response != null;
         }
@@ -52,12 +52,12 @@ public partial class FileShareClient {
     /// <exception cref="ArgumentException">Thrown when <paramref name="shareName"/> or <paramref name="directoryPath"/> is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails (e.g., directory not empty).</exception>
     public async Task<bool> DeleteDirectoryAsync(string shareName, string directoryPath, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(shareName, nameof(shareName));
-        Guard.NotBlank(directoryPath, nameof(directoryPath));
+        Guard.ResourceName(shareName, nameof(shareName));
+        Guard.SharePath(directoryPath, nameof(directoryPath));
 
         try {
             var shareClient = _shareServiceClient.GetShareClient(shareName);
-            var directoryClient = shareClient.GetDirectoryClient(directoryPath);
+            var directoryClient = shareClient.GetDirectoryClient(directoryPath.Replace('\\', '/'));
             var response = await directoryClient.DeleteIfExistsAsync(cancellationToken: cancellationToken);
             return response.Value;
         }
@@ -79,12 +79,12 @@ public partial class FileShareClient {
     /// <exception cref="ArgumentException">Thrown when <paramref name="shareName"/> or <paramref name="directoryPath"/> is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails.</exception>
     public async Task<bool> DirectoryExistsAsync(string shareName, string directoryPath, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(shareName, nameof(shareName));
-        Guard.NotBlank(directoryPath, nameof(directoryPath));
+        Guard.ResourceName(shareName, nameof(shareName));
+        Guard.SharePath(directoryPath, nameof(directoryPath));
 
         try {
             var shareClient = _shareServiceClient.GetShareClient(shareName);
-            var directoryClient = shareClient.GetDirectoryClient(directoryPath);
+            var directoryClient = shareClient.GetDirectoryClient(directoryPath.Replace('\\', '/'));
             return await directoryClient.ExistsAsync(cancellationToken);
         }
         catch (RequestFailedException ex) {
@@ -109,7 +109,8 @@ public partial class FileShareClient {
     /// <exception cref="ArgumentException">Thrown when <paramref name="shareName"/> is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails.</exception>
     public async Task<IEnumerable<FileShareItem>> ListFilesAndDirectoriesAsync(string shareName, string directoryPath = null, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(shareName, nameof(shareName));
+        Guard.ResourceName(shareName, nameof(shareName));
+        if (!string.IsNullOrWhiteSpace(directoryPath)) Guard.SharePath(directoryPath, nameof(directoryPath));
 
         var items = new List<FileShareItem>();
 
@@ -117,7 +118,7 @@ public partial class FileShareClient {
             var shareClient = _shareServiceClient.GetShareClient(shareName);
             var directoryClient = string.IsNullOrWhiteSpace(directoryPath)
                 ? shareClient.GetRootDirectoryClient()
-                : shareClient.GetDirectoryClient(directoryPath);
+                : shareClient.GetDirectoryClient(directoryPath.Replace('\\', '/'));
 
             await foreach (var item in directoryClient.GetFilesAndDirectoriesAsync(cancellationToken: cancellationToken)) {
                 items.Add(FileShareItemMapper.FromListing(item, shareName, directoryPath));

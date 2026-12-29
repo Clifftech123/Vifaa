@@ -13,7 +13,9 @@ builder.Services.AddVifaa(options => builder.Configuration.GetSection("Vifaa").B
     .AddQueueStorage();
 ```
 
-Failed requests to Azure throw `AzureStorageException`, which carries the HTTP status and the Azure error code.
+Failed requests to Azure throw `AzureStorageException`, which carries the HTTP status and the Azure error code. Sign-in failures from `Azure.Identity` keep their own type.
+
+Queue names are 3 to 63 lowercase letters, numbers and single hyphens. Other names throw `ArgumentException`.
 
 [CreateQueueIfNotExistsAsync](#createqueueifnotexistsasync), [GetQueuesAsync](#getqueuesasync), [QueueExistsAsync](#queueexistsasync), [GetApproximateMessageCountAsync](#getapproximatemessagecountasync), [DeleteQueueAsync](#deletequeueasync), [SendMessageAsync](#sendmessageasync), [SendMessagesAsync](#sendmessagesasync), [ReceiveMessagesAsync](#receivemessagesasync), [PeekMessagesAsync](#peekmessagesasync), [UpdateMessageAsync](#updatemessageasync), [DeleteMessageAsync](#deletemessageasync), [ClearMessagesAsync](#clearmessagesasync)
 
@@ -72,7 +74,7 @@ await queues.SendMessageAsync("orders", content); // read back with message.GetB
 
 ## SendMessagesAsync
 
-Sends several messages. It stops at the first failure.
+Sends several messages. Nothing is sent if one is `null`. It stops at the first failure.
 
 ```csharp
 await queues.SendMessagesAsync("orders", new[] { "order-44", "order-45" });
@@ -85,7 +87,7 @@ Takes messages and hides them while you work. Delete each one when done.
 ```csharp
 foreach (var message in await queues.ReceiveMessagesAsync("orders", maxMessages: 10))
 {
-    Console.WriteLine(message.Text);
+    Console.WriteLine(message.MessageText);
     await queues.DeleteMessageAsync("orders", message.MessageId, message.PopReceipt!);
 }
 ```
@@ -100,13 +102,13 @@ IReadOnlyList<QueueMessageDetails> next = await queues.PeekMessagesAsync("orders
 
 ## UpdateMessageAsync
 
-Changes a received message and keeps it hidden longer. Use the new receipt afterwards.
+Changes a received message and keeps it hidden longer. It returns a `QueueMessageReceipt`; use its pop receipt afterwards.
 
 ```csharp
 foreach (var message in await queues.ReceiveMessagesAsync("orders"))
 {
-    var updated = await queues.UpdateMessageAsync("orders", message.MessageId, message.PopReceipt!, "step 2 of 3", TimeSpan.FromMinutes(2));
-    await queues.DeleteMessageAsync("orders", updated.MessageId, updated.PopReceipt!);
+    var receipt = await queues.UpdateMessageAsync("orders", message.MessageId, message.PopReceipt!, "step 2 of 3", TimeSpan.FromMinutes(2));
+    await queues.DeleteMessageAsync("orders", message.MessageId, receipt.PopReceipt);
 }
 ```
 

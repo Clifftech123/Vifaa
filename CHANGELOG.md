@@ -34,6 +34,13 @@ Notable changes to Vifaa. Versions follow [Semantic Versioning](https://semver.o
 - Blobs: SAS links did not work for clients created from a connection string.
 - Blobs: changing the content type removed the stored content hash.
 - Blobs: failed batch uploads lost the Azure error code.
+- Files: a path containing `..` could read, overwrite or delete files in another directory or share.
+- Tables: a partition key containing a quote could return other partitions.
+- Tables: updates overwrote newer versions by default, and values that could not be read were silently lost.
+- Files: a trailing dot acted on the name without it.
+- Blobs: a leading or trailing slash deleted the blob without it, and `GetBlobUri` could include the SAS secret.
+- Blobs and Queues: timeouts escaped `AzureStorageException`.
+- Blobs and Queues: a name containing `/` could reach a different operation and delete the wrong thing. Names are now checked.
 - Queues: bytes sent to a queue could not be read back as bytes.
 - Queues: failures while sending several messages, or reaching an unreachable service, escaped `AzureStorageException`.
 - Blobs: an unreachable service raised `AggregateException` instead of `AzureStorageException`.

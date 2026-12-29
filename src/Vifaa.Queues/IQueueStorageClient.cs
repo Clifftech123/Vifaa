@@ -39,14 +39,14 @@ public interface IQueueStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// <c>true</c> if the queue was created; <c>false</c> if it already existed.
+    /// A <see cref="bool"/> that is <c>true</c> if the queue was created; <c>false</c> if it already existed.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     Task<bool> CreateQueueIfNotExistsAsync(string queueName, CancellationToken cancellationToken = default);
 
@@ -62,14 +62,14 @@ public interface IQueueStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// <c>true</c> if the queue was deleted; <c>false</c> if it did not exist.
+    /// A <see cref="bool"/> that is <c>true</c> if the queue was deleted; <c>false</c> if it did not exist.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     Task<bool> DeleteQueueAsync(string queueName, CancellationToken cancellationToken = default);
 
@@ -84,14 +84,14 @@ public interface IQueueStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// <c>true</c> if the queue exists; otherwise <c>false</c>.
+    /// A <see cref="bool"/> that is <c>true</c> if the queue exists; otherwise <c>false</c>.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     Task<bool> QueueExistsAsync(string queueName, CancellationToken cancellationToken = default);
 
@@ -107,14 +107,14 @@ public interface IQueueStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The approximate number of messages.
+    /// An <see cref="int"/> with the approximate number of messages.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     Task<int> GetApproximateMessageCountAsync(string queueName, CancellationToken cancellationToken = default);
 
@@ -125,7 +125,7 @@ public interface IQueueStorageClient {
     /// <param name="queueName">
     /// The name of the queue: 3 to 63 lowercase letters, numbers and hyphens.
     /// </param>
-    /// <param name="message">
+    /// <param name="messageText">
     /// The text of the message.
     /// </param>
     /// <param name="visibilityTimeout">
@@ -138,17 +138,20 @@ public interface IQueueStorageClient {
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
     /// </param>
+    /// <returns>
+    /// A <see cref="QueueMessageReceipt"/> that can be used to update or delete the message.
+    /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    Task SendMessageAsync(string queueName, string message, TimeSpan? visibilityTimeout = null, TimeSpan? timeToLive = null, CancellationToken cancellationToken = default);
+    Task<QueueMessageReceipt> SendMessageAsync(string queueName, string messageText, TimeSpan? visibilityTimeout = null, TimeSpan? timeToLive = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The <see cref="SendMessageAsync(string, byte[], TimeSpan?, TimeSpan?, CancellationToken)"/> operation
@@ -171,17 +174,20 @@ public interface IQueueStorageClient {
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
     /// </param>
+    /// <returns>
+    /// A <see cref="QueueMessageReceipt"/> that can be used to update or delete the message.
+    /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    Task SendMessageAsync(string queueName, byte[] content, TimeSpan? visibilityTimeout = null, TimeSpan? timeToLive = null, CancellationToken cancellationToken = default);
+    Task<QueueMessageReceipt> SendMessageAsync(string queueName, byte[] content, TimeSpan? visibilityTimeout = null, TimeSpan? timeToLive = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The <see cref="SendMessagesAsync"/> operation adds several text messages to a queue, one at a time. The
@@ -191,24 +197,27 @@ public interface IQueueStorageClient {
     /// <param name="queueName">
     /// The name of the queue: 3 to 63 lowercase letters, numbers and hyphens.
     /// </param>
-    /// <param name="messages">
+    /// <param name="messageTexts">
     /// The texts of the messages.
     /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
     /// </param>
+    /// <returns>
+    /// A list of <see cref="QueueMessageReceipt"/> values, one for each message, in order.
+    /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    Task SendMessagesAsync(string queueName, IEnumerable<string> messages, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<QueueMessageReceipt>> SendMessagesAsync(string queueName, IEnumerable<string> messageTexts, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The <see cref="ReceiveMessagesAsync"/> operation takes messages from the front of a queue and hides them
@@ -229,14 +238,14 @@ public interface IQueueStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The messages, or an empty list when none can be received.
+    /// A list of the messages, which is empty when none can be received.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="maxMessages"/> is not between 1 and 32.
@@ -258,14 +267,14 @@ public interface IQueueStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The messages, or an empty list when there are none.
+    /// A list of the messages, which is empty when there are none.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="maxMessages"/> is not between 1 and 32.
@@ -282,7 +291,7 @@ public interface IQueueStorageClient {
     /// The <see cref="QueueMessageDetails.MessageId"/> of the message.
     /// </param>
     /// <param name="popReceipt">
-    /// The <see cref="QueueMessageDetails.PopReceipt"/> returned when the message was received or last updated.
+    /// The <see cref="QueueMessageDetails.PopReceipt"/> returned when the message was received, or by the last update.
     /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
@@ -293,7 +302,7 @@ public interface IQueueStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name, identifier or receipt is <c>null</c>, empty or white space.
+    /// A name, identifier or receipt is <c>null</c>, empty or not valid.
     /// </exception>
     Task DeleteMessageAsync(string queueName, string messageId, string popReceipt, CancellationToken cancellationToken = default);
 
@@ -309,9 +318,9 @@ public interface IQueueStorageClient {
     /// The <see cref="QueueMessageDetails.MessageId"/> of the message.
     /// </param>
     /// <param name="popReceipt">
-    /// The <see cref="QueueMessageDetails.PopReceipt"/> returned when the message was received or last updated.
+    /// The <see cref="QueueMessageDetails.PopReceipt"/> returned when the message was received, or by the last update.
     /// </param>
-    /// <param name="message">
+    /// <param name="messageText">
     /// The new text of the message.
     /// </param>
     /// <param name="visibilityTimeout">
@@ -322,19 +331,19 @@ public interface IQueueStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The message with its new <see cref="QueueMessageDetails.PopReceipt"/>.
+    /// A <see cref="QueueMessageReceipt"/> with the new pop receipt.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name, identifier or receipt is <c>null</c>, empty or white space.
+    /// A name, identifier or receipt is <c>null</c>, empty or not valid.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    Task<QueueMessageDetails> UpdateMessageAsync(string queueName, string messageId, string popReceipt, string message, TimeSpan visibilityTimeout, CancellationToken cancellationToken = default);
+    Task<QueueMessageReceipt> UpdateMessageAsync(string queueName, string messageId, string popReceipt, string messageText, TimeSpan visibilityTimeout, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The <see cref="ClearMessagesAsync"/> operation deletes every message in a queue. This cannot be undone.
@@ -351,7 +360,7 @@ public interface IQueueStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     Task ClearMessagesAsync(string queueName, CancellationToken cancellationToken = default);
 }

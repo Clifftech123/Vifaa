@@ -35,20 +35,20 @@ public partial class QueueStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// <c>true</c> if the queue was created; <c>false</c> if it already existed.
+    /// A <see cref="bool"/> that is <c>true</c> if the queue was created; <c>false</c> if it already existed.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     public async Task<bool> CreateQueueIfNotExistsAsync(string queueName, CancellationToken cancellationToken = default) {
         var queue = GetQueue(queueName);
         var response = await StorageRequestExecutor.ExecuteAsync(
             () => queue.CreateIfNotExistsAsync(cancellationToken: cancellationToken),
-            $"Failed to create queue '{queueName}'.").ConfigureAwait(false);
+            $"Failed to create queue '{queueName}'.", cancellationToken).ConfigureAwait(false);
         return response != null;
     }
 
@@ -64,20 +64,20 @@ public partial class QueueStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// <c>true</c> if the queue was deleted; <c>false</c> if it did not exist.
+    /// A <see cref="bool"/> that is <c>true</c> if the queue was deleted; <c>false</c> if it did not exist.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     public async Task<bool> DeleteQueueAsync(string queueName, CancellationToken cancellationToken = default) {
         var queue = GetQueue(queueName);
         var response = await StorageRequestExecutor.ExecuteAsync(
             () => queue.DeleteIfExistsAsync(cancellationToken: cancellationToken),
-            $"Failed to delete queue '{queueName}'.").ConfigureAwait(false);
+            $"Failed to delete queue '{queueName}'.", cancellationToken).ConfigureAwait(false);
         return response.Value;
     }
 
@@ -92,20 +92,20 @@ public partial class QueueStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// <c>true</c> if the queue exists; otherwise <c>false</c>.
+    /// A <see cref="bool"/> that is <c>true</c> if the queue exists; otherwise <c>false</c>.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     public async Task<bool> QueueExistsAsync(string queueName, CancellationToken cancellationToken = default) {
         var queue = GetQueue(queueName);
         var response = await StorageRequestExecutor.ExecuteAsync(
             () => queue.ExistsAsync(cancellationToken),
-            $"Failed to check whether queue '{queueName}' exists.").ConfigureAwait(false);
+            $"Failed to check whether queue '{queueName}' exists.", cancellationToken).ConfigureAwait(false);
         return response.Value;
     }
 
@@ -128,13 +128,13 @@ public partial class QueueStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name is <c>null</c>, empty or white space.
+    /// A name is <c>null</c>, empty or not a name that Azure accepts.
     /// </exception>
     public async Task<int> GetApproximateMessageCountAsync(string queueName, CancellationToken cancellationToken = default) {
         var queue = GetQueue(queueName);
         var response = await StorageRequestExecutor.ExecuteAsync(
             () => queue.GetPropertiesAsync(cancellationToken),
-            $"Failed to count the messages in queue '{queueName}'.").ConfigureAwait(false);
+            $"Failed to count the messages in queue '{queueName}'.", cancellationToken).ConfigureAwait(false);
         return response.Value.ApproximateMessagesCount;
     }
 }

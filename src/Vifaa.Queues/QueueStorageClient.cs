@@ -14,7 +14,7 @@ public partial class QueueStorageClient : IQueueStorageClient {
     /// <param name="options">The storage account to connect to.</param>
     /// <param name="retry">Retry settings. The defaults are used when this is null.</param>
     /// <exception cref="ArgumentException">The settings are incomplete or invalid.</exception>
-    public QueueStorageClient(StorageOptions options, RetryOptions? retry = null) {
+    public QueueStorageClient(StorageOptions options, VifaaRetryOptions? retry = null) {
         _serviceClient = StorageClientFactory.Create(StorageService.Queue, options, retry, new QueueClientOptions(),
             fromConnectionString: static (connectionString, clientOptions) => new QueueServiceClient(connectionString, clientOptions),
             fromSasToken: static (endpoint, sasCredential, clientOptions) => new QueueServiceClient(endpoint, sasCredential, clientOptions),
@@ -33,7 +33,7 @@ public partial class QueueStorageClient : IQueueStorageClient {
 
     // Every method gets its SDK client here, so names are checked the same way everywhere.
     private QueueClient GetQueue(string queueName) {
-        Guard.NotBlank(queueName, nameof(queueName));
+        Guard.ResourceName(queueName, nameof(queueName));
         return _serviceClient.GetQueueClient(queueName);
     }
 }

@@ -1,6 +1,6 @@
 # Vifaa.Core
 
-Shared contracts, options, dependency injection and errors for [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
+Shared options, dependency injection and errors for [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
 
 You rarely install this package yourself. Each service package brings it in:
 
@@ -15,7 +15,7 @@ You rarely install this package yourself. Each service package brings it in:
 | --- | --- |
 | `AddVifaa` | Sets up the storage account and retries once for every client |
 | `StorageOptions` | A connection string, or an account name with a key or SAS token |
-| `RetryOptions` | How failed requests are retried |
+| `VifaaRetryOptions` | How failed requests are retried |
 | `AzureStorageException` | What every client throws when a request fails, with the status and error code |
 
 ```csharp

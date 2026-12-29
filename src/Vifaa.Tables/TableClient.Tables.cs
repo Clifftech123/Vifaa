@@ -42,7 +42,7 @@ public partial class TableClient {
     /// <exception cref="ArgumentException">Thrown when <paramref name="tableName"/> is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails.</exception>
     public async Task<bool> CreateTableIfNotExistsAsync(string tableName, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(tableName, nameof(tableName));
+        Guard.TableName(tableName, nameof(tableName));
 
         try {
             var response = await _tableServiceClient.CreateTableIfNotExistsAsync(tableName, cancellationToken);
@@ -68,11 +68,12 @@ public partial class TableClient {
     /// <exception cref="ArgumentException">Thrown when <paramref name="tableName"/> is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails.</exception>
     public async Task<bool> DeleteTableAsync(string tableName, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(tableName, nameof(tableName));
+        Guard.TableName(tableName, nameof(tableName));
 
         try {
-            await _tableServiceClient.DeleteTableAsync(tableName, cancellationToken);
-            return true;
+            // The SDK does not throw for a missing table; it returns the 404 response.
+            var response = await _tableServiceClient.DeleteTableAsync(tableName, cancellationToken);
+            return response.Status != 404;
         }
         catch (RequestFailedException ex) when (ex.Status == 404) {
             return false;
@@ -91,10 +92,10 @@ public partial class TableClient {
     /// <exception cref="ArgumentException">Thrown when <paramref name="tableName"/> is null or empty.</exception>
     /// <exception cref="AzureStorageException">Thrown when the operation fails.</exception>
     public async Task<bool> TableExistsAsync(string tableName, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(tableName, nameof(tableName));
+        Guard.TableName(tableName, nameof(tableName));
 
         try {
-            await foreach (var table in _tableServiceClient.QueryAsync(filter: $"TableName eq '{tableName}'", cancellationToken: cancellationToken)) {
+            await foreach (var table in _tableServiceClient.QueryAsync(filter: Azure.Data.Tables.TableClient.CreateQueryFilter($"TableName eq {tableName}"), cancellationToken: cancellationToken)) {
                 if (table.Name == tableName)
                     return true;
             }

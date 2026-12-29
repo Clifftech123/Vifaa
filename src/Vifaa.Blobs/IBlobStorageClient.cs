@@ -24,14 +24,14 @@ public interface IBlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// <c>true</c> if the container was created; <c>false</c> if it already existed.
+    /// A <see cref="bool"/> that is <c>true</c> if the container was created; <c>false</c> if it already existed.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -51,14 +51,14 @@ public interface IBlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// <c>true</c> if the container was deleted; <c>false</c> if it did not exist.
+    /// A <see cref="bool"/> that is <c>true</c> if the container was deleted; <c>false</c> if it did not exist.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -77,14 +77,14 @@ public interface IBlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// <c>true</c> if the container exists; otherwise <c>false</c>.
+    /// A <see cref="bool"/> that is <c>true</c> if the container exists; otherwise <c>false</c>.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -121,14 +121,14 @@ public interface IBlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The details of the container.
+    /// A <see cref="BlobContainerDetails"/> for the container.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -154,7 +154,7 @@ public interface IBlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -187,17 +187,20 @@ public interface IBlobStorageClient {
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
     /// </param>
+    /// <returns>
+    /// A <see cref="BlobUploadResult"/> with the ETag of the stored blob.
+    /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    Task UploadBlobAsync(string containerName, string blobName, Stream content, string? contentType = null, bool overwrite = true, CancellationToken cancellationToken = default);
+    Task<BlobUploadResult> UploadBlobAsync(string containerName, string blobName, Stream content, string? contentType = null, bool overwrite = true, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The <see cref="UploadBlobAsync(string, string, byte[], string, bool, CancellationToken)"/> operation
@@ -223,17 +226,20 @@ public interface IBlobStorageClient {
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
     /// </param>
+    /// <returns>
+    /// A <see cref="BlobUploadResult"/> with the ETag of the stored blob.
+    /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    Task UploadBlobAsync(string containerName, string blobName, byte[] content, string? contentType = null, bool overwrite = true, CancellationToken cancellationToken = default);
+    Task<BlobUploadResult> UploadBlobAsync(string containerName, string blobName, byte[] content, string? contentType = null, bool overwrite = true, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The <see cref="UploadBlobFromFileAsync"/> operation uploads a local file to a blob. The file is read as
@@ -258,12 +264,15 @@ public interface IBlobStorageClient {
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
     /// </param>
+    /// <returns>
+    /// A <see cref="BlobUploadResult"/> with the ETag of the stored blob.
+    /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -271,7 +280,7 @@ public interface IBlobStorageClient {
     /// <exception cref="FileNotFoundException">
     /// The local file does not exist.
     /// </exception>
-    Task UploadBlobFromFileAsync(string containerName, string blobName, string filePath, string? contentType = null, bool overwrite = true, CancellationToken cancellationToken = default);
+    Task<BlobUploadResult> UploadBlobFromFileAsync(string containerName, string blobName, string filePath, string? contentType = null, bool overwrite = true, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The <see cref="UploadBlobsFromFilesAsync"/> operation uploads several local files, one blob at a time.
@@ -292,14 +301,14 @@ public interface IBlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The names of the blobs that were uploaded.
+    /// A list of the names of the blobs that were uploaded.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -323,14 +332,14 @@ public interface IBlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// A stream of the content, or <c>null</c> if the blob does not exist. Dispose it when you are done.
+    /// A <see cref="Stream"/> of the content, or <c>null</c> if the blob does not exist. Dispose it when you are done.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -352,14 +361,14 @@ public interface IBlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The content, or <c>null</c> if the blob does not exist.
+    /// A <see cref="byte"/> array of the content, or <c>null</c> if the blob does not exist.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -391,7 +400,7 @@ public interface IBlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -415,10 +424,10 @@ public interface IBlobStorageClient {
     /// The name of the blob, including any virtual folders, such as <c>reports/2026/summary.pdf</c>.
     /// </param>
     /// <returns>
-    /// The address of the blob.
+    /// A <see cref="Uri"/> with the address of the blob.
     /// </returns>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -439,14 +448,14 @@ public interface IBlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// <c>true</c> if the blob exists; otherwise <c>false</c>.
+    /// A <see cref="bool"/> that is <c>true</c> if the blob exists; otherwise <c>false</c>.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -468,14 +477,14 @@ public interface IBlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The details of the blob.
+    /// A <see cref="BlobDetails"/> for the blob.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if the blob does not exist or a failure occurs. It
     /// carries the HTTP status and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -506,7 +515,7 @@ public interface IBlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -529,14 +538,14 @@ public interface IBlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The name and value pairs. Keys ignore case.
+    /// A dictionary of the name and value pairs. Keys ignore case.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -565,7 +574,7 @@ public interface IBlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -594,7 +603,7 @@ public interface IBlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -623,7 +632,7 @@ public interface IBlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -660,7 +669,7 @@ public interface IBlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -694,7 +703,7 @@ public interface IBlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space. The destination is the same blob as the source.
+    /// A name or path is empty, white space or not one that Azure accepts. The destination is the same blob as the source.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -724,7 +733,7 @@ public interface IBlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space. The new name is the same as the current name.
+    /// A name or path is empty, white space or not one that Azure accepts. The new name is the same as the current name.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -750,14 +759,14 @@ public interface IBlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// <c>true</c> if the blob was deleted; <c>false</c> if it did not exist.
+    /// A <see cref="bool"/> that is <c>true</c> if the blob was deleted; <c>false</c> if it did not exist.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -783,14 +792,14 @@ public interface IBlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The names of the blobs that were deleted. Names that did not exist are left out.
+    /// A list of the names of the blobs that were deleted. Names that did not exist are left out.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -813,14 +822,14 @@ public interface IBlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The identifier of the snapshot.
+    /// A <see cref="string"/> with the identifier of the snapshot.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -850,7 +859,7 @@ public interface IBlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -877,10 +886,10 @@ public interface IBlobStorageClient {
     /// What the holder of the link may do. The default is read only.
     /// </param>
     /// <returns>
-    /// The address of the blob with a shared access signature.
+    /// A <see cref="Uri"/> with the address of the blob with a shared access signature.
     /// </returns>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -911,10 +920,10 @@ public interface IBlobStorageClient {
     /// What the holder of the link may do. The default is read only.
     /// </param>
     /// <returns>
-    /// The address of the container with a shared access signature.
+    /// A <see cref="Uri"/> with the address of the container with a shared access signature.
     /// </returns>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.

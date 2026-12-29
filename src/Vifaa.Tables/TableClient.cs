@@ -32,7 +32,7 @@ public partial class TableClient : ITableClient {
     /// <param name="retry">Optional. Retry settings. The defaults are used when this is null.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="options"/> is null.</exception>
     /// <exception cref="ArgumentException">Thrown when required options are invalid or missing.</exception>
-    public TableClient(StorageOptions options, RetryOptions retry = null) {
+    public TableClient(StorageOptions options, VifaaRetryOptions retry = null) {
         _tableServiceClient = StorageClientFactory.Create(StorageService.Table, options, retry, new TableClientOptions(),
             fromConnectionString: static (connectionString, clientOptions) => new TableServiceClient(connectionString, clientOptions),
             fromSasToken: static (endpoint, sasCredential, clientOptions) => new TableServiceClient(endpoint, sasCredential, clientOptions),

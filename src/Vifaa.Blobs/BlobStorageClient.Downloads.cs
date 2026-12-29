@@ -16,14 +16,14 @@ public partial class BlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// A stream of the content, or <c>null</c> if the blob does not exist. Dispose it when you are done.
+    /// A <see cref="Stream"/> of the content, or <c>null</c> if the blob does not exist. Dispose it when you are done.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -33,7 +33,7 @@ public partial class BlobStorageClient {
         var response = await StorageRequestExecutor.ExecuteOrNullAsync(
             () => blob.DownloadStreamingAsync(cancellationToken: cancellationToken),
             BlobErrorCode.BlobNotFound.ToString(),
-            $"Failed to read blob '{blobName}' from container '{containerName}'.").ConfigureAwait(false);
+            $"Failed to read blob '{blobName}' from container '{containerName}'.", cancellationToken).ConfigureAwait(false);
         return response?.Value.Content;
     }
 
@@ -52,14 +52,14 @@ public partial class BlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The content, or <c>null</c> if the blob does not exist.
+    /// A <see cref="byte"/> array of the content, or <c>null</c> if the blob does not exist.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -69,7 +69,7 @@ public partial class BlobStorageClient {
         var response = await StorageRequestExecutor.ExecuteOrNullAsync(
             () => blob.DownloadContentAsync(cancellationToken),
             BlobErrorCode.BlobNotFound.ToString(),
-            $"Failed to download blob '{blobName}' from container '{containerName}'.").ConfigureAwait(false);
+            $"Failed to download blob '{blobName}' from container '{containerName}'.", cancellationToken).ConfigureAwait(false);
         return response?.Value.Content.ToArray();
     }
 
@@ -98,7 +98,7 @@ public partial class BlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -117,7 +117,7 @@ public partial class BlobStorageClient {
             using (var output = new FileStream(staging, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true)) {
                 await StorageRequestExecutor.ExecuteAsync(
                     () => blob.DownloadToAsync(output, cancellationToken),
-                    $"Failed to download blob '{blobName}' from container '{containerName}'.").ConfigureAwait(false);
+                    $"Failed to download blob '{blobName}' from container '{containerName}'.", cancellationToken).ConfigureAwait(false);
             }
             cancellationToken.ThrowIfCancellationRequested();
             if (overwrite && File.Exists(destination)) File.Replace(staging, destination, null);

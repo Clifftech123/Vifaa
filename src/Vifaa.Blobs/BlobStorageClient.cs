@@ -14,7 +14,7 @@ public partial class BlobStorageClient : IBlobStorageClient {
     /// <param name="options">The storage account to connect to.</param>
     /// <param name="retry">Retry settings. The defaults are used when this is null.</param>
     /// <exception cref="ArgumentException">The settings are incomplete or invalid.</exception>
-    public BlobStorageClient(StorageOptions options, RetryOptions? retry = null) {
+    public BlobStorageClient(StorageOptions options, VifaaRetryOptions? retry = null) {
         _serviceClient = StorageClientFactory.Create(StorageService.Blob, options, retry, new BlobClientOptions(),
             fromConnectionString: static (connectionString, clientOptions) => new BlobServiceClient(connectionString, clientOptions),
             fromSasToken: static (endpoint, sasCredential, clientOptions) => new BlobServiceClient(endpoint, sasCredential, clientOptions),
@@ -33,13 +33,15 @@ public partial class BlobStorageClient : IBlobStorageClient {
 
     // Every method gets its SDK client through these two, so names are checked the same way everywhere.
     private BlobContainerClient GetContainer(string containerName) {
-        Guard.NotBlank(containerName, nameof(containerName));
+        // Azure creates these containers itself, and their names do not follow the usual rules.
+        if (containerName != "$root" && containerName != "$web" && containerName != "$logs" && containerName != "$blobchangefeed")
+            Guard.ResourceName(containerName, nameof(containerName));
         return _serviceClient.GetBlobContainerClient(containerName);
     }
 
     private BlobClient GetBlob(string containerName, string blobName) {
         var container = GetContainer(containerName);
-        Guard.NotBlank(blobName, nameof(blobName));
+        Guard.BlobName(blobName, nameof(blobName));
         return container.GetBlobClient(blobName);
     }
 }

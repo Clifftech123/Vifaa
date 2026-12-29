@@ -9,7 +9,7 @@ public class QueueMessageDetails {
     public string? PopReceipt { get; set; }
 
     /// <summary>The text of the message.</summary>
-    public string Text { get; set; } = string.Empty;
+    public string MessageText { get; set; } = string.Empty;
 
     /// <summary>How many times the message has been received. A high number can mean handling it keeps failing.</summary>
     public long DequeueCount { get; set; }
@@ -23,8 +23,8 @@ public class QueueMessageDetails {
     /// <summary>When the message can be received again.</summary>
     public DateTimeOffset? NextVisibleOn { get; set; }
 
-    /// <summary>Returns the bytes of a message that was sent as bytes.</summary>
+    /// <summary>Returns the bytes of a message that was sent as bytes. Only call it for such messages: some ordinary text also decodes.</summary>
     /// <returns>The original bytes.</returns>
     /// <exception cref="FormatException">The text is not Base64, so the message was not sent as bytes.</exception>
-    public byte[] GetBytes() => Convert.FromBase64String(Text);
+    public byte[] GetBytes() => Convert.FromBase64String(MessageText);
 }

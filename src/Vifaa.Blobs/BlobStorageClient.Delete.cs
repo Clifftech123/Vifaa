@@ -20,14 +20,14 @@ public partial class BlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// <c>true</c> if the blob was deleted; <c>false</c> if it did not exist.
+    /// A <see cref="bool"/> that is <c>true</c> if the blob was deleted; <c>false</c> if it did not exist.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
@@ -38,7 +38,7 @@ public partial class BlobStorageClient {
             () => blob.DeleteIfExistsAsync(
                 includeSnapshots ? DeleteSnapshotsOption.IncludeSnapshots : DeleteSnapshotsOption.None,
                 cancellationToken: cancellationToken),
-            $"Failed to delete blob '{blobName}' from container '{containerName}'.").ConfigureAwait(false);
+            $"Failed to delete blob '{blobName}' from container '{containerName}'.", cancellationToken).ConfigureAwait(false);
         return response.Value;
     }
 
@@ -61,25 +61,28 @@ public partial class BlobStorageClient {
     /// cancelled.
     /// </param>
     /// <returns>
-    /// The names of the blobs that were deleted. Names that did not exist are left out.
+    /// A list of the names of the blobs that were deleted. Names that did not exist are left out.
     /// </returns>
     /// <remarks>
     /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status
     /// and the Azure error code.
     /// </remarks>
     /// <exception cref="ArgumentException">
-    /// A name or path is empty or white space.
+    /// A name or path is empty, white space or not one that Azure accepts.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
     public async Task<IReadOnlyList<string>> DeleteBlobsAsync(string containerName, IEnumerable<string> blobNames, bool includeSnapshots = false, CancellationToken cancellationToken = default) {
-        Guard.NotBlank(containerName, nameof(containerName));
+        _ = GetContainer(containerName);
         if (blobNames == null) throw new ArgumentNullException(nameof(blobNames));
+        // Check every name before deleting, so bad input does not leave a batch half done.
+        var names = blobNames.ToList();
+        foreach (var name in names) Guard.BlobName(name, nameof(blobNames));
 
         var deleted = new List<string>();
         try {
-            foreach (var blobName in blobNames) {
+            foreach (var blobName in names) {
                 if (await DeleteBlobAsync(containerName, blobName, includeSnapshots, cancellationToken).ConfigureAwait(false))
                     deleted.Add(blobName);
             }

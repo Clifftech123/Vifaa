@@ -31,7 +31,7 @@ public sealed class OrderWorker(IQueueStorageClient queues)
 
         foreach (var message in messages)
         {
-            await HandleAsync(message.Text, cancellationToken);
+            await HandleAsync(message.MessageText, cancellationToken);
             await queues.DeleteMessageAsync("orders", message.MessageId, message.PopReceipt!, cancellationToken);
         }
     }

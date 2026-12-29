@@ -43,7 +43,7 @@ public class VifaaRegistrationTests {
     [Fact]
     public void InvalidRetryLimitsFailBeforeUse() {
         var options = StorageOptions.CreateFromConnectionString(Local);
-        var retry = new RetryOptions { MaxRetryAttempts = -1 };
+        var retry = new VifaaRetryOptions { MaxRetryAttempts = -1 };
         Assert.Throws<ArgumentException>(() => new BlobStorageClient(options, retry));
         Assert.Throws<ArgumentException>(() => new ServiceCollection().AddVifaa(vifaa => vifaa.Retry = retry));
     }
