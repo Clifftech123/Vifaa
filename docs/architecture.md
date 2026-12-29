@@ -27,7 +27,6 @@ Each package has its own test project, `tests/Vifaa.X.Tests`, with `Unit/` and `
 
 - A **client** validates its input, calls Azure and reports errors. Nothing else.
 - A **mapper** turns Azure SDK types into Vifaa models, or back.
-- A **validator** checks input that needs more than `Guard`.
 - **Vifaa.Core** holds only types that every storage package shares. Contracts and models belong to their own package.
 
 The Azure SDK owns retries. Do not add a second retry layer.

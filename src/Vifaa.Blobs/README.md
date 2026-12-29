@@ -12,10 +12,9 @@ dotnet add package Vifaa.Blobs
 
 ```csharp
 using Vifaa;
-using Azure.Storage.Blobs;
 
-builder.Services.AddVifaa()
-    .AddBlobStorage(_ => new BlobServiceClient(connectionString));
+builder.Services.AddVifaa(options => options.Storage.ConnectionString = connectionString)
+    .AddBlobStorage();
 ```
 
 ## Use

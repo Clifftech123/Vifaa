@@ -12,10 +12,9 @@ dotnet add package Vifaa.Tables
 
 ```csharp
 using Vifaa;
-using Azure.Data.Tables;
 
-builder.Services.AddVifaa()
-    .AddTables(_ => new TableServiceClient(connectionString));
+builder.Services.AddVifaa(options => options.Storage.ConnectionString = connectionString)
+    .AddTableStorage();
 ```
 
 ## Use
@@ -24,22 +23,19 @@ builder.Services.AddVifaa()
 using Vifaa.Tables;
 using Vifaa.Tables.Models;
 
-public sealed class Customer : ITableEntity
+public sealed class Customer : TableStorageEntity
 {
-    public string PartitionKey { get; set; }
-    public string RowKey { get; set; }
-    public DateTimeOffset? Timestamp { get; set; }
-    public string ETag { get; set; }
-    public string Name { get; set; }
+    public string? Name { get; set; }
+    public decimal Balance { get; set; }
 }
 
-public sealed class CustomerStore(ITableClient tables)
+public sealed class CustomerStore(ITableStorageClient tables)
 {
-    public async Task RenameAsync(string region, string id, string name, CancellationToken token)
+    public async Task RenameAsync(string region, string id, string name, CancellationToken cancellationToken)
     {
-        var customer = await tables.GetEntityAsync<Customer>("customers", region, id, token);
+        var customer = await tables.GetEntityAsync<Customer>("customers", region, id, cancellationToken);
         customer.Name = name;
-        await tables.UpdateEntityAsync("customers", customer, customer.ETag, token);
+        await tables.UpdateEntityAsync("customers", customer, cancellationToken: cancellationToken);
     }
 }
 ```
@@ -48,10 +44,13 @@ An update uses the entity's `ETag`, so it fails if someone else changed the row 
 
 ## What you can do
 
-- Insert, upsert, read, update and delete entities
-- Query with a filter or by partition key
+- Add, upsert, read, update and delete entities
+- Stream query results, or one partition
 - Submit several changes to one partition as a transaction
 - Create, list and delete tables
+- Use `decimal`, `TimeSpan` and enum properties without losing values
+
+See the [Tables guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/tables.md) for every method with an example.
 
 ## Errors
 

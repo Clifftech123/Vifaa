@@ -23,13 +23,14 @@ Vifaa replaces the `AzureStorage.Standard` packages. It starts at version 2.0 be
 | `AddVifaa()` and the `Add...()` methods | `Vifaa` |
 | `VifaaOptions`, `StorageOptions`, `VifaaRetryOptions`, `AzureStorageException` | `Vifaa` |
 | `IBlobStorageClient`, `BlobStorageClient` | `Vifaa.Blobs` |
-| `BlobDetails`, `BlobContainerDetails`, `BlobAccessTier`, `BlobAccessPermissions` | `Vifaa.Blobs.Models` |
+| `BlobDetails`, `BlobContainerDetails`, `BlobUploadResult`, `BlobAccessTier`, `BlobAccessPermissions` | `Vifaa.Blobs.Models` |
 | `IQueueStorageClient`, `QueueStorageClient` | `Vifaa.Queues` |
-| `QueueMessageDetails` | `Vifaa.Queues.Models` |
-| `IFileShareClient`, `FileShareClient` | `Vifaa.Files` |
-| `FileShareItem` | `Vifaa.Files.Models` |
-| `ITableClient`, `TableClient` | `Vifaa.Tables` |
-| `ITableEntity`, `TableEntity`, `TableTransactionAction` | `Vifaa.Tables.Models` |
+| `QueueMessageDetails`, `QueueMessageReceipt` | `Vifaa.Queues.Models` |
+| `IFileStorageClient`, `FileStorageClient` | `Vifaa.Files` |
+| `FileStorageItem`, `FileStorageDetails`, `FileUploadResult` | `Vifaa.Files.Models` |
+| `ITableStorageClient`, `TableStorageClient` | `Vifaa.Tables` |
+| `ITableStorageEntity`, `TableStorageEntity`, `TableStorageTransactionAction`, `TableStorageTransactionActionType` | `Vifaa.Tables.Models` |
+| `TableStorageFilter` | `Vifaa.Tables` |
 
 ## Changed behaviour
 
@@ -87,6 +88,39 @@ Empty messages are now allowed. Names that Azure would not accept are rejected b
 
 The client is no longer `IDisposable`; there was nothing to dispose. Messages are stored the same way as before, so messages already in a queue still read.
 
+## Tables
+
+| Before | Now |
+| --- | --- |
+| `ITableClient`, `TableClient`, `AddTables()` | `ITableStorageClient`, `TableStorageClient`, `AddTableStorage()` |
+| `ITableEntity`, `TableEntity` | `ITableStorageEntity`, `TableStorageEntity`, so they no longer clash with the SDK |
+| `InsertEntityAsync` | `AddEntityAsync` |
+| `GetEntityAsync` returned `null` | It throws; use `GetEntityIfExistsAsync` |
+| `UpdateEntityAsync(..., string eTag = "*")` | `string? ifMatch`, taken from the entity when not set |
+| `QueryByPartitionKeyAsync` | `GetPartitionEntitiesAsync` |
+| `GetAllEntitiesAsync` | `QueryEntitiesAsync` with no filter |
+| `ListTablesAsync`, lists of entities | `GetTablesAsync`, streams (use `await foreach`) |
+| `ExecuteBatchAsync` with `TableTransactionAction.Insert(...)` | `SubmitTransactionAsync` with `new TableStorageTransactionAction(TableStorageTransactionActionType.Add, ...)` |
+| `DeleteEntityAsync` returned nothing | It returns `bool` |
+
+In a transaction, `Update` merges and `Upsert` replaces. Values stored by the old package still read.
+
+## Files
+
+| Before | Now |
+| --- | --- |
+| `IFileShareClient`, `FileShareClient`, `AddFiles()` | `IFileStorageClient`, `FileStorageClient`, `AddFileStorage()` |
+| `ListSharesAsync`, `ListFilesAndDirectoriesAsync` | `GetSharesAsync`, `GetFilesAndDirectoriesAsync` (streams) |
+| `DownloadFileAsync` (a stream in memory) | `OpenReadFileAsync` (streams from Azure) |
+| `GetFilePropertiesAsync` returned `null` | `GetFileDetailsAsync` throws |
+| `FileShareItem` | `FileStorageItem` from listings, `FileStorageDetails` for one file |
+| `CopyFileAsync(sourceShare, ..., destinationShare, ...)` | `sourceShareName`, `destinationShareName`; it now waits for the copy |
+| `quotaInGB` | `quotaInGigabytes` |
+| `ContentMD5` | `ContentHash` |
+| `UploadFileAsync` returned nothing | It returns `FileUploadResult` |
+
+The clients are no longer `IDisposable`; there was nothing to dispose.
+
 ## All packages
 
 - `RetryOptions` is now `VifaaRetryOptions`, so it no longer clashes with `Azure.Core.RetryOptions`.
@@ -96,6 +130,6 @@ The client is no longer `IDisposable`; there was nothing to dispose. Messages ar
 - Blob uploads return `BlobUploadResult` with the ETag. A blob name can no longer start or end with a slash,
   and a file share path segment can no longer end with a dot.
 - `GetBlobUri` no longer includes the SAS token the client connects with. Use `GenerateBlobSasUri` to share a blob.
-- Tables: `UpdateEntityAsync` and transaction updates now use the entity's ETag instead of overwriting any version.
+- Tables: updates now use the entity's ETag instead of overwriting any version.
   Pass `"*"` to overwrite. A stored value that does not fit its property now throws instead of being skipped.
   Enum and decimal properties are stored as text.

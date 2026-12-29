@@ -17,8 +17,8 @@ public class SharedCodeTests {
         Func<string, Task>[] calls = [
             name => new BlobStorageClient(Local).ContainerExistsAsync(name),
             name => new QueueStorageClient(Local).QueueExistsAsync(name),
-            name => new TableClient(Local).TableExistsAsync(name),
-            name => new FileShareClient(Remote).ShareExistsAsync(name)
+            name => new TableStorageClient(Local).TableExistsAsync(name),
+            name => new FileStorageClient(Remote).ShareExistsAsync(name)
         ];
 
         foreach (var call in calls) {
@@ -31,8 +31,8 @@ public class SharedCodeTests {
     [InlineData(typeof(StorageOptions))]
     [InlineData(typeof(BlobStorageClient))]
     [InlineData(typeof(QueueStorageClient))]
-    [InlineData(typeof(TableClient))]
-    [InlineData(typeof(FileShareClient))]
+    [InlineData(typeof(TableStorageClient))]
+    [InlineData(typeof(FileStorageClient))]
     public void SharedCodeStaysInternal(Type type) {
         var names = type.Assembly.GetExportedTypes().Select(t => t.Name);
         Assert.DoesNotContain(names, n => n is "Guard" or "StorageErrors" or "StorageClientFactory");

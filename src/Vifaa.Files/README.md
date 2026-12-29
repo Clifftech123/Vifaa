@@ -12,10 +12,9 @@ dotnet add package Vifaa.Files
 
 ```csharp
 using Vifaa;
-using Azure.Storage.Files.Shares;
 
-builder.Services.AddVifaa()
-    .AddFiles(_ => new ShareServiceClient(connectionString));
+builder.Services.AddVifaa(options => options.Storage.ConnectionString = connectionString)
+    .AddFileStorage();
 ```
 
 ## Use
@@ -23,25 +22,24 @@ builder.Services.AddVifaa()
 ```csharp
 using Vifaa.Files;
 
-public sealed class InvoiceShare(IFileShareClient files)
+public sealed class ReportStore(IFileStorageClient files)
 {
-    public async Task SaveAsync(string name, Stream content, CancellationToken token)
+    public async Task SaveAsync(string name, Stream report, CancellationToken cancellationToken)
     {
-        await files.CreateShareIfNotExistsAsync("finance", token);
-        await files.CreateDirectoryIfNotExistsAsync("finance", "invoices", token);
-        await files.UploadFileAsync("finance", $"invoices/{name}", content, cancellationToken: token);
+        await files.CreateShareIfNotExistsAsync("documents", cancellationToken);
+        await files.UploadFileAsync("documents", $"reports/{name}", report, cancellationToken: cancellationToken);
     }
 }
 ```
-
-The Azurite emulator does not support Azure Files. Test against a real share.
 
 ## What you can do
 
 - Create, list and delete shares, and set their quota
 - Create, list and delete directories
-- Upload, download, copy and delete files
-- Read file properties and set metadata
+- Upload from a stream or bytes, and stream downloads
+- Read details and metadata, copy and delete files
+
+See the [Files guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/files.md) for every method with an example. The Azurite emulator does not support Azure Files.
 
 ## Errors
 

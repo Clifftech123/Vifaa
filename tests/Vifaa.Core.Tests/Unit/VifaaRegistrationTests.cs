@@ -21,23 +21,23 @@ public class VifaaRegistrationTests {
         services.AddSingleton(native);
         services.AddVifaa().AddBlobStorage(_ => throw new InvalidOperationException())
             .AddQueueStorage(_ => new QueueServiceClient(Local))
-            .AddTables(_ => new TableServiceClient(Local))
-            .AddFiles(_ => new ShareServiceClient(new Uri("https://example.file.core.windows.net")));
+            .AddTableStorage(_ => new TableServiceClient(Local))
+            .AddFileStorage(_ => new ShareServiceClient(new Uri("https://example.file.core.windows.net")));
         using var provider = services.BuildServiceProvider();
         Assert.Same(native, provider.GetRequiredService<BlobServiceClient>());
         Assert.Same(provider.GetRequiredService<IBlobStorageClient>(), provider.GetRequiredService<IBlobStorageClient>());
         Assert.NotNull(provider.GetRequiredService<IQueueStorageClient>());
-        Assert.NotNull(provider.GetRequiredService<ITableClient>());
-        Assert.NotNull(provider.GetRequiredService<IFileShareClient>());
+        Assert.NotNull(provider.GetRequiredService<ITableStorageClient>());
+        Assert.NotNull(provider.GetRequiredService<IFileStorageClient>());
     }
 
     [Fact]
     public void SelectingOneModuleDoesNotRegisterOthers() {
         var services = new ServiceCollection();
-        services.AddVifaa().AddTables(_ => new TableServiceClient(Local));
+        services.AddVifaa().AddTableStorage(_ => new TableServiceClient(Local));
         using var provider = services.BuildServiceProvider();
         Assert.Null(provider.GetService<IBlobStorageClient>());
-        Assert.NotNull(provider.GetRequiredService<ITableClient>());
+        Assert.NotNull(provider.GetRequiredService<ITableStorageClient>());
     }
 
     [Fact]
@@ -61,12 +61,12 @@ public class VifaaRegistrationTests {
         services.AddVifaa(options => {
             options.Storage.AccountName = "example";
             options.Storage.SasToken = "synthetic";
-        }).AddBlobStorage().AddQueueStorage().AddTables().AddFiles();
+        }).AddBlobStorage().AddQueueStorage().AddTableStorage().AddFileStorage();
         using var provider = services.BuildServiceProvider();
         Assert.NotNull(provider.GetRequiredService<IBlobStorageClient>());
         Assert.NotNull(provider.GetRequiredService<IQueueStorageClient>());
-        Assert.NotNull(provider.GetRequiredService<ITableClient>());
-        Assert.NotNull(provider.GetRequiredService<IFileShareClient>());
+        Assert.NotNull(provider.GetRequiredService<ITableStorageClient>());
+        Assert.NotNull(provider.GetRequiredService<IFileStorageClient>());
     }
 
     [Fact]

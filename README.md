@@ -81,8 +81,8 @@ With `overwrite: false`, the storage service creates the blob only if the name i
 | --- | --- | --- |
 | [Vifaa.Blobs](src/Vifaa.Blobs/) | Upload and stream blobs, manage containers, metadata, snapshots and SAS links | `IBlobStorageClient` |
 | [Vifaa.Queues](src/Vifaa.Queues/) | Send, receive, peek at, update and delete messages | `IQueueStorageClient` |
-| [Vifaa.Tables](src/Vifaa.Tables/) | Query entities, apply conditional updates and submit transactions | `ITableClient` |
-| [Vifaa.Files](src/Vifaa.Files/) | Manage file shares, directories, transfers and metadata | `IFileShareClient` |
+| [Vifaa.Tables](src/Vifaa.Tables/) | Query entities, apply conditional updates and submit transactions | `ITableStorageClient` |
+| [Vifaa.Files](src/Vifaa.Files/) | Manage file shares, directories, transfers and metadata | `IFileStorageClient` |
 | [Vifaa.Core](src/Vifaa.Core/) | Shared contracts, options, registration and errors | Installed with every package |
 
 All packages target .NET 8, .NET 9, .NET 10, .NET 11 and .NET Standard 2.1.
@@ -142,7 +142,7 @@ public sealed class OrderPublisher(IQueueStorageClient queues)
 
 Create the queue before you publish to it.
 
-Already registering Azure SDK clients in your host? Call `AddBlobStorage()`, `AddQueueStorage()`, `AddTables()` or `AddFiles()` with no arguments and Vifaa reuses them, ahead of the shared settings. Without a container, wrap an SDK client directly with `FromClient(...)`.
+Already registering Azure SDK clients in your host? Call `AddBlobStorage()`, `AddQueueStorage()`, `AddTableStorage()` or `AddFileStorage()` with no arguments and Vifaa reuses them, ahead of the shared settings. Without a container, wrap an SDK client directly with `FromClient(...)`.
 
 ## Connecting to Azure
 
