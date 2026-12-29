@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="395" height="112" viewBox="0 0 395 112" role="img" aria-label="Azlume"><defs>
+<linearGradient id="rise" x2="0%" y2="100%"><stop stop-color="#56f4ed"/><stop offset="1" stop-color="#1689ff"/></linearGradient>
+<linearGradient id="beam" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#2988fc"/><stop offset="1" stop-color="#8252fa"/></linearGradient>
+<linearGradient id="sky" x2="100%" y2="65%"><stop stop-color="#081529"/><stop offset=".57" stop-color="#0e1d44"/><stop offset="1" stop-color="#24205d"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#4f68ea" stop-opacity=".55"/><stop offset="1" stop-color="#26388f" stop-opacity="0"/></radialGradient>
+</defs><g transform="translate(0 6)"><path d="M45 10 Q50 1 55 10 L95 87 Q97 91 92 91 H73 L50 45 30 84 Q27 91 20 91 H7 Q3 91 5 87Z" fill="url(#beam)"/>
+<path d="M45 10 Q50 1 55 10 L61 22 30 84 Q27 91 20 91 H7 Q3 91 5 87Z" fill="url(#rise)"/>
+<path d="M50 57 Q52 73 67 75 Q52 77 50 93 Q48 77 33 75 Q48 73 50 57" fill="#5bf5ef"/></g><text x="114" y="83" font-family="Helvetica Neue,Arial,sans-serif" font-size="80" font-weight="700" letter-spacing="-3" fill="white">Azlume</text></svg>

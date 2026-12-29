@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Azure Queue Storage messages and visibility management for .NET applications using Azlume.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Azlume.Core/Azlume.Core.csproj" />
+    <PackageReference Include="Azure.Storage.Queues" />
+  </ItemGroup>
+</Project>

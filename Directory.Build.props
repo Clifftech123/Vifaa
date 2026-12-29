@@ -1,0 +1,30 @@
+<Project>
+  <PropertyGroup>
+    <IsAzlumeLibrary Condition="Exists('$(MSBuildThisFileDirectory)src/$(MSBuildProjectName)/$(MSBuildProjectFile)')">true</IsAzlumeLibrary>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IsAzlumeLibrary)' == 'true'">
+    <IsPackable>true</IsPackable>
+    <TargetFrameworks>netstandard2.1;net8.0;net9.0;net10.0</TargetFrameworks>
+    <LangVersion>14.0</LangVersion>
+    <Authors>Isaiah Clifford Opoku</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>azlume;azure;storage;dotnet;$(MSBuildProjectName)</PackageTags>
+    <RepositoryUrl>https://github.com/Clifftech123/Azlume</RepositoryUrl>
+    <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <MinVerMinimumMajorMinor>2.0</MinVerMinimumMajorMinor>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>azlume.png</PackageIcon>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsAzlumeLibrary)' == 'true'">
+    <PackageReference Include="MinVer" PrivateAssets="all" />
+    <None Include="$(MSBuildProjectDirectory)/README.md" Pack="true" PackagePath="/" />
+    <None Include="$(MSBuildThisFileDirectory)assets/brand/azlume.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

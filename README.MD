@@ -1,251 +1,154 @@
-# AzureStorage.Standard
+<p align="center">
+  <img src="assets/brand/banner.png" width="100%" alt="Azlume — The .NET community toolkit for Azure">
+</p>
 
-A simplified, modern .NET library that provides easy-to-use wrappers for Azure Storage services with built-in retry policies, comprehensive error handling, and intuitive APIs.
+<p align="center">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-0E7490"></a>
+  <img alt="In development" src="https://img.shields.io/badge/status-in_development-5145CD">
+  <img alt=".NET 8, 9 and 10" src="https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010-512BD4">
+  <img alt=".NET Standard 2.1" src="https://img.shields.io/badge/.NET_Standard-2.1-2563EB">
+</p>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![.NET](https://img.shields.io/badge/.NET-Standard%202.0%2B%20%7C%207%20%7C%208%20%7C%209-512BD4)](https://dotnet.microsoft.com/)
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#packages">Packages</a> ·
+  <a href="#dependency-injection">Dependency injection</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
 
-##  Packages
+# Azlume
 
-AzureStorage.Standard is distributed as four separate NuGet packages, each wrapping a specific Azure Storage service:
+Azlume is an independent, open-source .NET toolkit for Azure services. It gives your application small, injectable clients for everyday operations while keeping the official Azure SDK available when you need more control.
 
-| Package | Description | NuGet | Documentation |
-|---------|-------------|-------|---------------|
-| **AzureStorage.Standard.Blobs** | Azure Blob Storage client with retry policies | [![NuGet](https://img.shields.io/nuget/v/AzureStorage.Standard.Blobs.svg)](https://www.nuget.org/packages/AzureStorage.Standard.Blobs/) | [README](./AzureStorage.Standard.Blobs/README.md) |
-| **AzureStorage.Standard.Tables** | Azure Table Storage client for NoSQL data | [![NuGet](https://img.shields.io/nuget/v/AzureStorage.Standard.Tables.svg)](https://www.nuget.org/packages/AzureStorage.Standard.Tables/) | [README](./AzureStorage.Standard.Tables/README.md) |
-| **AzureStorage.Standard.Queues** | Azure Queue Storage client for messaging | [![NuGet](https://img.shields.io/nuget/v/AzureStorage.Standard.Queues.svg)](https://www.nuget.org/packages/AzureStorage.Standard.Queues/) | [README](./AzureStorage.Standard.Queues/README.md) |
-| **AzureStorage.Standard.Files** | Azure File Share client with Polly resilience | [![NuGet](https://img.shields.io/nuget/v/AzureStorage.Standard.Files.svg)](https://www.nuget.org/packages/AzureStorage.Standard.Files/) | [README](./AzureStorage.Standard.Files/README.md) |
+The first four integrations cover **Blob Storage, Queue Storage, Table Storage and Azure Files**. Choose the packages your application needs. A worker that reads queues can use Azlume.Queues without pulling in the Blob, Table or Files clients.
 
-##  Key Features
+> **Development status** · The Azlume packages have not yet been published to NuGet.org. You can run the local example or reference individual modules from source.
 
--  **Simplified APIs** - Easy-to-use wrappers around official Azure SDKs
--  **Built-in Resilience** - Automatic retry policies using Polly (Blobs & Files)
--  **Comprehensive Error Handling** - Consistent exception handling across all services
--  **Streaming Support** - Efficient handling of large files and data
--  **Multiple Auth Methods** - Connection string, account key, or managed identity
--  **Full Documentation** - Complete XML docs for IntelliSense
--  **Multi-Framework Support** - .NET Standard 2.0+, .NET 7, 8, and 9
--  **Source Link Enabled** - Step-through debugging support
+## Quick start
 
-##  Quick Start
+Upload a small text file, read it back and verify its contents locally. The sample creates a uniquely named container and removes it when the run finishes. You do not need an Azure account.
 
-### Installation
+### 1. Start local storage
 
-Install the packages you need:
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and Node.js. Run [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite) in a separate terminal. This command keeps test data in memory.
 
-```bash
-# For Blob Storage
-dotnet add package AzureStorage.Standard.Blobs
-
-# For Table Storage
-dotnet add package AzureStorage.Standard.Tables
-
-# For Queue Storage
-dotnet add package AzureStorage.Standard.Queues
-
-# For File Share Storage
-dotnet add package AzureStorage.Standard.Files
+```sh
+npx --yes azurite@3.35.0 --silent --inMemoryPersistence --skipApiVersionCheck --disableTelemetry
 ```
 
-### Basic Usage
+### 2. Run the example
 
-**Blob Storage Example:**
+From the repository root, run the following commands.
+
+```sh
+dotnet restore Azlume.sln
+dotnet run --project samples/Azlume.Sample
+```
+
+A successful run prints **Hello from Azlume**. If the connection fails, check that Azurite is listening on the default Blob port, 10000.
+
+### 3. Read the code
+
+Here is the upload and download portion of the [complete sample](samples/Azlume.Sample/Program.cs). The sample creates the container before this step.
+
 ```csharp
-using AzureStorage.Standard.Blobs;
-using AzureStorage.Standard.Core;
+const string key = "hello.txt";
+var bytes = "Hello from Azlume"u8.ToArray();
 
-var options = new StorageOptions
+await blobs.UploadBlobAsync(container, key, bytes, overwrite: false);
+var downloaded = await blobs.DownloadBlobAsBytesAsync(container, key);
+```
+
+With `overwrite: false`, the Blob client asks the storage service to create the object only if the key is free. If another writer created it first, the operation fails and the existing content stays intact.
+
+## Packages
+
+| Package | Use it to | Inject |
+| --- | --- | --- |
+| [Azlume.Blobs](src/Azlume.Blobs/) | Upload and stream objects, manage containers, metadata and snapshots | `IBlobClient` |
+| [Azlume.Queues](src/Azlume.Queues/) | Send, receive and peek at messages, update visibility and delete processed messages | `IQueueClient` |
+| [Azlume.Tables](src/Azlume.Tables/) | Query entities, apply conditional updates and submit table transactions | `ITableClient` |
+| [Azlume.Files](src/Azlume.Files/) | Manage file shares, directories, file transfers and metadata | `IFileShareClient` |
+| [Azlume.Core](src/Azlume.Core/) | Share contracts, configuration, registration and error types | Included by each service package |
+
+### Use a module before publication
+
+From the repository root, add a project reference to your application. Replace the application path with your own.
+
+```sh
+dotnet add path/to/MyApp.csproj reference src/Azlume.Queues/Azlume.Queues.csproj
+```
+
+To build the individual NuGet packages for a local feed, run `dotnet pack Azlume.sln -c Release -o artifacts`. Choose the version shown in the generated package filename.
+
+## Dependency injection
+
+Register only the modules you use. This example assumes an ASP.NET Core application referencing Azlume.Blobs and Azlume.Queues. Both clients connect to the local emulator.
+
+```csharp
+using Azlume;
+using Azure.Storage.Blobs;
+using Azure.Storage.Queues;
+
+var builder = WebApplication.CreateBuilder(args);
+const string localStorage = "UseDevelopmentStorage=true";
+
+builder.Services.AddAzlume()
+    .AddBlobs(_ => new BlobServiceClient(localStorage))
+    .AddQueues(_ => new QueueServiceClient(localStorage));
+```
+
+An application service can now depend on the queue interface and pass cancellation through to the SDK.
+
+```csharp
+using Azlume.Queues;
+
+public sealed class OrderPublisher(IQueueClient queues)
 {
-    ConnectionString = "DefaultEndpointsProtocol=https;AccountName=..."
-};
-
-var blobClient = new AzureBlobClient(options);
-
-// Upload a file
-await blobClient.UploadBlobAsync("container", "file.txt", "C:\\path\\file.txt");
-
-// Download a file
-await blobClient.DownloadBlobAsync("container", "file.txt", "C:\\downloads\\file.txt");
+    public Task PublishAsync(string queueName, string orderId, CancellationToken token) =>
+        queues.SendMessageAsync(queueName, orderId, cancellationToken: token);
+}
 ```
 
-**Table Storage Example:**
-```csharp
-using AzureStorage.Standard.Tables;
-using AzureStorage.Standard.Core;
+Supply the queue name from application configuration and create the queue before publishing. The native `QueueServiceClient` is also available through dependency injection.
 
-var tableClient = new TableClient(options);
+Already registering Azure clients in your host? Call `AddBlobs()`, `AddQueues()`, `AddTables()` or `AddFiles()` without a factory to reuse the matching registered SDK service client. Each adapter also exposes `FromClient(...)` for applications that construct their own dependencies.
 
-// Insert an entity
-var customer = new Customer
-{
-    PartitionKey = "USA",
-    RowKey = "001",
-    Name = "John Doe"
-};
-await tableClient.InsertEntityAsync("Customers", customer);
+## Connecting to Azure
 
-// Query entities
-var customers = await tableClient.QueryByPartitionKeyAsync<Customer>("Customers", "USA");
+- Prefer a managed identity for deployed workloads where supported. Configure the native SDK client with the appropriate credential for that service, then pass the client to Azlume. A service URI by itself does not authenticate the application.
+- Grant only the permissions needed for the operation. Keep account keys, connection strings and SAS URLs out of source control, logs and issue reports.
+- Set retry limits on the SDK client you supply. Azlume uses the SDK retry pipeline. Check whether a write already took effect before repeating it after a timeout.
+- Azurite covers Blobs, Queues and Tables. Validate Azure Files separately, especially permissions and concurrent writes. The Blob create-only guarantee described above is specific to Blob uploads.
+
+See Microsoft’s [Azure SDK dependency injection guide](https://learn.microsoft.com/dotnet/azure/sdk/dependency-injection) for host configuration.
+
+## Roadmap
+
+| Area | Direction |
+| --- | --- |
+| Storage | Expand provider tests, validate Azure Files behavior and add end-to-end examples |
+| Messaging | Explore Service Bus queues, topics and subscriptions alongside Event Grid |
+| Configuration | Evaluate Key Vault and App Configuration integrations |
+| Data | Investigate Cosmos DB use cases that benefit from a dedicated module |
+
+These are candidate integrations. The [package table](#packages) lists what the current source provides.
+
+## Contributing
+
+Start with a use case, a failing test or a documentation correction. For a new service, describe the Azure SDK operation, the repeated work Azlume could remove and how contributors can test it safely.
+
+With Azurite running, execute the checks from the repository root.
+
+```sh
+dotnet build Azlume.sln -c Release
+dotnet test Azlume.sln -c Release --no-build --filter Category=Unit
+dotnet test Azlume.sln -c Release --no-build --filter Category=Integration
 ```
 
-**Queue Storage Example:**
-```csharp
-using AzureStorage.Standard.Queues;
+Use a disposable emulator for integration tests. They create and delete test resources. For ordinary bugs, [open an issue](https://github.com/Clifftech123/Azlume/issues) with the affected module, runtime and a minimal reproduction. Keep security-sensitive details private.
 
-var queueClient = new QueueClient(options);
+## License
 
-// Send a message
-await queueClient.SendMessageAsync("orders", "Process order #12345");
-
-// Receive messages
-var messages = await queueClient.ReceiveMessagesAsync("orders", maxMessages: 10);
-```
-
-**File Share Example:**
-```csharp
-using AzureStorage.Standard.Files;
-
-var fileClient = new FileShareClient(options);
-
-// Upload a file
-await fileClient.UploadFileAsync("documents", "reports/report.pdf", "C:\\report.pdf");
-
-// Download a file
-await fileClient.DownloadFileAsync("documents", "reports/report.pdf", "C:\\downloads\\report.pdf");
-```
-
-## 📚 Documentation
-
-Each package has its own comprehensive README with detailed examples, best practices, and API documentation:
-
-- **[Blob Storage Documentation](./AzureStorage.Standard.Blobs/README.md)** - Upload/download, container management, SAS tokens, metadata, access tiers
-- **[Table Storage Documentation](./AzureStorage.Standard.Tables/README.md)** - CRUD operations, OData queries, batch transactions, partition keys
-- **[Queue Storage Documentation](./AzureStorage.Standard.Queues/README.md)** - Message operations, visibility timeout, batch sending, poison messages
-- **[File Share Documentation](./AzureStorage.Standard.Files/README.md)** - File operations, directory management, streaming, SMB support
-
-## 🔐 Authentication
-
-All packages support three authentication methods:
-
-**1. Connection String** (recommended for development)
-```csharp
-var options = new StorageOptions
-{
-    ConnectionString = "DefaultEndpointsProtocol=https;AccountName=myaccount;AccountKey=..."
-};
-```
-
-**2. Account Key**
-```csharp
-var options = new StorageOptions
-{
-    AccountName = "myaccount",
-    AccountKey = "your-account-key"
-};
-```
-
-**3. Service URI** (for managed identity)
-```csharp
-var options = new StorageOptions
-{
-    ServiceUri = new Uri("https://myaccount.blob.core.windows.net")
-};
-```
-
-##  Testing
-
-The library includes comprehensive unit tests using xUnit. Tests can use:
-
-- **Mocking**: All packages use interface-based design (`IQueueClient`, `ITableClient`, etc.) making it easy to mock for unit tests
-- **Integration Tests**: Connect to Azure Storage Emulator (Azurite) or actual Azure Storage for integration testing
-
-### Running Tests
-
-```bash
-# Run all tests
-dotnet test
-
-# Run tests for specific project
-dotnet test AzureStorage.Standard.Tests/AzureStroage.Standard.Tests.csproj
-```
-
-### Mocking Example
-
-```csharp
-using Moq;
-using AzureStorage.Standard.Core.Domain.Abstractions;
-
-// Mock the queue client
-var mockQueueClient = new Mock<IQueueClient>();
-mockQueueClient
-    .Setup(x => x.SendMessageAsync("orders", It.IsAny<string>(), null, null, default))
-    .ReturnsAsync();
-
-// Use the mock in your tests
-var service = new OrderService(mockQueueClient.Object);
-await service.ProcessOrder(order);
-
-// Verify the message was sent
-mockQueueClient.Verify(
-    x => x.SendMessageAsync("orders", It.IsAny<string>(), null, null, default),
-    Times.Once);
-```
-
-### Integration Testing with Azurite
-
-For local integration testing, use [Azurite](https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azurite) (Azure Storage Emulator):
-
-```bash
-# Install Azurite
-npm install -g azurite
-
-# Start Azurite
-azurite --silent --location c:\azurite --debug c:\azurite\debug.log
-```
-
-Then use the Azurite connection string in your tests:
-```csharp
-var options = new StorageOptions
-{
-    ConnectionString = "UseDevelopmentStorage=true"
-};
-```
-
-##  Supported Frameworks
-
-- .NET Standard 2.0
-- .NET Standard 2.1
-- .NET 8.0
-- .NET 9.0
-
-##  Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-##  Support
-
-For issues, questions, or feature requests:
-- **Issues**: [GitHub Issues](https://github.com/Clifftech123/AzureStroage.Standard/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/Clifftech123/AzureStroage.Standard/discussions)
-
-##  Related Resources
-
-- [Azure Storage Documentation](https://learn.microsoft.com/en-us/azure/storage/)
-- [Azure Blob Storage](https://learn.microsoft.com/en-us/azure/storage/blobs/)
-- [Azure Table Storage](https://learn.microsoft.com/en-us/azure/storage/tables/)
-- [Azure Queue Storage](https://learn.microsoft.com/en-us/azure/storage/queues/)
-- [Azure Files](https://learn.microsoft.com/en-us/azure/storage/files/)
-
----
-
-**Built with  by Isaiah Clifford Opoku**
+Azlume is maintained by [Isaiah Clifford Opoku](https://github.com/Clifftech123) and released under the [MIT license](LICENSE). It is an independent community project, unaffiliated with Microsoft.
