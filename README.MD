@@ -126,14 +126,41 @@ See Microsoft’s [Azure SDK dependency injection guide](https://learn.microsoft
 
 ## Roadmap
 
-| Area | Direction |
-| --- | --- |
-| Storage | Expand provider tests, validate Azure Files behavior and add end-to-end examples |
-| Messaging | Explore Service Bus queues, topics and subscriptions alongside Event Grid |
-| Configuration | Evaluate Key Vault and App Configuration integrations |
-| Data | Investigate Cosmos DB use cases that benefit from a dedicated module |
+The [four storage integrations](#packages) are available in source. Next steps include live Azure Files tests and end-to-end storage examples.
 
-These are candidate integrations. The [package table](#packages) lists what the current source provides.
+Each planned integration has its own project. These projects contain no service implementation yet and are excluded from NuGet packaging. The order below reflects proposed priorities.
+
+### First priorities
+
+- [ ] **Service Bus** · [Azlume.ServiceBus](src/Azlume.ServiceBus/) — Send messages and settle deliveries from queues and subscriptions.
+- [ ] **Key Vault** · [Azlume.KeyVault](src/Azlume.KeyVault/) — Read versioned secrets without logging values.
+- [ ] **App Configuration** · [Azlume.AppConfiguration](src/Azlume.AppConfiguration/) — Load settings by key prefix and label.
+- [ ] **Cosmos DB** · [Azlume.CosmosDB](src/Azlume.CosmosDB/) — Read items by partition key and page through queries.
+
+### Identity, events and data
+
+- [ ] **Microsoft Entra ID** · [Azlume.Identity](src/Azlume.Identity/) — Configure managed identity credentials for SDK clients.
+- [ ] **Event Grid** · [Azlume.EventGrid](src/Azlume.EventGrid/) — Publish batches of CloudEvents.
+- [ ] **Event Hubs** · [Azlume.EventHubs](src/Azlume.EventHubs/) — Stream events and checkpoint consumer progress.
+- [ ] **Azure Managed Redis** · [Azlume.ManagedRedis](src/Azlume.ManagedRedis/) — Cache values with explicit expiration.
+- [ ] **Data Lake Storage Gen2** · [Azlume.DataLake](src/Azlume.DataLake/) — List directories and stream files.
+
+### Communication and hosting
+
+- [ ] **Azure SignalR Service** · [Azlume.SignalR](src/Azlume.SignalR/) — Send updates to users and groups.
+- [ ] **Web PubSub** · [Azlume.WebPubSub](src/Azlume.WebPubSub/) — Manage group membership and broadcast messages.
+- [ ] **Communication Services** · [Azlume.CommunicationServices](src/Azlume.CommunicationServices/) — Send email and SMS and track delivery.
+- [ ] **Notification Hubs** · [Azlume.NotificationHubs](src/Azlume.NotificationHubs/) — Target push notifications by tag.
+- [ ] **Azure Functions** · [Azlume.Functions](src/Azlume.Functions/) — Register service clients in isolated workers.
+
+### Observability, search and AI
+
+- [ ] **Azure Monitor** · [Azlume.Monitor](src/Azlume.Monitor/) — Export application traces and metrics to Application Insights.
+- [ ] **Azure AI Search** · [Azlume.Search](src/Azlume.Search/) — Index documents and page through search results.
+- [ ] **Azure OpenAI** · [Azlume.OpenAI](src/Azlume.OpenAI/) — Stream responses from configured deployments.
+- [ ] **Document Intelligence** · [Azlume.DocumentIntelligence](src/Azlume.DocumentIntelligence/) — Extract fields from invoices.
+- [ ] **Speech** · [Azlume.Speech](src/Azlume.Speech/) — Transcribe audio streams.
+- [ ] **Vision** · [Azlume.Vision](src/Azlume.Vision/) — Extract text from images.
 
 ## Contributing
 
