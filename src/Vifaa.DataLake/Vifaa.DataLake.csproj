@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Data Lake Storage Gen2 integration for Vifaa.</Description>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Vifaa.Core/Vifaa.Core.csproj" />
+  </ItemGroup>
+</Project>

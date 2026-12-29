@@ -1,5 +1,7 @@
 # AzureStorage.Standard • Code review and modernization plan
 
+> This is a historical review, written before the project was renamed to Vifaa. File paths and names below refer to the old layout.
+
 26 December 2026 · Isaiah Clifford Opoku · Proposal for discussion
 
 **First release goal:** make a create-only upload safe, prove it in CI, and give a new user a working five-minute example. Keep the four service packages independently installable. Reserve incompatible API changes for a major release.

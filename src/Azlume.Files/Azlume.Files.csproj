@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <Description>Azure Files share and directory operations for .NET applications using Azlume.</Description>
-  </PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="../Azlume.Core/Azlume.Core.csproj" />
-    <PackageReference Include="Azure.Storage.Files.Shares" />
-  </ItemGroup>
-</Project>

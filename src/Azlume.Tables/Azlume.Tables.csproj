@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <Description>Azure Table Storage entities and transactions for .NET applications using Azlume.</Description>
-  </PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="../Azlume.Core/Azlume.Core.csproj" />
-    <PackageReference Include="Azure.Data.Tables" />
-  </ItemGroup>
-</Project>

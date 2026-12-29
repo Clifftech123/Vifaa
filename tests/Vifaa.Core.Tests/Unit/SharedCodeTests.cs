@@ -1,0 +1,40 @@
+using Vifaa.Blobs;
+using Vifaa.Files;
+using Vifaa.Queues;
+using Vifaa.Tables;
+
+namespace Vifaa.Core.Tests.Unit;
+
+[Trait("Category", "Unit")]
+public class SharedCodeTests {
+    private static readonly StorageOptions Local = StorageOptions.CreateFromConnectionString("UseDevelopmentStorage=true");
+
+    // Azure Files rejects the emulator connection string. No request leaves the machine in these tests.
+    private static readonly StorageOptions Remote = StorageOptions.CreateFromSasToken("example", "synthetic");
+
+    [Fact]
+    public async Task EveryClientRejectsMissingNamesTheSameWay() {
+        Func<string, Task>[] calls = [
+            name => new AzureBlobClient(Local).ContainerExistsAsync(name),
+            name => new QueueClient(Local).QueueExistsAsync(name),
+            name => new TableClient(Local).TableExistsAsync(name),
+            name => new FileShareClient(Remote).ShareExistsAsync(name)
+        ];
+
+        foreach (var call in calls) {
+            await Assert.ThrowsAsync<ArgumentNullException>(() => call(null!));
+            await Assert.ThrowsAsync<ArgumentException>(() => call(" "));
+        }
+    }
+
+    [Theory]
+    [InlineData(typeof(StorageOptions))]
+    [InlineData(typeof(AzureBlobClient))]
+    [InlineData(typeof(QueueClient))]
+    [InlineData(typeof(TableClient))]
+    [InlineData(typeof(FileShareClient))]
+    public void SharedCodeStaysInternal(Type type) {
+        var names = type.Assembly.GetExportedTypes().Select(t => t.Name);
+        Assert.DoesNotContain(names, n => n is "Guard" or "StorageErrors" or "StorageClientFactory");
+    }
+}

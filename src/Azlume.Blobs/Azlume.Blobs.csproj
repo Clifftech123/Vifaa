@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <Description>Blob Storage transfers and container management for .NET applications using Azlume.</Description>
-  </PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="../Azlume.Core/Azlume.Core.csproj" />
-    <PackageReference Include="Azure.Storage.Blobs" />
-  </ItemGroup>
-</Project>

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Azure Files share and directory operations for .NET applications using Vifaa.</Description>
+    <IsVifaaStorageLibrary>true</IsVifaaStorageLibrary>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Vifaa.Core/Vifaa.Core.csproj" />
+    <PackageReference Include="Azure.Storage.Files.Shares" />
+  </ItemGroup>
+</Project>

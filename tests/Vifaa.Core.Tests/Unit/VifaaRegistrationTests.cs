@@ -1,0 +1,110 @@
+using Vifaa.Blobs;
+using Vifaa.Tables;
+using Vifaa.Files;
+using Vifaa.Queues;
+using Azure.Data.Tables;
+using Azure.Storage.Blobs;
+using Azure.Storage.Files.Shares;
+using Azure.Storage.Queues;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Vifaa.Core.Tests.Unit;
+
+[Trait("Category", "Unit")]
+public class VifaaRegistrationTests {
+    private const string Local = "UseDevelopmentStorage=true";
+
+    [Fact]
+    public void NativeClientsAndWrappersAreReusable() {
+        var services = new ServiceCollection();
+        var native = new BlobServiceClient(Local);
+        services.AddSingleton(native);
+        services.AddVifaa().AddBlobs(_ => throw new InvalidOperationException())
+            .AddQueues(_ => new QueueServiceClient(Local))
+            .AddTables(_ => new TableServiceClient(Local))
+            .AddFiles(_ => new ShareServiceClient(new Uri("https://example.file.core.windows.net")));
+        using var provider = services.BuildServiceProvider();
+        Assert.Same(native, provider.GetRequiredService<BlobServiceClient>());
+        Assert.Same(provider.GetRequiredService<IBlobClient>(), provider.GetRequiredService<IBlobClient>());
+        Assert.NotNull(provider.GetRequiredService<IQueueClient>());
+        Assert.NotNull(provider.GetRequiredService<ITableClient>());
+        Assert.NotNull(provider.GetRequiredService<IFileShareClient>());
+    }
+
+    [Fact]
+    public void SelectingOneModuleDoesNotRegisterOthers() {
+        var services = new ServiceCollection();
+        services.AddVifaa().AddTables(_ => new TableServiceClient(Local));
+        using var provider = services.BuildServiceProvider();
+        Assert.Null(provider.GetService<IBlobClient>());
+        Assert.NotNull(provider.GetRequiredService<ITableClient>());
+    }
+
+    [Fact]
+    public void InvalidRetryLimitsFailBeforeUse() {
+        var options = StorageOptions.CreateFromConnectionString(Local);
+        var retry = new RetryOptions { MaxRetryAttempts = -1 };
+        Assert.Throws<ArgumentException>(() => new AzureBlobClient(options, retry));
+        Assert.Throws<ArgumentException>(() => new ServiceCollection().AddVifaa(vifaa => vifaa.Retry = retry));
+    }
+
+    [Fact]
+    public void RejectsInsecureCustomEndpoint() {
+        var options = StorageOptions.CreateFromSasToken("example", "synthetic");
+        options.ServiceUri = new Uri("http://example.invalid");
+        Assert.Throws<ArgumentException>(options.Validate);
+    }
+
+    [Fact]
+    public void OneConfigurationConnectsEveryStorageClient() {
+        var services = new ServiceCollection();
+        services.AddVifaa(options => {
+            options.Storage.AccountName = "example";
+            options.Storage.SasToken = "synthetic";
+        }).AddBlobs().AddQueues().AddTables().AddFiles();
+        using var provider = services.BuildServiceProvider();
+        Assert.NotNull(provider.GetRequiredService<IBlobClient>());
+        Assert.NotNull(provider.GetRequiredService<IQueueClient>());
+        Assert.NotNull(provider.GetRequiredService<ITableClient>());
+        Assert.NotNull(provider.GetRequiredService<IFileShareClient>());
+    }
+
+    [Fact]
+    public async Task SdkClientWinsOverSharedConfiguration() {
+        var services = new ServiceCollection();
+        services.AddVifaa(options => options.Storage.ConnectionString = Local)
+            .AddBlobs(_ => new BlobServiceClient(new Uri("https://own.blob.core.windows.net")));
+        using var provider = services.BuildServiceProvider();
+        var uri = await provider.GetRequiredService<IBlobClient>().GetBlobUriAsync("container", "blob");
+        Assert.Equal("own.blob.core.windows.net", uri.Host);
+    }
+
+    [Fact]
+    public void MissingSettingsFailAtStartup() =>
+        Assert.ThrowsAny<ArgumentException>(() => new ServiceCollection().AddVifaa(_ => { }).AddBlobs());
+
+    [Fact]
+    public void SharedServiceUriIsRejected() =>
+        Assert.Throws<ArgumentException>(() => new ServiceCollection().AddVifaa(options => {
+            options.Storage.AccountName = "example";
+            options.Storage.SasToken = "synthetic";
+            options.Storage.ServiceUri = new Uri("https://example.blob.core.windows.net");
+        }));
+
+    [Fact]
+    public void MissingConnectionExplainsWhatToDo() {
+        var services = new ServiceCollection();
+        services.AddVifaa().AddBlobs();
+        using var provider = services.BuildServiceProvider();
+        var error = Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<IBlobClient>());
+        Assert.Contains("AddVifaa(options", error.Message);
+    }
+
+    [Fact]
+    public void RetriesAloneNeedNoStorageSettings() {
+        var services = new ServiceCollection();
+        services.AddVifaa(options => options.Retry.MaxRetryAttempts = 5);
+        using var provider = services.BuildServiceProvider();
+        Assert.Equal(5, provider.GetRequiredService<VifaaOptions>().Retry.MaxRetryAttempts);
+    }
+}

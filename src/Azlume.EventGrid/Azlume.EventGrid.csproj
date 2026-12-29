@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <Description>Event Grid integration for Azlume.</Description>
-    <IsPackable>false</IsPackable>
-  </PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="../Azlume.Core/Azlume.Core.csproj" />
-  </ItemGroup>
-</Project>

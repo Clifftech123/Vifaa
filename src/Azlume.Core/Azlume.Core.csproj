@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <Description>Shared contracts, storage options and errors for .NET applications using Azlume.</Description>
-  </PropertyGroup>
-  <ItemGroup>
-    <PackageReference Include="Azure.Core" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
-  </ItemGroup>
-</Project>

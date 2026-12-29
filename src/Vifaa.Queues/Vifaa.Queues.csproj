@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Azure Queue Storage messages and visibility management for .NET applications using Vifaa.</Description>
+    <IsVifaaStorageLibrary>true</IsVifaaStorageLibrary>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Vifaa.Core/Vifaa.Core.csproj" />
+    <PackageReference Include="Azure.Storage.Queues" />
+  </ItemGroup>
+</Project>
