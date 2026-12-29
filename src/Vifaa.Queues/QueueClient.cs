@@ -1,4 +1,3 @@
-using System;
 using Azure.Storage.Queues;
 
 namespace Vifaa.Queues;
@@ -34,10 +33,11 @@ public partial class QueueClient : IQueueClient {
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="options"/> is null.</exception>
     /// <exception cref="ArgumentException">Thrown when required options are invalid or missing.</exception>
     public QueueClient(StorageOptions options, RetryOptions retry = null) {
-        _queueServiceClient = StorageClientFactory.Create(options, retry, "queue", new QueueClientOptions(),
-            static (connection, sdk) => new QueueServiceClient(connection, sdk),
-            static (uri, sas, sdk) => new QueueServiceClient(uri, sas, sdk),
-            static (uri, account, key, sdk) => new QueueServiceClient(uri, new Azure.Storage.StorageSharedKeyCredential(account, key), sdk));
+        _queueServiceClient = StorageClientFactory.Create(StorageService.Queue, options, retry, new QueueClientOptions(),
+            fromConnectionString: static (connectionString, clientOptions) => new QueueServiceClient(connectionString, clientOptions),
+            fromSasToken: static (endpoint, sasCredential, clientOptions) => new QueueServiceClient(endpoint, sasCredential, clientOptions),
+            fromAccountKey: static (endpoint, accountName, accountKey, clientOptions) =>
+                new QueueServiceClient(endpoint, new Azure.Storage.StorageSharedKeyCredential(accountName, accountKey), clientOptions));
     }
 
     /// <summary>Use an SDK client configured by the application, including managed identity.</summary>

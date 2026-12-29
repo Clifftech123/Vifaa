@@ -1,7 +1,7 @@
 using Vifaa;
 using Vifaa.Blobs;
 
-using var blobs = new AzureBlobClient(new StorageOptions { ConnectionString = "UseDevelopmentStorage=true" });
+var blobs = new BlobStorageClient(new StorageOptions { ConnectionString = "UseDevelopmentStorage=true" });
 var container = $"vifaa-{Guid.NewGuid():N}";
 await blobs.CreateContainerIfNotExistsAsync(container);
 try {

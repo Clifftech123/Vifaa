@@ -1,4 +1,3 @@
-using System;
 using Azure.Storage.Queues;
 using Vifaa.Queues;
 

@@ -27,8 +27,10 @@
 - **Try it locally.** Blobs, Queues and Tables run against the Azurite emulator, with no Azure account.
 
 ```csharp
+using Vifaa;
+
 builder.Services.AddVifaa(options => options.Storage.ConnectionString = connectionString)
-    .AddBlobs()
+    .AddBlobStorage()
     .AddQueues();
 ```
 
@@ -55,6 +57,12 @@ dotnet run --project samples/Vifaa.Sample
 
 It prints `Hello from Vifaa`. If the connection fails, check that Azurite is listening on port 10000.
 
+**Run the tests.** This starts Azurite for you and stops it afterwards. On Windows, run it from Git Bash.
+
+```sh
+./scripts/test.sh
+```
+
 **3. Read the code.** This is the core of the [full sample](samples/Vifaa.Sample/Program.cs).
 
 ```csharp
@@ -71,7 +79,7 @@ With `overwrite: false`, the storage service creates the blob only if the name i
 
 | Package | What it does | Inject |
 | --- | --- | --- |
-| [Vifaa.Blobs](src/Vifaa.Blobs/) | Upload and stream blobs, manage containers, metadata, snapshots and SAS links | `IBlobClient` |
+| [Vifaa.Blobs](src/Vifaa.Blobs/) | Upload and stream blobs, manage containers, metadata, snapshots and SAS links | `IBlobStorageClient` |
 | [Vifaa.Queues](src/Vifaa.Queues/) | Send, receive, peek at, update and delete messages | `IQueueClient` |
 | [Vifaa.Tables](src/Vifaa.Tables/) | Query entities, apply conditional updates and submit transactions | `ITableClient` |
 | [Vifaa.Files](src/Vifaa.Files/) | Manage file shares, directories, transfers and metadata | `IFileShareClient` |
@@ -103,7 +111,7 @@ using Vifaa;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddVifaa(options => builder.Configuration.GetSection("Vifaa").Bind(options))
-    .AddBlobs()
+    .AddBlobStorage()
     .AddQueues();
 ```
 
@@ -134,7 +142,7 @@ public sealed class OrderPublisher(IQueueClient queues)
 
 Create the queue before you publish to it.
 
-Already registering Azure SDK clients in your host? Call `AddBlobs()`, `AddQueues()`, `AddTables()` or `AddFiles()` with no arguments and Vifaa reuses them, ahead of the shared settings. Without a container, wrap an SDK client directly with `FromClient(...)`.
+Already registering Azure SDK clients in your host? Call `AddBlobStorage()`, `AddQueues()`, `AddTables()` or `AddFiles()` with no arguments and Vifaa reuses them, ahead of the shared settings. Without a container, wrap an SDK client directly with `FromClient(...)`.
 
 ## Connecting to Azure
 

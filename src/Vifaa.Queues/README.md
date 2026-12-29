@@ -11,8 +11,8 @@ dotnet add package Vifaa.Queues
 ## Register
 
 ```csharp
-using Azure.Storage.Queues;
 using Vifaa;
+using Azure.Storage.Queues;
 
 builder.Services.AddVifaa()
     .AddQueues(_ => new QueueServiceClient(connectionString));

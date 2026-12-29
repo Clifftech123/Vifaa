@@ -22,8 +22,8 @@ Vifaa replaces the `AzureStorage.Standard` packages. It starts at version 2.0 be
 | --- | --- |
 | `AddVifaa()` and the `Add...()` methods | `Vifaa` |
 | `VifaaOptions`, `StorageOptions`, `RetryOptions`, `AzureStorageException` | `Vifaa` |
-| `IBlobClient`, `AzureBlobClient` | `Vifaa.Blobs` |
-| `BlobItem`, `BlobSasPermissions` | `Vifaa.Blobs.Models` |
+| `IBlobStorageClient`, `BlobStorageClient` | `Vifaa.Blobs` |
+| `BlobDetails`, `BlobContainerDetails`, `BlobAccessTier`, `BlobAccessPermissions` | `Vifaa.Blobs.Models` |
 | `IQueueClient`, `QueueClient` | `Vifaa.Queues` |
 | `QueueMessageItem` | `Vifaa.Queues.Models` |
 | `IFileShareClient`, `FileShareClient` | `Vifaa.Files` |
@@ -35,5 +35,33 @@ Vifaa replaces the `AzureStorage.Standard` packages. It starts at version 2.0 be
 
 - `AzureStorageFactory` and `IStorageFactory` are gone. Use `AddVifaa(options => ...)` to configure every storage client in one place, or create the client you need directly.
 - `StorageOptions.RetryOptions` is gone. Set `options.Retry` in `AddVifaa(options => ...)`, or pass `RetryOptions` as the second argument when you create a client directly.
-- SAS methods on `AzureBlobClient` take `Vifaa.Blobs.Models.BlobSasPermissions`. The overloads that took the Azure SDK type are gone.
 - Every client now throws `ArgumentNullException` for a null name and `ArgumentException` for a blank one.
+
+## Blobs
+
+Names follow the [.NET naming guidelines](https://learn.microsoft.com/dotnet/standard/design-guidelines/naming-guidelines) and the [Azure SDK guidelines](https://azure.github.io/azure-sdk/dotnet_introduction.html).
+
+| Before | Now |
+| --- | --- |
+| `IBlobClient`, `AzureBlobClient` | `IBlobStorageClient`, `BlobStorageClient` |
+| `BlobItem` (`Container`, `ContentMD5`) | `BlobDetails` (`ContainerName`, `ContentHash`). `Url` and `IsDirectory` are gone |
+| `BlobSasPermissions` | `BlobAccessPermissions` |
+| `ListContainersAsync`, `ListBlobsAsync`, `ListBlobSnapshotsAsync` | `GetContainersAsync`, `GetBlobsAsync`, `GetBlobSnapshotsAsync`. They stream results: use `await foreach` |
+| `GetBlobAsync`, `GetBlobPropertiesAsync` | `GetBlobDetailsAsync` |
+| `GetContainerPropertiesAsync`, `GetContainerMetadataAsync` | `GetContainerDetailsAsync` |
+| `AddBlobs()` | `AddBlobStorage()` |
+| `GetBlobUrlAsync`, `GetBlobUriAsync` | `GetBlobUri` |
+| `DownloadBlobAsync` | `OpenReadBlobAsync` |
+| `UploadBlobsAsync` | `UploadBlobsFromFilesAsync`, which returns a list |
+| `DeleteBlobsAsync` returning text | returns a list |
+| `GenerateBlobSasTokenAsync`, `GenerateBlobSasUrlAsync` | `GenerateBlobSasUri` |
+| `GenerateContainerSasTokenAsync` | `GenerateContainerSasUri` |
+| `sourceContainer`, `destinationContainer` | `sourceContainerName`, `destinationContainerName` |
+| `SetBlobAccessTierAsync(..., "Cool")` | `SetBlobAccessTierAsync(..., BlobAccessTier.Cool)` |
+
+`IBlobStorageClient` is no longer disposable, so remove `using` around it.
+
+Also note:
+
+- `OpenReadBlobAsync` returns a forward-only stream. Copy it to a `MemoryStream` if you need to seek.
+- To connect with a SAS token or your own endpoint, set it in `StorageOptions` together with `AccountName`.

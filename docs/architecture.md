@@ -15,7 +15,7 @@ Every service package has the same shape:
 | `Models/` | The data users pass in and get back |
 | `Internal/` | Helpers users never see |
 
-A large client is split by feature into files such as `AzureBlobClient.Uploads.cs`. Its interface stays in one file, so the whole API can be read in one place. Namespaces match folders, except in `Configuration/` and Core, which use `Vifaa` so an application needs only one `using` to set up any package.
+A large client is split by feature into files such as `BlobStorageClient.Uploads.cs`. Its interface stays in one file, so the whole API can be read in one place. Namespaces follow features, not kinds of file. Setup code and shared errors sit in folders but use the `Vifaa` namespace, so an application needs only `using Vifaa;`.
 
 **Vifaa.Core** has `Configuration/` for `VifaaOptions` (the retry and storage settings) and `AddVifaa()`, and `Errors/` for the shared exception. Settings used by several packages belong in Core. Settings for one service belong in that service's own `Configuration/` folder.
 

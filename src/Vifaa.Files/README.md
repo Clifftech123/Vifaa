@@ -11,8 +11,8 @@ dotnet add package Vifaa.Files
 ## Register
 
 ```csharp
-using Azure.Storage.Files.Shares;
 using Vifaa;
+using Azure.Storage.Files.Shares;
 
 builder.Services.AddVifaa()
     .AddFiles(_ => new ShareServiceClient(connectionString));

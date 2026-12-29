@@ -1,4 +1,3 @@
-using System;
 using Azure.Data.Tables;
 
 namespace Vifaa;

@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
 using Azure;
 using Vifaa.Tables.Internal;
 using ITableEntity = Vifaa.Tables.Models.ITableEntity;

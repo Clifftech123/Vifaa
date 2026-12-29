@@ -11,8 +11,8 @@ dotnet add package Vifaa.Tables
 ## Register
 
 ```csharp
-using Azure.Data.Tables;
 using Vifaa;
+using Azure.Data.Tables;
 
 builder.Services.AddVifaa()
     .AddTables(_ => new TableServiceClient(connectionString));

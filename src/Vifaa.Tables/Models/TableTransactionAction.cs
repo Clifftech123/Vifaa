@@ -1,4 +1,3 @@
-
 namespace Vifaa.Tables.Models;
 
 /// <summary>

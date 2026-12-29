@@ -1,7 +1,3 @@
-
-
-using System;
-
 namespace Vifaa.Queues.Models;
 
 /// <summary>

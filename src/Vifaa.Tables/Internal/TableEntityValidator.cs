@@ -1,4 +1,3 @@
-using System;
 using ITableEntity = Vifaa.Tables.Models.ITableEntity;
 
 namespace Vifaa.Tables.Internal;

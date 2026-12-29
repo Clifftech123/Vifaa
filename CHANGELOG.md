@@ -14,15 +14,25 @@ Notable changes to Vifaa. Versions follow [Semantic Versioning](https://semver.o
 
 ### Added
 
-- `AddVifaa()` with `AddBlobs()`, `AddQueues()`, `AddTables()` and `AddFiles()` for dependency injection.
+- `AddVifaa()` with `AddBlobStorage()`, `AddQueues()`, `AddTables()` and `AddFiles()` for dependency injection.
 - `FromClient(...)` on every client, to wrap an Azure SDK client you configured yourself.
 - `VifaaOptions`, one place for the shared retry and storage settings.
 - .NET 10 and .NET 11 support.
 
 ### Removed
 
-- The `AzureBlobClient` SAS overloads that took the Azure SDK permissions type.
+- The Blob SAS overloads that took the Azure SDK permissions type.
+- Blobs: clearer names and a smaller API. See `docs/migration.md`.
 - `AzureStorageFactory` and `IStorageFactory`, replaced by `AddVifaa(options => ...)`, which configures every storage client in one place.
+
+### Fixed
+
+- Blobs: moving or renaming could delete the source before the copy finished, or delete a blob moved onto itself.
+- Blobs: SAS links did not work for clients created from a connection string.
+- Blobs: changing the content type removed the stored content hash.
+- Blobs: failed batch uploads lost the Azure error code.
+- Blobs: an unreachable service raised `AggregateException` instead of `AzureStorageException`.
+- Blobs: moving a blob with snapshots left two copies behind.
 
 ## 1.0.0
 

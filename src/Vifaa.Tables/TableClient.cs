@@ -1,4 +1,3 @@
-using System;
 using Azure.Data.Tables;
 
 namespace Vifaa.Tables;
@@ -34,10 +33,11 @@ public partial class TableClient : ITableClient {
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="options"/> is null.</exception>
     /// <exception cref="ArgumentException">Thrown when required options are invalid or missing.</exception>
     public TableClient(StorageOptions options, RetryOptions retry = null) {
-        _tableServiceClient = StorageClientFactory.Create(options, retry, "table", new TableClientOptions(),
-            static (connection, sdk) => new TableServiceClient(connection, sdk),
-            static (uri, sas, sdk) => new TableServiceClient(uri, sas, sdk),
-            static (uri, account, key, sdk) => new TableServiceClient(uri, new TableSharedKeyCredential(account, key), sdk));
+        _tableServiceClient = StorageClientFactory.Create(StorageService.Table, options, retry, new TableClientOptions(),
+            fromConnectionString: static (connectionString, clientOptions) => new TableServiceClient(connectionString, clientOptions),
+            fromSasToken: static (endpoint, sasCredential, clientOptions) => new TableServiceClient(endpoint, sasCredential, clientOptions),
+            fromAccountKey: static (endpoint, accountName, accountKey, clientOptions) =>
+                new TableServiceClient(endpoint, new TableSharedKeyCredential(accountName, accountKey), clientOptions));
     }
 
     /// <summary>Use an SDK client configured by the application, including managed identity.</summary>

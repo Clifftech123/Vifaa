@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using Azure;
 using ITableEntity = Vifaa.Tables.Models.ITableEntity;
 

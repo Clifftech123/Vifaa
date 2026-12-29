@@ -19,13 +19,13 @@ public class VifaaRegistrationTests {
         var services = new ServiceCollection();
         var native = new BlobServiceClient(Local);
         services.AddSingleton(native);
-        services.AddVifaa().AddBlobs(_ => throw new InvalidOperationException())
+        services.AddVifaa().AddBlobStorage(_ => throw new InvalidOperationException())
             .AddQueues(_ => new QueueServiceClient(Local))
             .AddTables(_ => new TableServiceClient(Local))
             .AddFiles(_ => new ShareServiceClient(new Uri("https://example.file.core.windows.net")));
         using var provider = services.BuildServiceProvider();
         Assert.Same(native, provider.GetRequiredService<BlobServiceClient>());
-        Assert.Same(provider.GetRequiredService<IBlobClient>(), provider.GetRequiredService<IBlobClient>());
+        Assert.Same(provider.GetRequiredService<IBlobStorageClient>(), provider.GetRequiredService<IBlobStorageClient>());
         Assert.NotNull(provider.GetRequiredService<IQueueClient>());
         Assert.NotNull(provider.GetRequiredService<ITableClient>());
         Assert.NotNull(provider.GetRequiredService<IFileShareClient>());
@@ -36,7 +36,7 @@ public class VifaaRegistrationTests {
         var services = new ServiceCollection();
         services.AddVifaa().AddTables(_ => new TableServiceClient(Local));
         using var provider = services.BuildServiceProvider();
-        Assert.Null(provider.GetService<IBlobClient>());
+        Assert.Null(provider.GetService<IBlobStorageClient>());
         Assert.NotNull(provider.GetRequiredService<ITableClient>());
     }
 
@@ -44,7 +44,7 @@ public class VifaaRegistrationTests {
     public void InvalidRetryLimitsFailBeforeUse() {
         var options = StorageOptions.CreateFromConnectionString(Local);
         var retry = new RetryOptions { MaxRetryAttempts = -1 };
-        Assert.Throws<ArgumentException>(() => new AzureBlobClient(options, retry));
+        Assert.Throws<ArgumentException>(() => new BlobStorageClient(options, retry));
         Assert.Throws<ArgumentException>(() => new ServiceCollection().AddVifaa(vifaa => vifaa.Retry = retry));
     }
 
@@ -61,27 +61,27 @@ public class VifaaRegistrationTests {
         services.AddVifaa(options => {
             options.Storage.AccountName = "example";
             options.Storage.SasToken = "synthetic";
-        }).AddBlobs().AddQueues().AddTables().AddFiles();
+        }).AddBlobStorage().AddQueues().AddTables().AddFiles();
         using var provider = services.BuildServiceProvider();
-        Assert.NotNull(provider.GetRequiredService<IBlobClient>());
+        Assert.NotNull(provider.GetRequiredService<IBlobStorageClient>());
         Assert.NotNull(provider.GetRequiredService<IQueueClient>());
         Assert.NotNull(provider.GetRequiredService<ITableClient>());
         Assert.NotNull(provider.GetRequiredService<IFileShareClient>());
     }
 
     [Fact]
-    public async Task SdkClientWinsOverSharedConfiguration() {
+    public void SdkClientWinsOverSharedConfiguration() {
         var services = new ServiceCollection();
         services.AddVifaa(options => options.Storage.ConnectionString = Local)
-            .AddBlobs(_ => new BlobServiceClient(new Uri("https://own.blob.core.windows.net")));
+            .AddBlobStorage(_ => new BlobServiceClient(new Uri("https://own.blob.core.windows.net")));
         using var provider = services.BuildServiceProvider();
-        var uri = await provider.GetRequiredService<IBlobClient>().GetBlobUriAsync("container", "blob");
+        var uri = provider.GetRequiredService<IBlobStorageClient>().GetBlobUri("container", "blob");
         Assert.Equal("own.blob.core.windows.net", uri.Host);
     }
 
     [Fact]
     public void MissingSettingsFailAtStartup() =>
-        Assert.ThrowsAny<ArgumentException>(() => new ServiceCollection().AddVifaa(_ => { }).AddBlobs());
+        Assert.ThrowsAny<ArgumentException>(() => new ServiceCollection().AddVifaa(_ => { }).AddBlobStorage());
 
     [Fact]
     public void SharedServiceUriIsRejected() =>
@@ -94,9 +94,9 @@ public class VifaaRegistrationTests {
     [Fact]
     public void MissingConnectionExplainsWhatToDo() {
         var services = new ServiceCollection();
-        services.AddVifaa().AddBlobs();
+        services.AddVifaa().AddBlobStorage();
         using var provider = services.BuildServiceProvider();
-        var error = Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<IBlobClient>());
+        var error = Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<IBlobStorageClient>());
         Assert.Contains("AddVifaa(options", error.Message);
     }
 

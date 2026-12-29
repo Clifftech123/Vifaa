@@ -1,39 +1,49 @@
+#nullable enable
 using System;
+using Azure;
 using Azure.Core;
 
 namespace Vifaa;
 
-/// <summary>Shared connection and retry policy for SDK-backed storage modules.</summary>
+/// <summary>
+/// Creates an Azure SDK storage client from <see cref="StorageOptions"/>. The Blob, Queue, Table and File
+/// SDKs have separate client types, so each caller says how to construct its own.
+/// </summary>
 internal static class StorageClientFactory {
-    /// <summary>Build an SDK service client from validated, application-owned configuration.</summary>
-    public static TClient Create<TOptions, TClient>(
-        StorageOptions options, RetryOptions retry, string service, TOptions sdk,
-        Func<string, TOptions, TClient> connection,
-        Func<Uri, Azure.AzureSasCredential, TOptions, TClient> sas,
-        Func<Uri, string, string, TOptions, TClient> sharedKey) where TOptions : ClientOptions {
-        if (options == null) throw new ArgumentNullException(nameof(options));
-        options.Validate();
-        ConfigureRetries(sdk, retry ?? RetryOptions.Default);
-        if (!string.IsNullOrWhiteSpace(options.ConnectionString))
-            return connection(options.ConnectionString, sdk);
+    /// <summary>Creates the client using whichever sign-in method the settings provide.</summary>
+    /// <param name="service">The storage service to connect to.</param>
+    /// <param name="storage">The storage account settings.</param>
+    /// <param name="retry">The retry settings. The defaults are used when this is null.</param>
+    /// <param name="clientOptions">The Azure SDK options for the new client.</param>
+    /// <param name="fromConnectionString">Constructs the client from a connection string.</param>
+    /// <param name="fromSasToken">Constructs the client from an address and a SAS token.</param>
+    /// <param name="fromAccountKey">Constructs the client from an address, an account name and its key.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="storage"/> is null.</exception>
+    /// <exception cref="ArgumentException">The settings are incomplete or invalid.</exception>
+    internal static TClient Create<TClient, TClientOptions>(
+        StorageService service,
+        StorageOptions storage,
+        RetryOptions? retry,
+        TClientOptions clientOptions,
+        Func<string, TClientOptions, TClient> fromConnectionString,
+        Func<Uri, AzureSasCredential, TClientOptions, TClient> fromSasToken,
+        Func<Uri, string, string, TClientOptions, TClient> fromAccountKey)
+        where TClientOptions : ClientOptions {
+        if (storage == null) throw new ArgumentNullException(nameof(storage));
+        storage.Validate();
+        clientOptions.ApplyRetry(retry ?? RetryOptions.Default);
 
-        if (service is not ("blob" or "file" or "table" or "queue"))
-            throw new ArgumentException("Unknown storage endpoint.", nameof(service));
-        var endpoint = options.ServiceUri ?? new Uri($"https://{options.AccountName}.{service}.core.windows.net");
-        return !string.IsNullOrWhiteSpace(options.SasToken)
-            ? sas(endpoint, new Azure.AzureSasCredential(options.SasToken.TrimStart('?')), sdk)
-            : sharedKey(endpoint, options.AccountName, options.AccountKey, sdk);
+        // A connection string carries its own address and credential.
+        if (!string.IsNullOrWhiteSpace(storage.ConnectionString))
+            return fromConnectionString(storage.ConnectionString, clientOptions);
+
+        var endpoint = storage.ServiceUri ?? GetDefaultEndpoint(storage.AccountName, service);
+
+        return string.IsNullOrWhiteSpace(storage.SasToken)
+            ? fromAccountKey(endpoint, storage.AccountName, storage.AccountKey, clientOptions)
+            : fromSasToken(endpoint, new AzureSasCredential(storage.SasToken.TrimStart('?')), clientOptions);
     }
 
-    private static void ConfigureRetries(ClientOptions client, RetryOptions retry) {
-        if (!retry.Enabled) {
-            client.Retry.MaxRetries = 0;
-            return;
-        }
-        retry.Validate();
-        client.Retry.Mode = RetryMode.Exponential;
-        client.Retry.MaxRetries = retry.MaxRetryAttempts;
-        client.Retry.Delay = retry.InitialDelay;
-        client.Retry.MaxDelay = retry.MaxDelay;
-    }
+    private static Uri GetDefaultEndpoint(string accountName, StorageService service) =>
+        new Uri($"https://{accountName}.{service.ToString().ToLowerInvariant()}.core.windows.net");
 }

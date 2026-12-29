@@ -1,3 +1,4 @@
+#nullable disable
 using Azure;
 
 namespace Vifaa;

@@ -1,4 +1,3 @@
-using System;
 using Azure.Storage.Files.Shares;
 
 namespace Vifaa.Files;
@@ -34,10 +33,11 @@ public partial class FileShareClient : IFileShareClient {
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="options"/> is null.</exception>
     /// <exception cref="ArgumentException">Thrown when required options are invalid or missing.</exception>
     public FileShareClient(StorageOptions options, RetryOptions retry = null) {
-        _shareServiceClient = StorageClientFactory.Create(options, retry, "file", new ShareClientOptions(),
-            static (connection, sdk) => new ShareServiceClient(connection, sdk),
-            static (uri, sas, sdk) => new ShareServiceClient(uri, sas, sdk),
-            static (uri, account, key, sdk) => new ShareServiceClient(uri, new Azure.Storage.StorageSharedKeyCredential(account, key), sdk));
+        _shareServiceClient = StorageClientFactory.Create(StorageService.File, options, retry, new ShareClientOptions(),
+            fromConnectionString: static (connectionString, clientOptions) => new ShareServiceClient(connectionString, clientOptions),
+            fromSasToken: static (endpoint, sasCredential, clientOptions) => new ShareServiceClient(endpoint, sasCredential, clientOptions),
+            fromAccountKey: static (endpoint, accountName, accountKey, clientOptions) =>
+                new ShareServiceClient(endpoint, new Azure.Storage.StorageSharedKeyCredential(accountName, accountKey), clientOptions));
     }
 
     /// <summary>Use an SDK client configured by the application, including managed identity.</summary>

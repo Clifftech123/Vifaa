@@ -15,7 +15,7 @@ public class SharedCodeTests {
     [Fact]
     public async Task EveryClientRejectsMissingNamesTheSameWay() {
         Func<string, Task>[] calls = [
-            name => new AzureBlobClient(Local).ContainerExistsAsync(name),
+            name => new BlobStorageClient(Local).ContainerExistsAsync(name),
             name => new QueueClient(Local).QueueExistsAsync(name),
             name => new TableClient(Local).TableExistsAsync(name),
             name => new FileShareClient(Remote).ShareExistsAsync(name)
@@ -29,7 +29,7 @@ public class SharedCodeTests {
 
     [Theory]
     [InlineData(typeof(StorageOptions))]
-    [InlineData(typeof(AzureBlobClient))]
+    [InlineData(typeof(BlobStorageClient))]
     [InlineData(typeof(QueueClient))]
     [InlineData(typeof(TableClient))]
     [InlineData(typeof(FileShareClient))]
