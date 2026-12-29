@@ -29,7 +29,7 @@ public partial class BlobStorageClient {
     /// </exception>
     public async Task<string> CreateBlobSnapshotAsync(string containerName, string blobName, CancellationToken cancellationToken = default) {
         var blob = GetBlob(containerName, blobName);
-        var response = await BlobRequestExecutor.ExecuteAsync(
+        var response = await StorageRequestExecutor.ExecuteAsync(
             () => blob.CreateSnapshotAsync(cancellationToken: cancellationToken),
             $"Failed to create a snapshot of blob '{blobName}' in container '{containerName}'.").ConfigureAwait(false);
         return response.Value.Snapshot;
@@ -68,7 +68,7 @@ public partial class BlobStorageClient {
         Guard.NotBlank(blobName, nameof(blobName));
 
         // The prefix also matches longer names, so keep only this blob's snapshots.
-        return BlobRequestExecutor.StreamAsync(
+        return StorageRequestExecutor.StreamAsync(
             container.GetBlobsAsync(BlobTraits.None, BlobStates.Snapshots, blobName, cancellationToken),
             blob => blob.Name == blobName ? blob.Snapshot : null,
             $"Failed to list snapshots of blob '{blobName}' in container '{containerName}'.",

@@ -34,7 +34,7 @@ public partial class BlobStorageClient {
     /// </exception>
     public async Task<bool> DeleteBlobAsync(string containerName, string blobName, bool includeSnapshots = false, CancellationToken cancellationToken = default) {
         var blob = GetBlob(containerName, blobName);
-        var response = await BlobRequestExecutor.ExecuteAsync(
+        var response = await StorageRequestExecutor.ExecuteAsync(
             () => blob.DeleteIfExistsAsync(
                 includeSnapshots ? DeleteSnapshotsOption.IncludeSnapshots : DeleteSnapshotsOption.None,
                 cancellationToken: cancellationToken),

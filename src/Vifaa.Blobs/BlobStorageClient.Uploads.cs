@@ -43,7 +43,7 @@ public partial class BlobStorageClient {
         if (!overwrite) options.Conditions = new BlobRequestConditions { IfNoneMatch = ETag.All };
         if (!string.IsNullOrWhiteSpace(contentType)) options.HttpHeaders = new BlobHttpHeaders { ContentType = contentType };
 
-        await BlobRequestExecutor.ExecuteAsync(
+        await StorageRequestExecutor.ExecuteAsync(
             () => blob.UploadAsync(content, options, cancellationToken),
             $"Failed to upload blob '{blobName}' to container '{containerName}'.").ConfigureAwait(false);
     }

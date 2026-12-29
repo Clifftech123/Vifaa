@@ -24,8 +24,8 @@ Vifaa replaces the `AzureStorage.Standard` packages. It starts at version 2.0 be
 | `VifaaOptions`, `StorageOptions`, `RetryOptions`, `AzureStorageException` | `Vifaa` |
 | `IBlobStorageClient`, `BlobStorageClient` | `Vifaa.Blobs` |
 | `BlobDetails`, `BlobContainerDetails`, `BlobAccessTier`, `BlobAccessPermissions` | `Vifaa.Blobs.Models` |
-| `IQueueClient`, `QueueClient` | `Vifaa.Queues` |
-| `QueueMessageItem` | `Vifaa.Queues.Models` |
+| `IQueueStorageClient`, `QueueStorageClient` | `Vifaa.Queues` |
+| `QueueMessageDetails` | `Vifaa.Queues.Models` |
 | `IFileShareClient`, `FileShareClient` | `Vifaa.Files` |
 | `FileShareItem` | `Vifaa.Files.Models` |
 | `ITableClient`, `TableClient` | `Vifaa.Tables` |
@@ -65,3 +65,17 @@ Also note:
 
 - `OpenReadBlobAsync` returns a forward-only stream. Copy it to a `MemoryStream` if you need to seek.
 - To connect with a SAS token or your own endpoint, set it in `StorageOptions` together with `AccountName`.
+
+## Queues
+
+| Before | Now |
+| --- | --- |
+| `IQueueClient`, `QueueClient` | `IQueueStorageClient`, `QueueStorageClient` |
+| `AddQueues()` | `AddQueueStorage()` |
+| `ListQueuesAsync` (a list) | `GetQueuesAsync` (use `await foreach`) |
+| `GetMessageCountAsync` | `GetApproximateMessageCountAsync` |
+| `QueueMessageItem` | `QueueMessageDetails` |
+| `MessageText` | `Text` |
+| `MessageBytes` | `GetBytes()`, for messages sent as bytes |
+
+The client is no longer `IDisposable`; there was nothing to dispose. Messages are stored the same way as before, so messages already in a queue still read.

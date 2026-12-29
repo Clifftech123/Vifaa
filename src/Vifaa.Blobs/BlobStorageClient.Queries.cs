@@ -51,7 +51,7 @@ public partial class BlobStorageClient {
     /// </exception>
     public async Task<bool> BlobExistsAsync(string containerName, string blobName, CancellationToken cancellationToken = default) {
         var blob = GetBlob(containerName, blobName);
-        var response = await BlobRequestExecutor.ExecuteAsync(
+        var response = await StorageRequestExecutor.ExecuteAsync(
             () => blob.ExistsAsync(cancellationToken),
             $"Failed to check whether blob '{blobName}' exists in container '{containerName}'.").ConfigureAwait(false);
         return response.Value;
@@ -86,7 +86,7 @@ public partial class BlobStorageClient {
     /// </exception>
     public async Task<BlobDetails> GetBlobDetailsAsync(string containerName, string blobName, CancellationToken cancellationToken = default) {
         var blob = GetBlob(containerName, blobName);
-        var response = await BlobRequestExecutor.ExecuteAsync(
+        var response = await StorageRequestExecutor.ExecuteAsync(
             () => blob.GetPropertiesAsync(cancellationToken: cancellationToken),
             $"Failed to get details of blob '{blobName}' in container '{containerName}'.").ConfigureAwait(false);
         return BlobDetailsMapper.ToBlobDetails(response.Value, containerName, blobName);
@@ -123,7 +123,7 @@ public partial class BlobStorageClient {
     /// </exception>
     public IAsyncEnumerable<BlobDetails> GetBlobsAsync(string containerName, string? prefix = null, CancellationToken cancellationToken = default) {
         var container = GetContainer(containerName);
-        return BlobRequestExecutor.StreamAsync(
+        return StorageRequestExecutor.StreamAsync(
             container.GetBlobsAsync(BlobTraits.Metadata, BlobStates.None, prefix, cancellationToken),
             blob => BlobDetailsMapper.ToBlobDetails(blob, containerName),
             $"Failed to list blobs in container '{containerName}'.",

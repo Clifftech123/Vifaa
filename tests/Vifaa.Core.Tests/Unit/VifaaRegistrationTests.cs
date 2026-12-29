@@ -20,13 +20,13 @@ public class VifaaRegistrationTests {
         var native = new BlobServiceClient(Local);
         services.AddSingleton(native);
         services.AddVifaa().AddBlobStorage(_ => throw new InvalidOperationException())
-            .AddQueues(_ => new QueueServiceClient(Local))
+            .AddQueueStorage(_ => new QueueServiceClient(Local))
             .AddTables(_ => new TableServiceClient(Local))
             .AddFiles(_ => new ShareServiceClient(new Uri("https://example.file.core.windows.net")));
         using var provider = services.BuildServiceProvider();
         Assert.Same(native, provider.GetRequiredService<BlobServiceClient>());
         Assert.Same(provider.GetRequiredService<IBlobStorageClient>(), provider.GetRequiredService<IBlobStorageClient>());
-        Assert.NotNull(provider.GetRequiredService<IQueueClient>());
+        Assert.NotNull(provider.GetRequiredService<IQueueStorageClient>());
         Assert.NotNull(provider.GetRequiredService<ITableClient>());
         Assert.NotNull(provider.GetRequiredService<IFileShareClient>());
     }
@@ -61,10 +61,10 @@ public class VifaaRegistrationTests {
         services.AddVifaa(options => {
             options.Storage.AccountName = "example";
             options.Storage.SasToken = "synthetic";
-        }).AddBlobStorage().AddQueues().AddTables().AddFiles();
+        }).AddBlobStorage().AddQueueStorage().AddTables().AddFiles();
         using var provider = services.BuildServiceProvider();
         Assert.NotNull(provider.GetRequiredService<IBlobStorageClient>());
-        Assert.NotNull(provider.GetRequiredService<IQueueClient>());
+        Assert.NotNull(provider.GetRequiredService<IQueueStorageClient>());
         Assert.NotNull(provider.GetRequiredService<ITableClient>());
         Assert.NotNull(provider.GetRequiredService<IFileShareClient>());
     }

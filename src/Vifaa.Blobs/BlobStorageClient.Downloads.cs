@@ -30,8 +30,9 @@ public partial class BlobStorageClient {
     /// </exception>
     public async Task<Stream?> OpenReadBlobAsync(string containerName, string blobName, CancellationToken cancellationToken = default) {
         var blob = GetBlob(containerName, blobName);
-        var response = await BlobRequestExecutor.ExecuteOrNullAsync(
+        var response = await StorageRequestExecutor.ExecuteOrNullAsync(
             () => blob.DownloadStreamingAsync(cancellationToken: cancellationToken),
+            BlobErrorCode.BlobNotFound.ToString(),
             $"Failed to read blob '{blobName}' from container '{containerName}'.").ConfigureAwait(false);
         return response?.Value.Content;
     }
@@ -65,8 +66,9 @@ public partial class BlobStorageClient {
     /// </exception>
     public async Task<byte[]?> DownloadBlobAsBytesAsync(string containerName, string blobName, CancellationToken cancellationToken = default) {
         var blob = GetBlob(containerName, blobName);
-        var response = await BlobRequestExecutor.ExecuteOrNullAsync(
+        var response = await StorageRequestExecutor.ExecuteOrNullAsync(
             () => blob.DownloadContentAsync(cancellationToken),
+            BlobErrorCode.BlobNotFound.ToString(),
             $"Failed to download blob '{blobName}' from container '{containerName}'.").ConfigureAwait(false);
         return response?.Value.Content.ToArray();
     }
@@ -113,7 +115,7 @@ public partial class BlobStorageClient {
         var staging = Path.Combine(Path.GetDirectoryName(destination)!, Path.GetRandomFileName());
         try {
             using (var output = new FileStream(staging, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true)) {
-                await BlobRequestExecutor.ExecuteAsync(
+                await StorageRequestExecutor.ExecuteAsync(
                     () => blob.DownloadToAsync(output, cancellationToken),
                     $"Failed to download blob '{blobName}' from container '{containerName}'.").ConfigureAwait(false);
             }

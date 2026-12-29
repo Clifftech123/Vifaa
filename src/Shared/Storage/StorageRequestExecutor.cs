@@ -1,9 +1,17 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Threading;
+using System.Threading.Tasks;
+using Azure;
 
-namespace Vifaa.Blobs.Internal;
+namespace Vifaa;
 
-/// <summary>Sends requests to Azure and reports failures as <see cref="AzureStorageException"/>.</summary>
-internal static class BlobRequestExecutor {
+/// <summary>Runs SDK requests and reports every failure as <see cref="AzureStorageException"/>.</summary>
+internal static class StorageRequestExecutor {
+    /// <summary>Runs a request.</summary>
     internal static async Task<T> ExecuteAsync<T>(Func<Task<T>> request, string failure) {
         try {
             return await request().ConfigureAwait(false);
@@ -16,37 +24,24 @@ internal static class BlobRequestExecutor {
         }
     }
 
-    /// <summary>Like <see cref="ExecuteAsync{T}"/>, but returns null when the blob does not exist.</summary>
-    internal static async Task<T?> ExecuteOrNullAsync<T>(Func<Task<T>> request, string failure) where T : class {
+    /// <summary>Runs a request, returning null when Azure answers with <paramref name="notFoundCode"/>.</summary>
+    internal static async Task<T?> ExecuteOrNullAsync<T>(Func<Task<T>> request, string notFoundCode, string failure) where T : class {
         try {
-            return await request().ConfigureAwait(false);
+            return await ExecuteAsync(request, failure).ConfigureAwait(false);
         }
-        catch (RequestFailedException error) when (error.ErrorCode == BlobErrorCode.BlobNotFound) {
+        catch (AzureStorageException error) when (error.ErrorCode == notFoundCode) {
             return null;
-        }
-        catch (RequestFailedException error) {
-            throw StorageErrors.From(error, failure);
-        }
-        catch (AggregateException error) when (LastRequestFailure(error) is { } last) {
-            throw StorageErrors.From(last, failure);
         }
     }
 
-    /// <summary>Streams a listing page by page. Items that map to null are left out.</summary>
+    /// <summary>Streams the pages of a listing. Null results of <paramref name="map"/> are left out.</summary>
     internal static async IAsyncEnumerable<TResult> StreamAsync<TSource, TResult>(
         IAsyncEnumerable<TSource> source, Func<TSource, TResult?> map, string failure,
         [EnumeratorCancellation] CancellationToken cancellationToken) where TResult : class {
         await using var items = source.GetAsyncEnumerator(cancellationToken);
         while (true) {
-            try {
-                if (!await items.MoveNextAsync().ConfigureAwait(false)) yield break;
-            }
-            catch (RequestFailedException error) {
-                throw StorageErrors.From(error, failure);
-            }
-            catch (AggregateException error) when (LastRequestFailure(error) is { } last) {
-                throw StorageErrors.From(last, failure);
-            }
+            if (!await ExecuteAsync(async () => await items.MoveNextAsync().ConfigureAwait(false), failure).ConfigureAwait(false))
+                yield break;
             var result = map(items.Current);
             if (result != null) yield return result;
         }

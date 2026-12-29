@@ -27,7 +27,7 @@ public partial class BlobStorageClient {
     /// </exception>
     public async Task<bool> CreateContainerIfNotExistsAsync(string containerName, CancellationToken cancellationToken = default) {
         var container = GetContainer(containerName);
-        var response = await BlobRequestExecutor.ExecuteAsync(
+        var response = await StorageRequestExecutor.ExecuteAsync(
             () => container.CreateIfNotExistsAsync(cancellationToken: cancellationToken),
             $"Failed to create container '{containerName}'.").ConfigureAwait(false);
         return response != null;
@@ -60,7 +60,7 @@ public partial class BlobStorageClient {
     /// </exception>
     public async Task<bool> DeleteContainerAsync(string containerName, CancellationToken cancellationToken = default) {
         var container = GetContainer(containerName);
-        var response = await BlobRequestExecutor.ExecuteAsync(
+        var response = await StorageRequestExecutor.ExecuteAsync(
             () => container.DeleteIfExistsAsync(cancellationToken: cancellationToken),
             $"Failed to delete container '{containerName}'.").ConfigureAwait(false);
         return response.Value;
@@ -92,7 +92,7 @@ public partial class BlobStorageClient {
     /// </exception>
     public async Task<bool> ContainerExistsAsync(string containerName, CancellationToken cancellationToken = default) {
         var container = GetContainer(containerName);
-        var response = await BlobRequestExecutor.ExecuteAsync(
+        var response = await StorageRequestExecutor.ExecuteAsync(
             () => container.ExistsAsync(cancellationToken),
             $"Failed to check whether container '{containerName}' exists.").ConfigureAwait(false);
         return response.Value;
@@ -115,7 +115,7 @@ public partial class BlobStorageClient {
     /// and the Azure error code.
     /// </remarks>
     public IAsyncEnumerable<string> GetContainersAsync(CancellationToken cancellationToken = default) =>
-        BlobRequestExecutor.StreamAsync(
+        StorageRequestExecutor.StreamAsync(
             _serviceClient.GetBlobContainersAsync(cancellationToken: cancellationToken),
             container => container.Name,
             "Failed to list containers.",
@@ -147,7 +147,7 @@ public partial class BlobStorageClient {
     /// </exception>
     public async Task<BlobContainerDetails> GetContainerDetailsAsync(string containerName, CancellationToken cancellationToken = default) {
         var container = GetContainer(containerName);
-        var response = await BlobRequestExecutor.ExecuteAsync(
+        var response = await StorageRequestExecutor.ExecuteAsync(
             () => container.GetPropertiesAsync(cancellationToken: cancellationToken),
             $"Failed to get details of container '{containerName}'.").ConfigureAwait(false);
         return BlobContainerDetailsMapper.ToBlobContainerDetails(response.Value, containerName);
@@ -180,7 +180,7 @@ public partial class BlobStorageClient {
     public async Task SetContainerMetadataAsync(string containerName, IDictionary<string, string> metadata, CancellationToken cancellationToken = default) {
         var container = GetContainer(containerName);
         if (metadata == null) throw new ArgumentNullException(nameof(metadata));
-        await BlobRequestExecutor.ExecuteAsync(
+        await StorageRequestExecutor.ExecuteAsync(
             () => container.SetMetadataAsync(metadata, cancellationToken: cancellationToken),
             $"Failed to set metadata on container '{containerName}'.").ConfigureAwait(false);
     }

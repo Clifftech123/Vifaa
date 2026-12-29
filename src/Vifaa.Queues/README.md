@@ -12,10 +12,9 @@ dotnet add package Vifaa.Queues
 
 ```csharp
 using Vifaa;
-using Azure.Storage.Queues;
 
-builder.Services.AddVifaa()
-    .AddQueues(_ => new QueueServiceClient(connectionString));
+builder.Services.AddVifaa(options => options.Storage.ConnectionString = connectionString)
+    .AddQueueStorage();
 ```
 
 ## Use
@@ -23,21 +22,21 @@ builder.Services.AddVifaa()
 ```csharp
 using Vifaa.Queues;
 
-public sealed class OrderWorker(IQueueClient queues)
+public sealed class OrderWorker(IQueueStorageClient queues)
 {
-    public async Task RunOnceAsync(CancellationToken token)
+    public async Task RunOnceAsync(CancellationToken cancellationToken)
     {
         var messages = await queues.ReceiveMessagesAsync(
-            "orders", maxMessages: 10, visibilityTimeout: TimeSpan.FromMinutes(1), token);
+            "orders", maxMessages: 10, visibilityTimeout: TimeSpan.FromMinutes(1), cancellationToken);
 
         foreach (var message in messages)
         {
-            await HandleAsync(message.MessageText, token);
-            await queues.DeleteMessageAsync("orders", message.MessageId, message.PopReceipt, token);
+            await HandleAsync(message.Text, cancellationToken);
+            await queues.DeleteMessageAsync("orders", message.MessageId, message.PopReceipt!, cancellationToken);
         }
     }
 
-    private static Task HandleAsync(string order, CancellationToken token) => Task.CompletedTask;
+    private static Task HandleAsync(string order, CancellationToken cancellationToken) => Task.CompletedTask;
 }
 ```
 
@@ -49,6 +48,8 @@ Delete a message only after handling it. If the visibility timeout ends first, t
 - Receive messages, or peek without hiding them
 - Update a message and extend its visibility timeout
 - Create, list, clear and delete queues
+
+See the [Queues guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/queues.md) for every method with an example.
 
 ## Errors
 

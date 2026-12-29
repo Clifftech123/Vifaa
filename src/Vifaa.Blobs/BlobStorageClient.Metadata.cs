@@ -29,7 +29,7 @@ public partial class BlobStorageClient {
     /// </exception>
     public async Task<IDictionary<string, string>> GetBlobMetadataAsync(string containerName, string blobName, CancellationToken cancellationToken = default) {
         var blob = GetBlob(containerName, blobName);
-        var response = await BlobRequestExecutor.ExecuteAsync(
+        var response = await StorageRequestExecutor.ExecuteAsync(
             () => blob.GetPropertiesAsync(cancellationToken: cancellationToken),
             $"Failed to get metadata of blob '{blobName}' in container '{containerName}'.").ConfigureAwait(false);
         return response.Value.Metadata.ToCaseInsensitiveDictionary();
@@ -65,7 +65,7 @@ public partial class BlobStorageClient {
     public async Task SetBlobMetadataAsync(string containerName, string blobName, IDictionary<string, string> metadata, CancellationToken cancellationToken = default) {
         var blob = GetBlob(containerName, blobName);
         if (metadata == null) throw new ArgumentNullException(nameof(metadata));
-        await BlobRequestExecutor.ExecuteAsync(
+        await StorageRequestExecutor.ExecuteAsync(
             () => blob.SetMetadataAsync(metadata, cancellationToken: cancellationToken),
             $"Failed to set metadata on blob '{blobName}' in container '{containerName}'.").ConfigureAwait(false);
     }
@@ -102,7 +102,7 @@ public partial class BlobStorageClient {
         Guard.NotBlank(contentType, nameof(contentType));
         var failure = $"Failed to set the content type of blob '{blobName}' in container '{containerName}'.";
 
-        var properties = (await BlobRequestExecutor.ExecuteAsync(
+        var properties = (await StorageRequestExecutor.ExecuteAsync(
             () => blob.GetPropertiesAsync(cancellationToken: cancellationToken), failure).ConfigureAwait(false)).Value;
 
         // Azure replaces every HTTP header at once, so the other headers have to be sent back unchanged.
@@ -115,7 +115,7 @@ public partial class BlobStorageClient {
             CacheControl = properties.CacheControl
         };
         var unchanged = new BlobRequestConditions { IfMatch = properties.ETag };
-        await BlobRequestExecutor.ExecuteAsync(() => blob.SetHttpHeadersAsync(headers, unchanged, cancellationToken), failure).ConfigureAwait(false);
+        await StorageRequestExecutor.ExecuteAsync(() => blob.SetHttpHeadersAsync(headers, unchanged, cancellationToken), failure).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -151,7 +151,7 @@ public partial class BlobStorageClient {
     public async Task SetBlobAccessTierAsync(string containerName, string blobName, BlobAccessTier accessTier, CancellationToken cancellationToken = default) {
         var blob = GetBlob(containerName, blobName);
         var tier = accessTier.ToAccessTier();
-        await BlobRequestExecutor.ExecuteAsync(
+        await StorageRequestExecutor.ExecuteAsync(
             () => blob.SetAccessTierAsync(tier, cancellationToken: cancellationToken),
             $"Failed to set the access tier of blob '{blobName}' in container '{containerName}'.").ConfigureAwait(false);
     }

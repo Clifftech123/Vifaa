@@ -2,6 +2,10 @@
   <PropertyGroup>
     <Description>Azure Queue Storage messages and visibility management for .NET applications using Vifaa.</Description>
     <IsVifaaStorageLibrary>true</IsVifaaStorageLibrary>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <PackageTags>$(PackageTags);queue;queue-storage</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Vifaa.Core/Vifaa.Core.csproj" />

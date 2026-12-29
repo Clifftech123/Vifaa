@@ -2,4 +2,8 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Vifaa.Queues/Vifaa.Queues.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Bogus" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
 </Project>
