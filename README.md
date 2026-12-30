@@ -27,7 +27,13 @@
 
 ## Install
 
-**Vifaa.Core** is the main package. It is installed for you with every service, so add only the services you need:
+**1. Install the core package.** Every service is built on it.
+
+```sh
+dotnet add package Vifaa.Core
+```
+
+**2. Add the services you need.** For example:
 
 ```sh
 dotnet add package Vifaa.Blobs
@@ -157,12 +163,35 @@ builder.Services.AddVifaa()
 
 ## Connecting to Azure
 
-- **Prefer managed identity.** Add [Vifaa.Identity](docs/identity.md) and call `AddManagedIdentity()` once. Storage then needs only the account name, and the other services only their address. Without it, storage needs a key or a token, and the other services sign in with `DefaultAzureCredential`. Azure Files and Notification Hubs [do not use it](docs/identity.md#what-each-package-needs).
-- **Grant the least access that works.** Keep account keys, connection strings and SAS URLs out of source control, logs and issue reports.
-- **Set retry limits on the SDK client you supply.** After a timeout, check whether a write took effect before you repeat it.
-- **Test Azure Files and Data Lake against a real account.** Azurite covers Blobs, Queues and Tables only.
+Choose how your app signs in.
 
-Microsoft's [Azure SDK dependency injection guide](https://learn.microsoft.com/dotnet/azure/sdk/dependency-injection) covers host configuration.
+### With a managed identity
+
+Use this for apps that run in Azure. There are no passwords or keys to store.
+
+```sh
+dotnet add package Vifaa.Identity
+```
+
+```csharp
+builder.Services.AddVifaa(options => options.Storage.AccountName = "contoso")
+    .AddManagedIdentity()
+    .AddBlobStorage()
+    .AddKeyVaultSecrets(options => options.VaultUri = new Uri("https://contoso.vault.azure.net"));
+```
+
+Give the identity a role on each service it uses. The [identity guide](docs/identity.md) shows the roles, and how to sign in on your own computer.
+
+### With a connection string
+
+```csharp
+builder.Services.AddVifaa(options =>
+        options.Storage.ConnectionString = builder.Configuration.GetConnectionString("Storage"))
+    .AddBlobStorage()
+    .AddFileStorage();
+```
+
+Azure Files and Notification Hubs do not support managed identity in Vifaa, so connect to them this way. Keep connection strings and keys out of source control.
 
 ## Moving from AzureStorage.Standard
 
