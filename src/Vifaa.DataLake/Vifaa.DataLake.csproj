@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>List directories, stream files and rename folders in Azure Data Lake Storage Gen2 from .NET applications using Vifaa.</Description>
+    <IsVifaaStorageLibrary>true</IsVifaaStorageLibrary>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <PackageTags>$(PackageTags);data-lake;adls-gen2</PackageTags>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Vifaa.Core/Vifaa.Core.csproj" />
+    <PackageReference Include="Azure.Storage.Files.DataLake" />
+    <PackageReference Include="System.Text.Json" />
+  </ItemGroup>
+</Project>

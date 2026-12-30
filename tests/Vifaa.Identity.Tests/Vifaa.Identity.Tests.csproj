@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Vifaa.Identity/Vifaa.Identity.csproj" />
+    <!-- The sign-in is only worth something when these packages use it. -->
+    <ProjectReference Include="../../src/Vifaa.Blobs/Vifaa.Blobs.csproj" />
+    <ProjectReference Include="../../src/Vifaa.CosmosDB/Vifaa.CosmosDB.csproj" />
+    <ProjectReference Include="../../src/Vifaa.DataLake/Vifaa.DataLake.csproj" />
+    <ProjectReference Include="../../src/Vifaa.EventGrid/Vifaa.EventGrid.csproj" />
+    <ProjectReference Include="../../src/Vifaa.EventHubs/Vifaa.EventHubs.csproj" />
+    <ProjectReference Include="../../src/Vifaa.Files/Vifaa.Files.csproj" />
+    <ProjectReference Include="../../src/Vifaa.KeyVault/Vifaa.KeyVault.csproj" />
+    <ProjectReference Include="../../src/Vifaa.ManagedRedis/Vifaa.ManagedRedis.csproj" />
+    <ProjectReference Include="../../src/Vifaa.Queues/Vifaa.Queues.csproj" />
+    <ProjectReference Include="../../src/Vifaa.ServiceBus/Vifaa.ServiceBus.csproj" />
+    <ProjectReference Include="../../src/Vifaa.SignalR/Vifaa.SignalR.csproj" />
+    <ProjectReference Include="../../src/Vifaa.Tables/Vifaa.Tables.csproj" />
+    <ProjectReference Include="../../src/Vifaa.WebPubSub/Vifaa.WebPubSub.csproj" />
+    <Compile Include="../Shared/FakeCredential.cs" Link="TestData/FakeCredential.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Bogus" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+</Project>

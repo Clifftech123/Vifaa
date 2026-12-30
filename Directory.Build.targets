@@ -1,0 +1,12 @@
+<Project>
+  <!-- src/Shared holds internal code compiled into each package. It is never published on its own. -->
+  <ItemGroup Condition="'$(IsVifaaLibrary)' == 'true'">
+    <Compile Include="$(MSBuildThisFileDirectory)src/Shared/*.cs" LinkBase="Shared" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IsVifaaLibrary)' == 'true' AND '$(IsPackable)' == 'true' AND '$(MSBuildProjectName)' != 'Vifaa.Core'">
+    <Compile Include="$(MSBuildThisFileDirectory)src/Shared/Clients/*.cs" LinkBase="Shared/Clients" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(IsVifaaStorageLibrary)' == 'true'">
+    <Compile Include="$(MSBuildThisFileDirectory)src/Shared/Storage/*.cs" LinkBase="Shared/Storage" />
+  </ItemGroup>
+</Project>

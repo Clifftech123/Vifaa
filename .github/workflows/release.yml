@@ -1,0 +1,78 @@
+# Publishes a version when a tag such as v2.0.0 is pushed. See docs/releasing.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  # A tag never publishes a preview, but the called workflow may only ask for what is granted here.
+  ci:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      packages: write
+
+  nuget:
+    name: Publish to NuGet.org
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Add required reviewers to this environment in the repository settings to approve each release.
+    environment: release
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+      - name: Check that the tag is on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: nuget-packages
+          path: artifacts
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 11.0.x
+      - run: >
+          dotnet nuget push "artifacts/*.nupkg" --skip-duplicate --api-key "$NUGET_API_KEY"
+          --source https://api.nuget.org/v3/index.json
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+
+  github-release:
+    name: Create GitHub release
+    needs: nuget
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: nuget-packages
+          path: artifacts
+      - name: Create the release
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          {
+            echo "Vifaa $version, the .NET toolkit for Azure."
+            echo
+            echo '```sh'
+            for file in artifacts/*.nupkg; do
+              package="$(basename "$file" ".$version.nupkg")"
+              [ "$package" = Vifaa.Core ] || echo "dotnet add package $package --version $version"
+            done
+            echo '```'
+            echo
+            echo "Vifaa.Core is installed with each package. See the [changelog]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/CHANGELOG.md)."
+          } > notes.md
+
+          prerelease=
+          case "$version" in *-*) prerelease=--prerelease ;; esac
+          gh release create "$GITHUB_REF_NAME" artifacts/*.nupkg --repo "$GITHUB_REPOSITORY" \
+            --title "Release $version" --notes-file notes.md $prerelease
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

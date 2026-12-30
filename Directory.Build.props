@@ -1,0 +1,31 @@
+<Project>
+  <PropertyGroup>
+    <IsVifaaLibrary Condition="Exists('$(MSBuildThisFileDirectory)src/$(MSBuildProjectName)/$(MSBuildProjectFile)')">true</IsVifaaLibrary>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(IsVifaaLibrary)' == 'true'">
+    <IsPackable>true</IsPackable>
+    <TargetFrameworks>netstandard2.1;net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
+    <LangVersion>14.0</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Authors>Isaiah Clifford Opoku</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>vifaa;azure;storage;dotnet;$(MSBuildProjectName)</PackageTags>
+    <RepositoryUrl>https://github.com/Clifftech123/Vifaa</RepositoryUrl>
+    <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <MinVerMinimumMajorMinor>2.0</MinVerMinimumMajorMinor>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>vifaa.png</PackageIcon>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsVifaaLibrary)' == 'true'">
+    <PackageReference Include="MinVer" PrivateAssets="all" />
+    <None Include="$(MSBuildProjectDirectory)/README.md" Pack="true" PackagePath="/" />
+    <None Include="$(MSBuildThisFileDirectory)assets/brand/vifaa.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>
