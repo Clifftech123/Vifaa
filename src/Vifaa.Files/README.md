@@ -39,7 +39,7 @@ public sealed class ReportStore(IFileStorageClient files)
 - Upload from a stream or bytes, and stream downloads
 - Read details and metadata, copy and delete files
 
-See the [Files guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/files.md) for every method with an example. The Azurite emulator does not support Azure Files.
+See the [Files guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/files.md) for every method with an example.
 
 ## Errors
 

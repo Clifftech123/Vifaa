@@ -45,7 +45,7 @@ public sealed class ExportStore(IDataLakeStorageClient lake)
 - Rename and move files and directories without copying
 - Read file details, check what exists and delete files
 
-See the [Data Lake guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/datalake.md) for every method with an example. The Azurite emulator does not support Data Lake Storage.
+See the [Data Lake guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/datalake.md) for every method with an example.
 
 ## Permissions and costs
 

@@ -6,8 +6,6 @@ One section per method of `IDataLakeStorageClient`. In the examples, `lake` is t
 
 The storage account must have the [hierarchical namespace](https://learn.microsoft.com/azure/storage/blobs/data-lake-storage-namespace) enabled. It gives the account real directories, which can be renamed or deleted in one step. Turn it on when you [create the account](https://learn.microsoft.com/azure/storage/blobs/create-data-lake-storage-account), or [upgrade an existing one](https://learn.microsoft.com/azure/storage/blobs/upgrade-to-data-lake-storage-gen2-how-to). It cannot be turned off again. For accounts without it, use [Vifaa.Blobs](blobs.md).
 
-The Azurite emulator does not support Data Lake Storage, so you need a real storage account.
-
 ## Setup
 
 ```csharp
