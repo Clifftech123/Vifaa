@@ -101,4 +101,14 @@ public class SecretTests {
 
         await Assert.ThrowsAsync<AzureServiceException>(() => Client().GetSecretIfExistsAsync("password"));
     }
+
+    [Fact]
+    public async Task AFailedSignInIsAnAzureServiceException() {
+        _sdk.Setup(x => x.GetSecretAsync("password", null, default))
+            .ThrowsAsync(new Azure.Identity.AuthenticationFailedException("no identity"));
+
+        var error = await Assert.ThrowsAsync<AzureServiceException>(() => Client().GetSecretAsync("password"));
+
+        Assert.Equal("AuthenticationFailed", error.ErrorCode);
+    }
 }

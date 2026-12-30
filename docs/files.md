@@ -108,7 +108,7 @@ await files.UploadFileAsync("documents", "notes.txt", new byte[] { 1, 2, 3 }, ov
 
 ## OpenReadFileAsync
 
-Streams a file. Returns `null` if there is none. Errors while you read the stream come from the Azure SDK.
+Streams a file. Returns `null` if there is none. A failure while you read the stream also throws `AzureStorageException`.
 
 ```csharp
 using Stream? content = await files.OpenReadFileAsync("documents", "reports/2026/march.pdf");

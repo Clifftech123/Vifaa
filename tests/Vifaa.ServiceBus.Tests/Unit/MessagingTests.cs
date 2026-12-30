@@ -166,4 +166,23 @@ public class MessagingTests {
         _ = new ServiceBusMessagingClient(
             new ServiceBusMessagingOptions { FullyQualifiedNamespace = "contoso.servicebus.windows.net" }, retry);
     }
+
+    [Fact]
+    public async Task ADeliveryMadeForATestCannotBeSettledOnAzure() {
+        var delivery = ServiceBusDelivery.Create("1", BinaryData.FromString("order"), deliveryCount: 3);
+
+        Assert.Equal(("1", "order", 3), (delivery.MessageId, delivery.Body.ToString(), delivery.DeliveryCount));
+        await Assert.ThrowsAsync<ArgumentException>(() => Client().CompleteMessageAsync(delivery));
+    }
+
+    [Fact]
+    public async Task AFailedSignInIsAnAzureServiceException() {
+        _sender.Setup(x => x.SendMessageAsync(It.IsAny<ServiceBusMessage>(), default))
+            .ThrowsAsync(new Azure.Identity.AuthenticationFailedException("no identity"));
+
+        var error = await Assert.ThrowsAsync<AzureServiceException>(
+            () => Client().SendMessageAsync("orders", new ServiceBusOutgoingMessage("x")));
+
+        Assert.Equal("AuthenticationFailed", error.ErrorCode);
+    }
 }

@@ -28,6 +28,19 @@
     <!-- Pinned: the versions the Azure SDKs ask for have known vulnerabilities. -->
     <PackageVersion Include="System.Text.Json" Version="10.0.16" />
     <PackageVersion Include="Azure.Identity" Version="1.21.0" />
+    <!-- Azure SignalR Service and Web PubSub -->
+    <PackageVersion Include="Microsoft.Azure.SignalR.Management" Version="1.34.2" />
+    <PackageVersion Include="Azure.Messaging.WebPubSub" Version="1.7.1" />
+    <!-- Azure Communication Services. Email and SMS retire on 30 September 2028. -->
+    <PackageVersion Include="Azure.Communication.Email" Version="1.1.0" />
+    <PackageVersion Include="Azure.Communication.Sms" Version="1.0.2" />
+    <!-- Azure Notification Hubs -->
+    <PackageVersion Include="Microsoft.Azure.NotificationHubs" Version="4.2.0" />
+    <!-- Pinned: the version the Notification Hubs SDK asks for has a known vulnerability. -->
+    <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="10.0.16" />
+    <!-- Azure Functions -->
+    <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Azure.Functions.Worker" Version="2.52.0" />
     <!-- Automatic versioning from git tags -->
     <PackageVersion Include="MinVer" Version="6.0.0" />
 

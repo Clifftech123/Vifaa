@@ -1,9 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Notification Hubs integration for Vifaa.</Description>
-    <IsPackable>false</IsPackable>
+    <Description>Azure Notification Hubs push notifications for .NET applications using Vifaa.</Description>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <PackageTags>vifaa;azure;dotnet;notification-hubs;push-notifications</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Vifaa.Core/Vifaa.Core.csproj" />
+    <PackageReference Include="Microsoft.Azure.NotificationHubs" />
+    <!-- The code shared by all client packages (src/Shared/Clients) uses Azure.Core. -->
+    <PackageReference Include="Azure.Core" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <!-- Pinned: the version the Notification Hubs SDK asks for has a known vulnerability. -->
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
+    <PackageReference Include="System.Text.Json" />
   </ItemGroup>
 </Project>

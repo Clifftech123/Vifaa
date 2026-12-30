@@ -6,6 +6,9 @@ internal static class ServiceBusRequestExecutor {
         try {
             await request().ConfigureAwait(false);
         }
+        catch (Exception error) when (SignInFailures.Matches(error)) {
+            throw new AzureServiceException(failureMessage, SignInFailures.ErrorCode, null, error);
+        }
         catch (ServiceBusException error) {
             throw new AzureServiceException(failureMessage, error.Reason.ToString(), null, error);
         }
@@ -17,6 +20,9 @@ internal static class ServiceBusRequestExecutor {
     internal static async Task<T> ExecuteAsync<T>(Func<Task<T>> request, string failureMessage) {
         try {
             return await request().ConfigureAwait(false);
+        }
+        catch (Exception error) when (SignInFailures.Matches(error)) {
+            throw new AzureServiceException(failureMessage, SignInFailures.ErrorCode, null, error);
         }
         catch (ServiceBusException error) {
             throw new AzureServiceException(failureMessage, error.Reason.ToString(), null, error);

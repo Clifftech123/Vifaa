@@ -35,6 +35,22 @@ public class FailureTests {
             () => Silent(retries: 0, timeout: TimeSpan.FromMinutes(1)).QueueExistsAsync("orders", cancellation.Token));
     }
 
+    [Fact]
+    public async Task AFailedSignInThrowsTheStorageException() {
+        var options = new QueueClientOptions { Transport = new HttpClientTransport(new HttpClient(new CannotSignIn())) };
+        options.Retry.MaxRetries = 0;
+        var queues = QueueStorageClient.FromClient(new QueueServiceClient("UseDevelopmentStorage=true", options));
+
+        var error = await Assert.ThrowsAsync<AzureStorageException>(() => queues.QueueExistsAsync("orders"));
+
+        Assert.Equal("AuthenticationFailed", error.ErrorCode);
+    }
+
+    private sealed class CannotSignIn : HttpMessageHandler {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            throw new Azure.Identity.AuthenticationFailedException();
+    }
+
     private static QueueStorageClient Silent(int retries, TimeSpan? timeout = null) {
         var options = new QueueClientOptions { Transport = new HttpClientTransport(new HttpClient(new NeverAnswers())) };
         options.Retry.MaxRetries = retries;
@@ -50,3 +66,4 @@ public class FailureTests {
         }
     }
 }
+

@@ -86,6 +86,11 @@ With `overwrite: false`, the storage service creates the blob only if the name i
 | [Vifaa.ServiceBus](src/Vifaa.ServiceBus/) | Send messages and settle deliveries from queues and subscriptions | `IServiceBusMessagingClient` |
 | [Vifaa.KeyVault](src/Vifaa.KeyVault/) | Read versioned secrets without logging values | `IKeyVaultSecretClient` |
 | [Vifaa.CosmosDB](src/Vifaa.CosmosDB/) | Read items by partition key and page through queries | `ICosmosItemClient` |
+| [Vifaa.SignalR](src/Vifaa.SignalR/) | Send updates to users and groups ([guide](docs/signalr.md)) | `ISignalRMessagingClient` |
+| [Vifaa.WebPubSub](src/Vifaa.WebPubSub/) | Manage group membership and broadcast messages ([guide](docs/webpubsub.md)) | `IWebPubSubMessagingClient` |
+| [Vifaa.CommunicationServices](src/Vifaa.CommunicationServices/) | Send email and SMS and read delivery reports. Azure retires both on 30 September 2028 ([guide](docs/communicationservices.md)) | `ICommunicationEmailClient`, `ICommunicationSmsClient` |
+| [Vifaa.NotificationHubs](src/Vifaa.NotificationHubs/) | Target push notifications by tag ([guide](docs/notificationhubs.md)) | `INotificationHubsPushClient` |
+| [Vifaa.Functions](src/Vifaa.Functions/) | Connect with Functions connection settings, including managed identity ([guide](docs/functions.md)) | |
 | [Vifaa.Core](src/Vifaa.Core/) | Shared contracts, options, registration and errors | Installed with every package |
 
 All packages target .NET 8, .NET 9, .NET 10, .NET 11 and .NET Standard 2.1.
@@ -177,7 +182,7 @@ Microsoft's [Azure SDK dependency injection guide](https://learn.microsoft.com/d
 
 ## Roadmap
 
-Blobs, Queues, Tables, Files, Service Bus, Key Vault and Cosmos DB work today from source. Live Azure Files tests and more end-to-end samples come next.
+The packages in the table above work today from source. Live Azure Files tests and more end-to-end samples come next.
 
 The services below are planned. Their projects are placeholders with no public API, and they are left out of NuGet packaging.
 
@@ -190,16 +195,6 @@ The services below are planned. Their projects are placeholders with no public A
 | Event Hubs | [Vifaa.EventHubs](src/Vifaa.EventHubs/) | Stream events and checkpoint consumer progress |
 | Azure Managed Redis | [Vifaa.ManagedRedis](src/Vifaa.ManagedRedis/) | Cache values with explicit expiration |
 | Data Lake Storage Gen2 | [Vifaa.DataLake](src/Vifaa.DataLake/) | List directories and stream files |
-
-### Communication and hosting
-
-| Service | Package | First use case |
-| --- | --- | --- |
-| Azure SignalR Service | [Vifaa.SignalR](src/Vifaa.SignalR/) | Send updates to users and groups |
-| Web PubSub | [Vifaa.WebPubSub](src/Vifaa.WebPubSub/) | Manage group membership and broadcast messages |
-| Communication Services | [Vifaa.CommunicationServices](src/Vifaa.CommunicationServices/) | Send email and SMS and track delivery |
-| Notification Hubs | [Vifaa.NotificationHubs](src/Vifaa.NotificationHubs/) | Target push notifications by tag |
-| Azure Functions | [Vifaa.Functions](src/Vifaa.Functions/) | Register service clients in isolated workers |
 
 ### Observability, search and AI
 

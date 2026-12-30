@@ -158,4 +158,14 @@ public class ItemTests {
             Assert.Equal([order], read);
         }
     }
+
+    [Fact]
+    public async Task AFailedSignInIsAnAzureServiceException() {
+        _container.Setup(x => x.ReadItemAsync<Order>("1", new PartitionKey("gh"), null, default))
+            .ThrowsAsync(new Azure.Identity.AuthenticationFailedException("no identity"));
+
+        var error = await Assert.ThrowsAsync<AzureServiceException>(() => Client().GetItemAsync<Order>("orders", "1", "gh"));
+
+        Assert.Equal("AuthenticationFailed", error.ErrorCode);
+    }
 }

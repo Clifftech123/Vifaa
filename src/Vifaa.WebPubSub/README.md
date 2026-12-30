@@ -1,11 +1,63 @@
 # Vifaa.WebPubSub
 
-Planned integration for Web PubSub. This project has no public API yet.
+Manage group membership and broadcast messages with Azure Web PubSub. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
 
-## First use case
+## Install
 
-Manage group membership and broadcast messages.
+```sh
+dotnet add package Vifaa.WebPubSub
+```
 
-Before enabling packaging, add an SDK-backed example, test success, cancellation and service failures, and document required permissions and any costs.
+## Register
 
-[Vifaa roadmap](../../README.md#roadmap)
+```csharp
+using Vifaa;
+using Vifaa.WebPubSub;        // IWebPubSubMessagingClient
+using Vifaa.WebPubSub.Models; // WebPubSubOutgoingMessage
+
+builder.Services.AddVifaa()
+    .AddWebPubSubMessaging(options =>
+    {
+        options.Endpoint = new Uri("https://contoso.webpubsub.azure.com");
+        options.HubName = "chat";
+    });
+```
+
+## Use
+
+```csharp
+using Vifaa.WebPubSub;
+using Vifaa.WebPubSub.Models;
+
+public sealed class RoomNotifier(IWebPubSubMessagingClient webPubSub)
+{
+    public async Task JoinAsync(string room, string userId, CancellationToken cancellationToken)
+    {
+        await webPubSub.AddUserToGroupAsync(room, userId, cancellationToken);
+        await webPubSub.SendToGroupAsync(room, WebPubSubOutgoingMessage.FromText($"{userId} joined."),
+            cancellationToken: cancellationToken);
+    }
+}
+```
+
+## What you can do
+
+- Add users and connections to groups, remove them, and list the connections of a group
+- Broadcast text, JSON or bytes to the whole hub or to one group
+- Create the address a client connects with. It is a secret, and `ToString()` leaves it out
+
+See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/webpubsub.md) for every method with an example.
+
+## Permissions and costs
+
+See [the guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/webpubsub.md#permissions-and-costs) for the roles the application needs and how the service is billed.
+
+## Errors
+
+Failed requests, including network and sign-in failures, throw `AzureServiceException`, in the `Vifaa` namespace.
+
+## Connecting
+
+Set `HubName`, and either `Endpoint` or `ConnectionString`. With `Endpoint`, the application signs in with `DefaultAzureCredential`, which uses managed identity in Azure. A configured Azure SDK client also works.
+
+Targets .NET 8, .NET 9, .NET 10, .NET 11 and .NET Standard 2.1. Released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).

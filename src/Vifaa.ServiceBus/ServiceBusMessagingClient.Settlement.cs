@@ -19,9 +19,9 @@ public partial class ServiceBusMessagingClient {
     /// A required argument is <c>null</c>.
     /// </exception>
     public async Task CompleteMessageAsync(ServiceBusDelivery delivery, CancellationToken cancellationToken = default) {
-        if (delivery == null) throw new ArgumentNullException(nameof(delivery));
+        var receiver = GetReceiver(delivery);
         await ServiceBusRequestExecutor.ExecuteAsync(
-            () => delivery.Receiver.CompleteMessageAsync(delivery.Message, cancellationToken),
+            () => receiver.CompleteMessageAsync(delivery.Message, cancellationToken),
             $"Failed to settle message '{delivery.MessageId}'.").ConfigureAwait(false);
     }
 
@@ -44,9 +44,9 @@ public partial class ServiceBusMessagingClient {
     /// A required argument is <c>null</c>.
     /// </exception>
     public async Task AbandonMessageAsync(ServiceBusDelivery delivery, CancellationToken cancellationToken = default) {
-        if (delivery == null) throw new ArgumentNullException(nameof(delivery));
+        var receiver = GetReceiver(delivery);
         await ServiceBusRequestExecutor.ExecuteAsync(
-            () => delivery.Receiver.AbandonMessageAsync(delivery.Message, cancellationToken: cancellationToken),
+            () => receiver.AbandonMessageAsync(delivery.Message, cancellationToken: cancellationToken),
             $"Failed to settle message '{delivery.MessageId}'.").ConfigureAwait(false);
     }
 
@@ -75,9 +75,9 @@ public partial class ServiceBusMessagingClient {
     /// A required argument is <c>null</c>.
     /// </exception>
     public async Task DeadLetterMessageAsync(ServiceBusDelivery delivery, string? reason = null, string? description = null, CancellationToken cancellationToken = default) {
-        if (delivery == null) throw new ArgumentNullException(nameof(delivery));
+        var receiver = GetReceiver(delivery);
         await ServiceBusRequestExecutor.ExecuteAsync(
-            () => delivery.Receiver.DeadLetterMessageAsync(delivery.Message, reason, description, cancellationToken),
+            () => receiver.DeadLetterMessageAsync(delivery.Message, reason, description, cancellationToken),
             $"Failed to settle message '{delivery.MessageId}'.").ConfigureAwait(false);
     }
 
@@ -99,9 +99,15 @@ public partial class ServiceBusMessagingClient {
     /// A required argument is <c>null</c>.
     /// </exception>
     public async Task RenewMessageLockAsync(ServiceBusDelivery delivery, CancellationToken cancellationToken = default) {
-        if (delivery == null) throw new ArgumentNullException(nameof(delivery));
+        var receiver = GetReceiver(delivery);
         await ServiceBusRequestExecutor.ExecuteAsync(
-            () => delivery.Receiver.RenewMessageLockAsync(delivery.Message, cancellationToken),
+            () => receiver.RenewMessageLockAsync(delivery.Message, cancellationToken),
             $"Failed to renew the lock of message '{delivery.MessageId}'.").ConfigureAwait(false);
+    }
+
+    private static ServiceBusReceiver GetReceiver(ServiceBusDelivery delivery) {
+        if (delivery == null) throw new ArgumentNullException(nameof(delivery));
+        return delivery.Receiver
+            ?? throw new ArgumentException("This delivery was not received from Azure, so it cannot be settled.", nameof(delivery));
     }
 }

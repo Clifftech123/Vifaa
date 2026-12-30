@@ -14,6 +14,11 @@ Notable changes to Vifaa. Versions follow [Semantic Versioning](https://semver.o
 
 ### Added
 
+- `Vifaa.SignalR`: send updates to users and groups.
+- `Vifaa.WebPubSub`: manage group membership, broadcast messages and create client access addresses.
+- `Vifaa.CommunicationServices`: send email and SMS and read delivery reports.
+- `Vifaa.NotificationHubs`: target push notifications by tag.
+- `Vifaa.Functions`: connect with Azure Functions connection settings.
 - `Vifaa.ServiceBus`: send messages, and receive and settle them from queues and subscriptions.
 - `Vifaa.KeyVault`: read secrets and list their versions, without logging values.
 - `Vifaa.CosmosDB`: read items by partition key and page through queries.

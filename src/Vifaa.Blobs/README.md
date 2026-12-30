@@ -60,7 +60,7 @@ Creating a SAS link needs a client that signs in with the account key.
 
 ## Errors
 
-Failed service calls throw `AzureStorageException`, in the `Vifaa` namespace. Check `StatusCode` and `ErrorCode` for the response from Azure. `OpenReadBlobAsync` and `DownloadBlobAsBytesAsync` return `null` for a blob that does not exist; `GetBlobDetailsAsync` and `GetBlobMetadataAsync` throw.
+Failed service calls throw `AzureStorageException`, in the `Vifaa` namespace. Check `StatusCode` and `ErrorCode` for the response from Azure. That includes a failed sign-in, with the error code `AuthenticationFailed`. `OpenReadBlobAsync` and `DownloadBlobAsBytesAsync` return `null` for a blob that does not exist; `GetBlobDetailsAsync` and `GetBlobMetadataAsync` throw.
 
 ## Connecting
 

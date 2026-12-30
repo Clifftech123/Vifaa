@@ -17,6 +17,9 @@ internal static class KeyVaultRequestExecutor {
         try {
             return await request().ConfigureAwait(false);
         }
+        catch (Exception error) when (SignInFailures.Matches(error)) {
+            throw new AzureServiceException(failureMessage, SignInFailures.ErrorCode, null, error);
+        }
         catch (RequestFailedException error) {
             throw Failure(error, failureMessage);
         }

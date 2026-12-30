@@ -30,11 +30,11 @@ public partial class BlobStorageClient {
     /// </exception>
     public async Task<Stream?> OpenReadBlobAsync(string containerName, string blobName, CancellationToken cancellationToken = default) {
         var blob = GetBlob(containerName, blobName);
+        var failure = $"Failed to read blob '{blobName}' from container '{containerName}'.";
         var response = await StorageRequestExecutor.ExecuteOrNullAsync(
             () => blob.DownloadStreamingAsync(cancellationToken: cancellationToken),
-            BlobErrorCode.BlobNotFound.ToString(),
-            $"Failed to read blob '{blobName}' from container '{containerName}'.", cancellationToken).ConfigureAwait(false);
-        return response?.Value.Content;
+            BlobErrorCode.BlobNotFound.ToString(), failure, cancellationToken).ConfigureAwait(false);
+        return response == null ? null : new StorageReadStream(response.Value.Content, failure);
     }
 
     /// <summary>

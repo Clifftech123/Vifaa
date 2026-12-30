@@ -6,6 +6,9 @@ internal static class CosmosRequestExecutor {
         try {
             return await request().ConfigureAwait(false);
         }
+        catch (Exception error) when (SignInFailures.Matches(error)) {
+            throw new AzureServiceException(failureMessage, SignInFailures.ErrorCode, null, error);
+        }
         catch (CosmosException error) {
             throw new AzureServiceException(failureMessage, error.StatusCode.ToString(), (int)error.StatusCode, error);
         }

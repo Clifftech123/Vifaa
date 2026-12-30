@@ -1,11 +1,63 @@
 # Vifaa.NotificationHubs
 
-Planned integration for Notification Hubs. This project has no public API yet.
+Send push notifications to the devices with a tag through Azure Notification Hubs. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
 
-## First use case
+## Install
 
-Target push notifications by tag.
+```sh
+dotnet add package Vifaa.NotificationHubs
+```
 
-Before enabling packaging, add an SDK-backed example, test success, cancellation and service failures, and document required permissions and any costs.
+## Register
 
-[Vifaa roadmap](../../README.md#roadmap)
+```csharp
+using Vifaa;
+using Vifaa.NotificationHubs;        // INotificationHubsPushClient
+using Vifaa.NotificationHubs.Models; // NotificationHubsFcmV1Message
+
+builder.Services.AddVifaa()
+    .AddNotificationHubsPush(options =>
+    {
+        options.ConnectionString = builder.Configuration["NotificationHubs:ConnectionString"];
+        options.HubName = "contoso-app";
+    });
+```
+
+## Use
+
+```csharp
+using Vifaa.NotificationHubs;
+using Vifaa.NotificationHubs.Models;
+
+public sealed class ScoreAlerts(INotificationHubsPushClient push)
+{
+    public async Task NotifyFansAsync(CancellationToken cancellationToken)
+    {
+        var android = new NotificationHubsFcmV1Message(
+            """{"message":{"notification":{"title":"Goal","body":"1-0"}}}""");
+        await push.SendNotificationAsync(android, ["follows_RedSox"], cancellationToken);
+    }
+}
+```
+
+## What you can do
+
+- Send FCM v1 (Android), APNs (Apple) and template notifications
+- Target up to 20 tags, or a tag expression such as `location_Boston && !follows_Cardinals`
+- Have tags and expressions checked before anything is sent
+
+See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/notificationhubs.md) for every method with an example.
+
+## Permissions and costs
+
+See [the guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/notificationhubs.md#permissions-and-costs) for the access policy the application needs and how the service is billed.
+
+## Errors
+
+Failed requests throw `AzureServiceException`, in the `Vifaa` namespace.
+
+## Connecting
+
+Set `ConnectionString` and `HubName`. The Notification Hubs SDK signs in with the key of an access policy; use one with only the `Send` right. A configured Azure SDK `NotificationHubClient` also works.
+
+Targets .NET 8, .NET 9, .NET 10, .NET 11 and .NET Standard 2.1. Released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).

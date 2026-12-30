@@ -207,6 +207,11 @@ jobs:
           dotnet add package Vifaa.ServiceBus --version ${{ steps.version.outputs.VERSION }}
           dotnet add package Vifaa.KeyVault --version ${{ steps.version.outputs.VERSION }}
           dotnet add package Vifaa.CosmosDB --version ${{ steps.version.outputs.VERSION }}
+          dotnet add package Vifaa.SignalR --version ${{ steps.version.outputs.VERSION }}
+          dotnet add package Vifaa.WebPubSub --version ${{ steps.version.outputs.VERSION }}
+          dotnet add package Vifaa.CommunicationServices --version ${{ steps.version.outputs.VERSION }}
+          dotnet add package Vifaa.NotificationHubs --version ${{ steps.version.outputs.VERSION }}
+          dotnet add package Vifaa.Functions --version ${{ steps.version.outputs.VERSION }}
           ```
 
           Vifaa.Core is installed with each package. See the [changelog](https://github.com/Clifftech123/Vifaa/blob/main/CHANGELOG.md) for details.

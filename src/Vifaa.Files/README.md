@@ -43,7 +43,7 @@ See the [Files guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/files
 
 ## Errors
 
-Failed service calls throw `AzureStorageException`, in the `Vifaa` namespace. Check `StatusCode` and `ErrorCode` for the response from Azure.
+Failed service calls throw `AzureStorageException`, in the `Vifaa` namespace. Check `StatusCode` and `ErrorCode` for the response from Azure. That includes a failed sign-in, with the error code `AuthenticationFailed`.
 
 ## Connecting
 

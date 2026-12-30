@@ -55,7 +55,7 @@ See [the guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/servicebus.
 
 ## Errors
 
-Failed requests throw `AzureServiceException`, in the `Vifaa` namespace. Sign-in failures keep the type that `Azure.Identity` gives them.
+Failed requests, including sign-in failures, throw `AzureServiceException`, in the `Vifaa` namespace. A failed sign-in has the error code `AuthenticationFailed`.
 
 ## Connecting
 

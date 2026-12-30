@@ -323,7 +323,8 @@ public interface IFileStorageClient {
 
     /// <summary>
     /// The <see cref="OpenReadFileAsync"/> operation opens a file for reading, without loading it into memory.
-    /// Reading the stream sends more requests. Errors from those come from the Azure SDK, including when the file changes while you read.
+    /// Reading the stream sends more requests. A failure then, or a file that changes while you read, throws the same
+    /// <see cref="AzureStorageException"/>.
     /// </summary>
     /// <param name="shareName">
     /// The name of the file share: 3 to 63 lowercase letters, numbers and single hyphens.
