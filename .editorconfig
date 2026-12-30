@@ -94,6 +94,6 @@ dotnet_naming_style.prefix_underscore.required_prefix = _
 # Configuration/ and Errors/ group files; they are not features, so they are not namespaces.
 # Microsoft: organise namespaces by feature, not by type kind.
 # https://learn.microsoft.com/dotnet/csharp/fundamentals/program-structure/program-organization
-[{src/**/Configuration/*.cs,src/Vifaa.Core/Errors/*.cs,src/Shared/Storage/*.cs}]
+[{src/**/Configuration/*.cs,src/Vifaa.Core/Errors/*.cs,src/Shared/Storage/*.cs,src/Shared/Clients/*.cs}]
 dotnet_diagnostic.IDE0130.severity = none
 resharper_check_namespace_highlighting = none

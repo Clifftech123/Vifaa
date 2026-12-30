@@ -14,6 +14,10 @@ Notable changes to Vifaa. Versions follow [Semantic Versioning](https://semver.o
 
 ### Added
 
+- `Vifaa.ServiceBus`: send messages, and receive and settle them from queues and subscriptions.
+- `Vifaa.KeyVault`: read secrets and list their versions, without logging values.
+- `Vifaa.CosmosDB`: read items by partition key and page through queries.
+- `AzureServiceException`, the base of `AzureStorageException`, for failures of any service.
 - `AddVifaa()` with `AddBlobStorage()`, `AddQueueStorage()`, `AddTableStorage()` and `AddFileStorage()` for dependency injection.
 - `FromClient(...)` on every client, to wrap an Azure SDK client you configured yourself.
 - `VifaaOptions`, one place for the shared retry and storage settings.

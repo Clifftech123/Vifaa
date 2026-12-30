@@ -1,11 +1,67 @@
 # Vifaa.CosmosDB
 
-Planned integration for Cosmos DB. This project has no public API yet.
+Read Azure Cosmos DB items by partition key and page through queries. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
 
-## First use case
+## Install
 
-Read items by partition key and page through queries.
+```sh
+dotnet add package Vifaa.CosmosDB
+```
 
-Before enabling packaging, add an SDK-backed example, test success, cancellation and service failures, and document required permissions and any costs.
+## Register
 
-[Vifaa roadmap](../../README.md#roadmap)
+```csharp
+using Vifaa;
+using Vifaa.CosmosDB;        // ICosmosItemClient
+using Vifaa.CosmosDB.Models; // CosmosItemQuery, CosmosItemPage
+
+builder.Services.AddVifaa()
+    .AddCosmosItems(options =>
+    {
+        options.AccountEndpoint = new Uri("https://contoso.documents.azure.com");
+        options.DatabaseName = "shop";
+    });
+```
+
+## Use
+
+```csharp
+using Vifaa.CosmosDB;
+
+public sealed class Order
+{
+    public string Id { get; set; } = "";
+    public string CustomerId { get; set; } = "";
+    public string Status { get; set; } = "";
+}
+
+public sealed class OrderReader(ICosmosItemClient items)
+{
+    public Task<Order> GetAsync(string customerId, string orderId, CancellationToken cancellationToken) =>
+        items.GetItemAsync<Order>("orders", orderId, customerId, cancellationToken);
+}
+```
+
+## What you can do
+
+- Read one item by id and partition key
+- Stream every result of a parameterised query
+- Read one page at a time with a continuation token
+
+It reads only; it does not write items.
+
+See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/cosmosdb.md) for every method with an example.
+
+## Permissions and costs
+
+See [the guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/cosmosdb.md#permissions-and-costs) for the roles the application needs and how the service is billed.
+
+## Errors
+
+Failed requests throw `AzureServiceException`, in the `Vifaa` namespace. Sign-in failures keep the type that `Azure.Identity` gives them.
+
+## Connecting
+
+Set `DatabaseName` and either `AccountEndpoint`, to sign in with managed identity, or `ConnectionString`. A configured Azure SDK client also works.
+
+Targets .NET 8, .NET 9, .NET 10, .NET 11 and .NET Standard 2.1. Released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).

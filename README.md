@@ -83,6 +83,9 @@ With `overwrite: false`, the storage service creates the blob only if the name i
 | [Vifaa.Queues](src/Vifaa.Queues/) | Send, receive, peek at, update and delete messages | `IQueueStorageClient` |
 | [Vifaa.Tables](src/Vifaa.Tables/) | Query entities, apply conditional updates and submit transactions | `ITableStorageClient` |
 | [Vifaa.Files](src/Vifaa.Files/) | Manage file shares, directories, transfers and metadata | `IFileStorageClient` |
+| [Vifaa.ServiceBus](src/Vifaa.ServiceBus/) | Send messages and settle deliveries from queues and subscriptions | `IServiceBusMessagingClient` |
+| [Vifaa.KeyVault](src/Vifaa.KeyVault/) | Read versioned secrets without logging values | `IKeyVaultSecretClient` |
+| [Vifaa.CosmosDB](src/Vifaa.CosmosDB/) | Read items by partition key and page through queries | `ICosmosItemClient` |
 | [Vifaa.Core](src/Vifaa.Core/) | Shared contracts, options, registration and errors | Installed with every package |
 
 All packages target .NET 8, .NET 9, .NET 10, .NET 11 and .NET Standard 2.1.
@@ -144,9 +147,28 @@ Create the queue before you publish to it.
 
 Already registering Azure SDK clients in your host? Call `AddBlobStorage()`, `AddQueueStorage()`, `AddTableStorage()` or `AddFileStorage()` with no arguments and Vifaa reuses them, ahead of the shared settings. Without a container, wrap an SDK client directly with `FromClient(...)`.
 
+## Service Bus, Key Vault and Cosmos DB
+
+```csharp
+builder.Services.AddVifaa()
+    .AddServiceBusMessaging(options => options.FullyQualifiedNamespace = "contoso.servicebus.windows.net")
+    .AddKeyVaultSecrets(options => options.VaultUri = new Uri("https://contoso.vault.azure.net"))
+    .AddCosmosItems(options =>
+    {
+        options.AccountEndpoint = new Uri("https://contoso.documents.azure.com");
+        options.DatabaseName = "shop";
+    });
+```
+
+| Package | Inject | Guide |
+| --- | --- | --- |
+| [Vifaa.ServiceBus](src/Vifaa.ServiceBus/) | `IServiceBusMessagingClient` | [Service Bus](docs/servicebus.md) |
+| [Vifaa.KeyVault](src/Vifaa.KeyVault/) | `IKeyVaultSecretClient` | [Key Vault](docs/keyvault.md) |
+| [Vifaa.CosmosDB](src/Vifaa.CosmosDB/) | `ICosmosItemClient` | [Cosmos DB](docs/cosmosdb.md) |
+
 ## Connecting to Azure
 
-- **Prefer managed identity.** Configure the SDK client with a credential, then hand that client to Vifaa. A service URI on its own does not sign you in.
+- **Prefer managed identity.** For storage, configure the SDK client with a credential and hand it to Vifaa; a storage service URI on its own does not sign you in. Service Bus, Key Vault and Cosmos DB sign in with `DefaultAzureCredential` when you set the namespace, vault or account address.
 - **Grant the least access that works.** Keep account keys, connection strings and SAS URLs out of source control, logs and issue reports.
 - **Set retry limits on the SDK client you supply.** After a timeout, check whether a write took effect before you repeat it.
 - **Test Azure Files against a real share.** Azurite covers Blobs, Queues and Tables only.
@@ -155,17 +177,9 @@ Microsoft's [Azure SDK dependency injection guide](https://learn.microsoft.com/d
 
 ## Roadmap
 
-The four storage packages work today from source. Live Azure Files tests and more end-to-end samples come next.
+Blobs, Queues, Tables, Files, Service Bus, Key Vault and Cosmos DB work today from source. Live Azure Files tests and more end-to-end samples come next.
 
 The services below are planned. Their projects are placeholders with no public API, and they are left out of NuGet packaging.
-
-### First priorities
-
-| Service | Package | First use case |
-| --- | --- | --- |
-| Service Bus | [Vifaa.ServiceBus](src/Vifaa.ServiceBus/) | Send messages and settle deliveries from queues and subscriptions |
-| Key Vault | [Vifaa.KeyVault](src/Vifaa.KeyVault/) | Read versioned secrets without logging values |
-| Cosmos DB | [Vifaa.CosmosDB](src/Vifaa.CosmosDB/) | Read items by partition key and page through queries |
 
 ### Identity, events and data
 
