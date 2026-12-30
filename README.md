@@ -27,11 +27,15 @@
 
 ## Install
 
-Add the package for each service you use:
+**Vifaa.Core** is the main package. It is installed for you with every service, so add only the services you need:
 
 ```sh
 dotnet add package Vifaa.Blobs
+dotnet add package Vifaa.Queues
+dotnet add package Vifaa.KeyVault
 ```
+
+See [all packages](#packages).
 
 All packages support .NET 8, 9, 10 and 11, and .NET Standard 2.1.
 
@@ -78,6 +82,7 @@ The [sample](samples/Vifaa.Sample/Program.cs) is a complete program that runs ag
 
 | Package | What it does | Inject |
 | --- | --- | --- |
+| [Vifaa.Core](src/Vifaa.Core/) | The main package: setup, shared settings, retries and errors | Installed with every service |
 | [Vifaa.Blobs](src/Vifaa.Blobs/) | Upload and stream blobs, manage containers, metadata, snapshots and SAS links ([guide](docs/blobs.md)) | `IBlobStorageClient` |
 | [Vifaa.Queues](src/Vifaa.Queues/) | Send, receive, peek at, update and delete messages ([guide](docs/queues.md)) | `IQueueStorageClient` |
 | [Vifaa.Tables](src/Vifaa.Tables/) | Query entities, apply conditional updates and submit transactions ([guide](docs/tables.md)) | `ITableStorageClient` |
@@ -93,7 +98,6 @@ The [sample](samples/Vifaa.Sample/Program.cs) is a complete program that runs ag
 | [Vifaa.SignalR](src/Vifaa.SignalR/) | Send updates to users and groups ([guide](docs/signalr.md)) | `ISignalRMessagingClient` |
 | [Vifaa.WebPubSub](src/Vifaa.WebPubSub/) | Manage group membership and broadcast messages ([guide](docs/webpubsub.md)) | `IWebPubSubMessagingClient` |
 | [Vifaa.NotificationHubs](src/Vifaa.NotificationHubs/) | Target push notifications by tag ([guide](docs/notificationhubs.md)) | `INotificationHubsPushClient` |
-| [Vifaa.Core](src/Vifaa.Core/) | Shared contracts, options, registration and errors | Installed with every package |
 
 ## Dependency injection
 
