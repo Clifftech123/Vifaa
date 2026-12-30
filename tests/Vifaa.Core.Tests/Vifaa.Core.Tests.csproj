@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Bogus" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <ProjectReference Include="../../src/Vifaa.Core/Vifaa.Core.csproj" />
+    <ProjectReference Include="../../src/Vifaa.Blobs/Vifaa.Blobs.csproj" />
+    <ProjectReference Include="../../src/Vifaa.Queues/Vifaa.Queues.csproj" />
+    <ProjectReference Include="../../src/Vifaa.Tables/Vifaa.Tables.csproj" />
+    <ProjectReference Include="../../src/Vifaa.Files/Vifaa.Files.csproj" />
+  </ItemGroup>
+</Project>
