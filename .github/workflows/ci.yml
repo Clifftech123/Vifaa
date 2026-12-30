@@ -1,11 +1,13 @@
-# Checks every pull request and every push to develop and main. The release workflow runs it too.
+# Checks every pull request that changes more than Markdown, and every push to main. A merge into
+# develop is not checked again, because its pull request was. The release workflow runs it too.
 name: CI
 
 on:
   pull_request:
     branches: [develop, main]
+    paths-ignore: ['**.md']
   push:
-    branches: [develop, main]
+    branches: [main]
   workflow_call:
 
 permissions:
@@ -28,14 +30,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
       - run: dotnet build Vifaa.sln --configuration Release
       # The same script developers run. It starts the storage emulator and runs every test.
       - run: ./scripts/test.sh --configuration Release --no-build --logger trx
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: test-results
@@ -48,38 +50,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # MinVer reads the version from the git tags
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
       - run: dotnet pack Vifaa.sln --configuration Release --output artifacts
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nuget-packages
           path: |
             artifacts/*.nupkg
             artifacts/*.snupkg
-
-  preview:
-    name: Publish preview to GitHub Packages
-    needs: pack
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      packages: write
-    steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          name: nuget-packages
-          path: artifacts
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
-        with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
-      - run: >
-          dotnet nuget push "artifacts/*.nupkg" --skip-duplicate --api-key "$TOKEN"
-          --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
-        env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
