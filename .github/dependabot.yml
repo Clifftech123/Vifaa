@@ -20,12 +20,10 @@ updates:
           - "xunit"
           - "xunit.*"
           - "Moq"
-          - "FluentAssertions"
           - "Microsoft.NET.Test.Sdk"
       # Build tools
       build-tools:
         patterns:
-          - "Microsoft.SourceLink.*"
           - "MinVer"
     # Limit open PRs (avoid spam)
     open-pull-requests-limit: 5

@@ -10,5 +10,6 @@
   <ItemGroup>
     <ProjectReference Include="../Vifaa.Core/Vifaa.Core.csproj" />
     <PackageReference Include="Azure.Data.Tables" />
+    <PackageReference Include="System.Text.Json" />
   </ItemGroup>
 </Project>

@@ -13,7 +13,6 @@
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="Moq" />
-    <PackageReference Include="FluentAssertions" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

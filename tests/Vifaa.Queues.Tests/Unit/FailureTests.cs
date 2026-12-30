@@ -48,7 +48,7 @@ public class FailureTests {
 
     private sealed class CannotSignIn : HttpMessageHandler {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            throw new Azure.Identity.AuthenticationFailedException();
+            throw new Azure.Identity.AuthenticationFailedException("no identity");
     }
 
     private static QueueStorageClient Silent(int retries, TimeSpan? timeout = null) {
