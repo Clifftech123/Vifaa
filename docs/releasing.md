@@ -2,6 +2,14 @@
 
 The version comes from the git tag, through MinVer. Nothing in the project files needs a version bump.
 
+| When | What is published |
+| --- | --- |
+| A merge into `develop` | Nothing. It is built and tested |
+| A merge into `main` | Preview packages, to GitHub Packages |
+| A version tag, such as `v2.0.0` | The release, to NuGet.org |
+
+## Publish a release
+
 1. Check that the build is green on `main`.
 2. In `CHANGELOG.md`, move the **Unreleased** notes under the new version, and merge that change.
 3. Tag the commit and push the tag:

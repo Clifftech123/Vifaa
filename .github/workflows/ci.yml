@@ -65,7 +65,7 @@ jobs:
   preview:
     name: Publish preview to GitHub Packages
     needs: pack
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
