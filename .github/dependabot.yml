@@ -3,6 +3,7 @@ updates:
   # Keep NuGet packages updated
   - package-ecosystem: "nuget"
     directory: "/"
+    target-branch: "develop"
     schedule:
       interval: "weekly"  # Check weekly (not daily - less noise)
       day: "monday"
@@ -32,6 +33,7 @@ updates:
   # Keep GitHub Actions updated
   - package-ecosystem: "github-actions"
     directory: "/"
+    target-branch: "develop"
     schedule:
       interval: "monthly"  # Actions don't change often
     open-pull-requests-limit: 3
