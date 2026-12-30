@@ -16,7 +16,7 @@ Vifaa replaces the `AzureStorage.Standard` packages. It starts at version 2.0 be
 
 1. Remove the old package and add the new one.
 2. Update your `using` lines to the namespaces below.
-3. Build, then run your tests against the emulator or a test account.
+3. Build and fix what the compiler reports. The sections below list what changed.
 
 | Type | Namespace |
 | --- | --- |

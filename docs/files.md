@@ -17,8 +17,6 @@ Failed requests to Azure throw `AzureStorageException`, which carries the HTTP s
 
 Share names are 3 to 63 lowercase letters, numbers and single hyphens. Paths are relative to the share. They cannot start or end with a slash, and no part can end with a dot. Other names and paths throw `ArgumentException`.
 
-The Azurite emulator does not support Azure Files, so you need a real storage account.
-
 [CreateShareIfNotExistsAsync](#createshareifnotexistsasync), [GetSharesAsync](#getsharesasync), [ShareExistsAsync](#shareexistsasync), [SetShareQuotaAsync](#setsharequotaasync), [DeleteShareAsync](#deleteshareasync), [CreateDirectoryIfNotExistsAsync](#createdirectoryifnotexistsasync), [GetFilesAndDirectoriesAsync](#getfilesanddirectoriesasync), [DirectoryExistsAsync](#directoryexistsasync), [DeleteDirectoryAsync](#deletedirectoryasync), [UploadFileAsync](#uploadfileasync), [OpenReadFileAsync](#openreadfileasync), [DownloadFileAsBytesAsync](#downloadfileasbytesasync), [FileExistsAsync](#fileexistsasync), [GetFileDetailsAsync](#getfiledetailsasync), [SetFileMetadataAsync](#setfilemetadataasync), [GetFileMetadataAsync](#getfilemetadataasync), [CopyFileAsync](#copyfileasync), [DeleteFileAsync](#deletefileasync)
 
 ## CreateShareIfNotExistsAsync
