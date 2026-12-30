@@ -8,4 +8,4 @@ When we are in touch, include the affected package and version, what an attacker
 
 ## Supported versions
 
-Vifaa has not had its first release yet. Security fixes go to the `main` branch until then, and to the latest release afterwards.
+Security fixes go to the latest release.

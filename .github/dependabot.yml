@@ -34,4 +34,9 @@ updates:
     target-branch: "develop"
     schedule:
       interval: "monthly"  # Actions don't change often
+    # One pull request for all actions, so the checks run once
+    groups:
+      actions:
+        patterns:
+          - "*"
     open-pull-requests-limit: 3
