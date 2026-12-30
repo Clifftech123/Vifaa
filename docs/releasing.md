@@ -5,7 +5,7 @@ The version comes from the git tag, through MinVer. Nothing in the project files
 | When | What is published |
 | --- | --- |
 | A merge into `develop` | Nothing. The pull request was already built and tested |
-| A merge into `main` | Preview packages, to GitHub Packages |
+| A merge into `main` | Nothing. It is built and tested |
 | A version tag, such as `v2.0.0` | The release, to NuGet.org |
 
 ## Publish a release

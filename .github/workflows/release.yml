@@ -9,12 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  # A tag never publishes a preview, but the called workflow may only ask for what is granted here.
   ci:
     uses: ./.github/workflows/ci.yml
-    permissions:
-      contents: read
-      packages: write
 
   nuget:
     name: Publish to NuGet.org
