@@ -45,7 +45,7 @@
     <!-- Automatic versioning from git tags -->
     <PackageVersion Include="MinVer" Version="7.0.0" />
 
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
 
     <!-- Test packages -->
