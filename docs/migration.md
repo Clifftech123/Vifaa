@@ -1,6 +1,6 @@
 # Moving from AzureStorage.Standard to Vifaa
 
-Vifaa replaces the `AzureStorage.Standard` packages. It starts at version 2.0 because the names are breaking changes. It is not on NuGet.org yet, so stay on your current packages until the first release.
+Vifaa replaces the `AzureStorage.Standard` packages. It starts at version 2.0 because the names are breaking changes.
 
 ## Packages
 

@@ -7,10 +7,10 @@
   <img alt=".NET 8, 9, 10 and 11" src="https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010%20%7C%2011-D9742D?labelColor=2B3037">
   <img alt=".NET Standard 2.1" src="https://img.shields.io/badge/.NET_Standard-2.1-D9742D?labelColor=2B3037">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-12726B?labelColor=2B3037"></a>
-  <img alt="Status: in development" src="https://img.shields.io/badge/status-in_development-12726B?labelColor=2B3037">
 </p>
 
 <p align="center">
+  <a href="#install">Install</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#packages">Packages</a> ·
   <a href="#dependency-injection">Dependency injection</a> ·
@@ -25,54 +25,54 @@
 - **Built on the official SDK.** Vifaa wraps the Azure SDK clients and uses their retry pipeline. Bring your own configured client whenever you like.
 - **Try it locally.** Blobs, Queues and Tables run against the Azurite emulator, with no Azure account.
 
+## Install
+
+Add the package for each service you use:
+
+```sh
+dotnet add package Vifaa.Blobs
+```
+
+All packages support .NET 8, 9, 10 and 11, and .NET Standard 2.1.
+
+## Quick start
+
+**1. Register the service.**
+
 ```csharp
 using Vifaa;
 
 builder.Services.AddVifaa(options => options.Storage.ConnectionString = connectionString)
-    .AddBlobStorage()
-    .AddQueueStorage();
+    .AddBlobStorage();
 ```
 
-> [!NOTE]
-> Vifaa is in development and is not on NuGet.org yet. Until the first release, run the sample or [reference a package from source](#use-vifaa-from-source).
+**2. Inject the client and use it.**
 
-## Quick start
+```csharp
+using Vifaa.Blobs;
 
-The sample uploads a small text file, reads it back, checks the contents and cleans up after itself.
+public sealed class ReportStore(IBlobStorageClient blobs)
+{
+    public async Task SaveAsync(string name, byte[] report, CancellationToken cancellationToken)
+    {
+        await blobs.CreateContainerIfNotExistsAsync("reports", cancellationToken);
+        await blobs.UploadBlobAsync("reports", name, report, overwrite: false, cancellationToken: cancellationToken);
+    }
 
-**1. Start local storage.** You need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0) and Node.js. Run [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite) in its own terminal. This command keeps the data in memory.
+    public Task<byte[]?> ReadAsync(string name, CancellationToken cancellationToken) =>
+        blobs.DownloadBlobAsBytesAsync("reports", name, cancellationToken);
+}
+```
+
+With `overwrite: false`, the upload fails if the name is already taken, so nothing is replaced by accident.
+
+**Try it without an Azure account.** Start the [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite) storage emulator and set the connection string to `UseDevelopmentStorage=true`:
 
 ```sh
 npx --yes azurite@3.35.0 --silent --inMemoryPersistence --skipApiVersionCheck --disableTelemetry
 ```
 
-**2. Run the sample** from a second terminal.
-
-```sh
-git clone https://github.com/Clifftech123/Vifaa.git
-cd Vifaa
-dotnet run --project samples/Vifaa.Sample
-```
-
-It prints `Hello from Vifaa`. If the connection fails, check that Azurite is listening on port 10000.
-
-**Run the tests.** This starts Azurite for you and stops it afterwards. On Windows, run it from Git Bash.
-
-```sh
-./scripts/test.sh
-```
-
-**3. Read the code.** This is the core of the [full sample](samples/Vifaa.Sample/Program.cs).
-
-```csharp
-const string key = "hello.txt";
-var bytes = "Hello from Vifaa"u8.ToArray();
-
-await blobs.UploadBlobAsync(container, key, bytes, overwrite: false);
-var downloaded = await blobs.DownloadBlobAsBytesAsync(container, key);
-```
-
-With `overwrite: false`, the storage service creates the blob only if the name is free. If another writer got there first, the upload fails and the existing content is untouched.
+The [sample](samples/Vifaa.Sample/Program.cs) is a complete program that runs against it.
 
 ## Packages
 
@@ -94,22 +94,6 @@ With `overwrite: false`, the storage service creates the blob only if the name i
 | [Vifaa.WebPubSub](src/Vifaa.WebPubSub/) | Manage group membership and broadcast messages ([guide](docs/webpubsub.md)) | `IWebPubSubMessagingClient` |
 | [Vifaa.NotificationHubs](src/Vifaa.NotificationHubs/) | Target push notifications by tag ([guide](docs/notificationhubs.md)) | `INotificationHubsPushClient` |
 | [Vifaa.Core](src/Vifaa.Core/) | Shared contracts, options, registration and errors | Installed with every package |
-
-All packages target .NET 8, .NET 9, .NET 10, .NET 11 and .NET Standard 2.1.
-
-### Use Vifaa from source
-
-Add a project reference from your application:
-
-```sh
-dotnet add path/to/MyApp.csproj reference src/Vifaa.Queues/Vifaa.Queues.csproj
-```
-
-Or build the packages for a local NuGet feed:
-
-```sh
-dotnet pack Vifaa.sln -c Release -o artifacts
-```
 
 ## Dependency injection
 

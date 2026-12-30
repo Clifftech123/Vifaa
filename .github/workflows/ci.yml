@@ -1,11 +1,13 @@
-# Checks every pull request and every push to develop and main. The release workflow runs it too.
+# Checks every pull request that changes more than Markdown, and every push to main. A merge into
+# develop is not checked again, because its pull request was. The release workflow runs it too.
 name: CI
 
 on:
   pull_request:
     branches: [develop, main]
+    paths-ignore: ['**.md']
   push:
-    branches: [develop, main]
+    branches: [main]
   workflow_call:
 
 permissions:
