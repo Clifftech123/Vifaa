@@ -11,7 +11,7 @@ The version comes from the git tag, through MinVer. Nothing in the project files
    git push origin v2.0.0
    ```
 
-The CI/CD workflow then builds, tests, publishes the packages to NuGet.org and creates the GitHub release. A tag such as `v2.0.0-preview.1` publishes a prerelease.
+The Release workflow then builds, tests, publishes the packages to NuGet.org and creates the GitHub release. A tag such as `v2.0.0-preview.1` publishes a prerelease.
 
 Publishing needs a `NUGET_API_KEY` repository secret that is allowed to push packages matching `Vifaa.*`.
 

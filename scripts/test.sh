@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-AZURITE_VERSION=3.35.0   # keep the same as .github/workflows/ci-cd.yml
+AZURITE_VERSION=3.35.0   # CI runs this script too
 
 listening() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
 
