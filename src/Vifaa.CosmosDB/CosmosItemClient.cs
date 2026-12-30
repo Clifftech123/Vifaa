@@ -1,3 +1,5 @@
+using Azure.Core;
+
 namespace Vifaa.CosmosDB;
 
 /// <summary>The <see cref="ICosmosItemClient"/> implementation, built on the official Azure SDK.</summary>
@@ -12,12 +14,17 @@ public partial class CosmosItemClient : ICosmosItemClient, IDisposable {
     /// <param name="retry">Retry settings for requests Azure throttles. The defaults are used when this is null.</param>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is null.</exception>
     /// <exception cref="ArgumentException">The settings are incomplete or invalid.</exception>
-    public CosmosItemClient(CosmosItemOptions options, VifaaRetryOptions? retry = null) {
+    public CosmosItemClient(CosmosItemOptions options, VifaaRetryOptions? retry = null)
+        : this(options, retry, null) {
+    }
+
+    // The credential comes from Vifaa.Identity, through the registration. Null means the default one.
+    internal CosmosItemClient(CosmosItemOptions options, VifaaRetryOptions? retry, TokenCredential? credential) {
         if (options == null) throw new ArgumentNullException(nameof(options));
         options.Validate();
         var clientOptions = CosmosClientOptionsFactory.Create(retry ?? VifaaRetryOptions.Default);
         _cosmosClient = string.IsNullOrWhiteSpace(options.ConnectionString)
-            ? new CosmosClient(options.AccountEndpoint!.AbsoluteUri, new DefaultAzureCredential(), clientOptions)
+            ? new CosmosClient(options.AccountEndpoint!.AbsoluteUri, credential ?? new DefaultAzureCredential(), clientOptions)
             : new CosmosClient(options.ConnectionString, clientOptions);
         _databaseName = options.DatabaseName!;
         _ownsClient = true;

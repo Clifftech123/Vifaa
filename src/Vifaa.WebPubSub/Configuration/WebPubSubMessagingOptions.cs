@@ -10,7 +10,8 @@ public class WebPubSubMessagingOptions {
 
     /// <summary>
     /// The address of the resource, such as <c>https://contoso.webpubsub.azure.com</c>. The application signs in
-    /// with <c>DefaultAzureCredential</c>, which uses managed identity in Azure.
+    /// with <c>DefaultAzureCredential</c>, which uses managed identity in Azure, unless
+    /// <c>Vifaa.Identity</c> sets up another credential.
     /// </summary>
     public Uri? Endpoint { get; set; }
 

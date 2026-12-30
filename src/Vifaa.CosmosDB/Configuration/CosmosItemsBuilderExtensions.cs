@@ -35,7 +35,7 @@ public static class CosmosItemsBuilderExtensions {
         if (string.IsNullOrWhiteSpace(databaseName))
             throw new ArgumentException("Set the database name in AddCosmosItems(options => ...), or pass databaseName.");
         return builder.AddServiceClient<CosmosClient, ICosmosItemClient>(factory, sdkClient => CosmosItemClient.FromClient(sdkClient, databaseName!),
-            connects ? retry => new CosmosItemClient(options!, retry) : null,
+            connects ? (retry, credential) => new CosmosItemClient(options!, retry, credential) : null,
             "Set the account and database in AddCosmosItems(options => ...), or register a CosmosClient and pass databaseName.");
     }
 }

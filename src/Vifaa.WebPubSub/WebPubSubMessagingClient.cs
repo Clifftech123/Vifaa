@@ -1,3 +1,5 @@
+using Azure.Core;
+
 namespace Vifaa.WebPubSub;
 
 /// <summary>The <see cref="IWebPubSubMessagingClient"/> implementation, built on the official Azure SDK.</summary>
@@ -10,12 +12,17 @@ public partial class WebPubSubMessagingClient : IWebPubSubMessagingClient {
     /// <param name="retry">Retry settings. The defaults are used when this is null.</param>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is null.</exception>
     /// <exception cref="ArgumentException">The settings are incomplete or invalid.</exception>
-    public WebPubSubMessagingClient(WebPubSubMessagingOptions options, VifaaRetryOptions? retry = null) {
+    public WebPubSubMessagingClient(WebPubSubMessagingOptions options, VifaaRetryOptions? retry = null)
+        : this(options, retry, null) {
+    }
+
+    // The credential comes from Vifaa.Identity, through the registration. Null means the default one.
+    internal WebPubSubMessagingClient(WebPubSubMessagingOptions options, VifaaRetryOptions? retry, TokenCredential? credential) {
         if (options == null) throw new ArgumentNullException(nameof(options));
         options.Validate();
         var clientOptions = WebPubSubClientOptionsFactory.Create(retry ?? VifaaRetryOptions.Default);
         _serviceClient = options.Endpoint != null
-            ? new WebPubSubServiceClient(options.Endpoint, options.HubName, new DefaultAzureCredential(), clientOptions)
+            ? new WebPubSubServiceClient(options.Endpoint, options.HubName, credential ?? new DefaultAzureCredential(), clientOptions)
             : new WebPubSubServiceClient(options.ConnectionString, options.HubName, clientOptions);
     }
 

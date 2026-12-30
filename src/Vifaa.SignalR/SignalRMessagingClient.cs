@@ -1,3 +1,5 @@
+using Azure.Core;
+
 namespace Vifaa.SignalR;
 
 /// <summary>The <see cref="ISignalRMessagingClient"/> implementation, built on the official Azure SignalR management SDK.</summary>
@@ -18,12 +20,17 @@ public partial class SignalRMessagingClient : ISignalRMessagingClient {
     /// <param name="retry">Retry settings. The defaults are used when this is null.</param>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is null.</exception>
     /// <exception cref="ArgumentException">The settings are incomplete or invalid.</exception>
-    public SignalRMessagingClient(SignalRMessagingOptions options, VifaaRetryOptions? retry = null) {
+    public SignalRMessagingClient(SignalRMessagingOptions options, VifaaRetryOptions? retry = null)
+        : this(options, retry, null) {
+    }
+
+    // The credential comes from Vifaa.Identity, through the registration. Null means the default one.
+    internal SignalRMessagingClient(SignalRMessagingOptions options, VifaaRetryOptions? retry, TokenCredential? credential) {
         if (options == null) throw new ArgumentNullException(nameof(options));
         options.Validate();
         if (!options.HasConnection) throw new ArgumentException("Set either ConnectionString or Endpoint.", nameof(options));
         _hubName = options.HubName!;
-        _serviceManager = SignalRServiceManagerFactory.Create(options, retry ?? VifaaRetryOptions.Default);
+        _serviceManager = SignalRServiceManagerFactory.Create(options, retry ?? VifaaRetryOptions.Default, credential);
         _ownsServiceManager = true;
     }
 

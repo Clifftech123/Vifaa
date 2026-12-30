@@ -81,7 +81,9 @@ public class RegistrationTests {
             options.ConnectionString = "Endpoint=http://127.0.0.1;Port=1;AccessKey=" + FakeWebPubSub.Key;
             options.HubName = "chat";
         }), retry: new VifaaRetryOptions {
-            MaxRetryAttempts = int.MaxValue, InitialDelay = TimeSpan.FromDays(100), MaxDelay = TimeSpan.MaxValue
+            MaxRetryAttempts = int.MaxValue,
+            InitialDelay = TimeSpan.FromDays(100),
+            MaxDelay = TimeSpan.MaxValue
         });
         using var source = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
 

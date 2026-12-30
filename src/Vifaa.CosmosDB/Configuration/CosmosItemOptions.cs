@@ -11,7 +11,8 @@ public class CosmosItemOptions {
 
     /// <summary>
     /// The address of the account, such as <c>https://contoso.documents.azure.com</c>. The application signs in
-    /// with <c>DefaultAzureCredential</c>, which uses managed identity in Azure.
+    /// with <c>DefaultAzureCredential</c>, which uses managed identity in Azure, unless
+    /// <c>Vifaa.Identity</c> sets up another credential.
     /// </summary>
     public Uri? AccountEndpoint { get; set; }
 

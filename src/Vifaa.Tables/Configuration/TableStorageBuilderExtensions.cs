@@ -12,5 +12,6 @@ public static class TableStorageBuilderExtensions {
     /// <exception cref="ArgumentException">No SDK client is registered and the shared settings are invalid.</exception>
     public static VifaaBuilder AddTableStorage(this VifaaBuilder builder, Func<IServiceProvider, TableServiceClient>? factory = null) =>
         builder.AddStorageClient<TableServiceClient, ITableStorageClient>(factory,
-            TableStorageClient.FromClient, options => new TableStorageClient(options.Storage, options.Retry));
+            TableStorageClient.FromClient, options => new TableStorageClient(options.Storage, options.Retry),
+            (options, credential) => TableStorageClient.FromCredential(options.Storage, options.Retry, credential));
 }

@@ -27,7 +27,7 @@ public static class WebPubSubMessagingBuilderExtensions {
             options.Validate();
         }
         return builder.AddServiceClient<WebPubSubServiceClient, IWebPubSubMessagingClient>(factory, WebPubSubMessagingClient.FromClient,
-            options == null ? null : retry => new WebPubSubMessagingClient(options, retry),
+            options == null ? null : (retry, credential) => new WebPubSubMessagingClient(options, retry, credential),
             "Set the connection and HubName in AddWebPubSubMessaging(options => ...), or register a WebPubSubServiceClient.");
     }
 }

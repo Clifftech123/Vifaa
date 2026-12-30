@@ -1,9 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Microsoft Entra ID integration for Vifaa.</Description>
-    <IsPackable>false</IsPackable>
+    <Description>One Microsoft Entra ID sign-in, such as a managed identity, for every Vifaa client in a .NET application.</Description>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <PackageTags>vifaa;azure;dotnet;entra-id;managed-identity;identity</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Vifaa.Core/Vifaa.Core.csproj" />
+    <PackageReference Include="Azure.Identity" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="System.Text.Json" />
   </ItemGroup>
 </Project>

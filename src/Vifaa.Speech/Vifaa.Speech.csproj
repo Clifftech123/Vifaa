@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <Description>Speech integration for Vifaa.</Description>
-    <IsPackable>false</IsPackable>
-  </PropertyGroup>
-  <ItemGroup>
-    <ProjectReference Include="../Vifaa.Core/Vifaa.Core.csproj" />
-  </ItemGroup>
-</Project>

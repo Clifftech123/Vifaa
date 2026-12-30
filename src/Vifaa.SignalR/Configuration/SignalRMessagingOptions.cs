@@ -19,7 +19,8 @@ public class SignalRMessagingOptions {
 
     /// <summary>
     /// The address of the service, such as <c>https://contoso.service.signalr.net</c>. The application signs in
-    /// with <c>DefaultAzureCredential</c>, which uses managed identity in Azure.
+    /// with <c>DefaultAzureCredential</c>, which uses managed identity in Azure, unless
+    /// <c>Vifaa.Identity</c> sets up another credential.
     /// </summary>
     public Uri? Endpoint { get; set; }
 

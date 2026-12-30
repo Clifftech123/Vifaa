@@ -14,11 +14,14 @@ Notable changes to Vifaa. Versions follow [Semantic Versioning](https://semver.o
 
 ### Added
 
+- `Vifaa.Identity`: set up a managed identity or a developer sign-in once, for every client that signs in with an identity. With it, storage needs only an account name.
+- `Vifaa.EventGrid`: publish CloudEvents to topics and domains, one at a time or in batches.
+- `Vifaa.EventHubs`: send events in batches, and read them with checkpoints so that a restarted application continues where it stopped.
+- `Vifaa.ManagedRedis`: cache typed values, text and bytes with a required expiration, and create missing values once per process.
+- `Vifaa.DataLake`: list directories, stream files, and rename or move files and directories in one step.
 - `Vifaa.SignalR`: send updates to users and groups.
 - `Vifaa.WebPubSub`: manage group membership, broadcast messages and create client access addresses.
-- `Vifaa.CommunicationServices`: send email and SMS and read delivery reports.
 - `Vifaa.NotificationHubs`: target push notifications by tag.
-- `Vifaa.Functions`: connect with Azure Functions connection settings.
 - `Vifaa.ServiceBus`: send messages, and receive and settle them from queues and subscriptions.
 - `Vifaa.KeyVault`: read secrets and list their versions, without logging values.
 - `Vifaa.CosmosDB`: read items by partition key and page through queries.

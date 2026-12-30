@@ -8,7 +8,8 @@ public class ServiceBusMessagingOptions {
 
     /// <summary>
     /// The host of the namespace, such as <c>contoso.servicebus.windows.net</c>. The application signs in with
-    /// <c>DefaultAzureCredential</c>, which uses managed identity in Azure.
+    /// <c>DefaultAzureCredential</c>, which uses managed identity in Azure, unless
+    /// <c>Vifaa.Identity</c> sets up another credential.
     /// </summary>
     public string? FullyQualifiedNamespace { get; set; }
 

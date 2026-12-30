@@ -1,9 +1,21 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Azure Managed Redis integration for Vifaa.</Description>
-    <IsPackable>false</IsPackable>
+    <Description>Azure Managed Redis caching with explicit expiration for .NET applications using Vifaa.</Description>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <PackageTags>vifaa;azure;dotnet;managed-redis;redis;cache</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Vifaa.Core/Vifaa.Core.csproj" />
+    <PackageReference Include="StackExchange.Redis" />
+    <PackageReference Include="Microsoft.Azure.StackExchangeRedis" />
+    <PackageReference Include="Azure.Identity" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="System.Text.Json" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The tests replace the connection, which the public API always opens over the network. -->
+    <InternalsVisibleTo Include="Vifaa.ManagedRedis.Tests" />
   </ItemGroup>
 </Project>

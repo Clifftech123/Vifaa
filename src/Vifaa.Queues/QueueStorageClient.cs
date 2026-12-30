@@ -1,3 +1,4 @@
+using Azure.Core;
 using Azure.Storage;
 
 namespace Vifaa.Queues;
@@ -24,6 +25,11 @@ public partial class QueueStorageClient : IQueueStorageClient {
 
     private QueueStorageClient(QueueServiceClient serviceClient) =>
         _serviceClient = serviceClient ?? throw new ArgumentNullException(nameof(serviceClient));
+
+    // Used by the registration, for an account name without a secret and a credential from Vifaa.Identity.
+    internal static QueueStorageClient FromCredential(StorageOptions options, VifaaRetryOptions? retry, TokenCredential credential) =>
+        new(StorageClientFactory.CreateWithCredential(StorageService.Queue, options, retry, credential, new QueueClientOptions(),
+            static (endpoint, tokenCredential, clientOptions) => new QueueServiceClient(endpoint, tokenCredential, clientOptions)));
 
     /// <summary>Wraps an Azure SDK client that the application configured, for example with managed identity.</summary>
     /// <param name="serviceClient">The configured Azure SDK client.</param>

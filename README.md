@@ -15,7 +15,6 @@
   <a href="#packages">Packages</a> ·
   <a href="#dependency-injection">Dependency injection</a> ·
   <a href="#connecting-to-azure">Connecting to Azure</a> ·
-  <a href="#roadmap">Roadmap</a> ·
   <a href="#contributing">Contributing</a>
 </p>
 
@@ -79,18 +78,21 @@ With `overwrite: false`, the storage service creates the blob only if the name i
 
 | Package | What it does | Inject |
 | --- | --- | --- |
-| [Vifaa.Blobs](src/Vifaa.Blobs/) | Upload and stream blobs, manage containers, metadata, snapshots and SAS links | `IBlobStorageClient` |
-| [Vifaa.Queues](src/Vifaa.Queues/) | Send, receive, peek at, update and delete messages | `IQueueStorageClient` |
-| [Vifaa.Tables](src/Vifaa.Tables/) | Query entities, apply conditional updates and submit transactions | `ITableStorageClient` |
-| [Vifaa.Files](src/Vifaa.Files/) | Manage file shares, directories, transfers and metadata | `IFileStorageClient` |
-| [Vifaa.ServiceBus](src/Vifaa.ServiceBus/) | Send messages and settle deliveries from queues and subscriptions | `IServiceBusMessagingClient` |
-| [Vifaa.KeyVault](src/Vifaa.KeyVault/) | Read versioned secrets without logging values | `IKeyVaultSecretClient` |
-| [Vifaa.CosmosDB](src/Vifaa.CosmosDB/) | Read items by partition key and page through queries | `ICosmosItemClient` |
+| [Vifaa.Blobs](src/Vifaa.Blobs/) | Upload and stream blobs, manage containers, metadata, snapshots and SAS links ([guide](docs/blobs.md)) | `IBlobStorageClient` |
+| [Vifaa.Queues](src/Vifaa.Queues/) | Send, receive, peek at, update and delete messages ([guide](docs/queues.md)) | `IQueueStorageClient` |
+| [Vifaa.Tables](src/Vifaa.Tables/) | Query entities, apply conditional updates and submit transactions ([guide](docs/tables.md)) | `ITableStorageClient` |
+| [Vifaa.Files](src/Vifaa.Files/) | Manage file shares, directories, transfers and metadata ([guide](docs/files.md)) | `IFileStorageClient` |
+| [Vifaa.DataLake](src/Vifaa.DataLake/) | List directories, stream files and rename folders in Data Lake Storage Gen2 ([guide](docs/datalake.md)) | `IDataLakeStorageClient` |
+| [Vifaa.Identity](src/Vifaa.Identity/) | One managed identity or developer sign-in for every client that signs in with an identity ([guide](docs/identity.md)) | |
+| [Vifaa.ServiceBus](src/Vifaa.ServiceBus/) | Send messages and settle deliveries from queues and subscriptions ([guide](docs/servicebus.md)) | `IServiceBusMessagingClient` |
+| [Vifaa.EventGrid](src/Vifaa.EventGrid/) | Publish CloudEvents to topics and domains, one at a time or in batches ([guide](docs/eventgrid.md)) | `IEventGridPublishingClient` |
+| [Vifaa.EventHubs](src/Vifaa.EventHubs/) | Send events, and read them with checkpoints that survive a restart ([guide](docs/eventhubs.md)) | `IEventHubsSendingClient`, `IEventHubsProcessingClient` |
+| [Vifaa.KeyVault](src/Vifaa.KeyVault/) | Read versioned secrets without logging values ([guide](docs/keyvault.md)) | `IKeyVaultSecretClient` |
+| [Vifaa.CosmosDB](src/Vifaa.CosmosDB/) | Read items by partition key and page through queries ([guide](docs/cosmosdb.md)) | `ICosmosItemClient` |
+| [Vifaa.ManagedRedis](src/Vifaa.ManagedRedis/) | Cache values with an explicit expiration ([guide](docs/managedredis.md)) | `IManagedRedisCacheClient` |
 | [Vifaa.SignalR](src/Vifaa.SignalR/) | Send updates to users and groups ([guide](docs/signalr.md)) | `ISignalRMessagingClient` |
 | [Vifaa.WebPubSub](src/Vifaa.WebPubSub/) | Manage group membership and broadcast messages ([guide](docs/webpubsub.md)) | `IWebPubSubMessagingClient` |
-| [Vifaa.CommunicationServices](src/Vifaa.CommunicationServices/) | Send email and SMS and read delivery reports. Azure retires both on 30 September 2028 ([guide](docs/communicationservices.md)) | `ICommunicationEmailClient`, `ICommunicationSmsClient` |
 | [Vifaa.NotificationHubs](src/Vifaa.NotificationHubs/) | Target push notifications by tag ([guide](docs/notificationhubs.md)) | `INotificationHubsPushClient` |
-| [Vifaa.Functions](src/Vifaa.Functions/) | Connect with Functions connection settings, including managed identity ([guide](docs/functions.md)) | |
 | [Vifaa.Core](src/Vifaa.Core/) | Shared contracts, options, registration and errors | Installed with every package |
 
 All packages target .NET 8, .NET 9, .NET 10, .NET 11 and .NET Standard 2.1.
@@ -123,7 +125,7 @@ builder.Services.AddVifaa(options => builder.Configuration.GetSection("Vifaa").B
     .AddQueueStorage();
 ```
 
-`Retry` applies to every client Vifaa connects. `Storage` is the account shared by Blobs, Queues, Tables and Files. The settings come from your app's configuration. This `appsettings.Development.json` uses the local emulator:
+`Retry` applies to every client Vifaa connects. `Storage` is the account shared by Blobs, Queues, Tables, Files and Data Lake. The settings come from your app's configuration. This `appsettings.Development.json` uses the local emulator:
 
 ```json
 {
@@ -150,7 +152,7 @@ public sealed class OrderPublisher(IQueueStorageClient queues)
 
 Create the queue before you publish to it.
 
-Already registering Azure SDK clients in your host? Call `AddBlobStorage()`, `AddQueueStorage()`, `AddTableStorage()` or `AddFileStorage()` with no arguments and Vifaa reuses them, ahead of the shared settings. Without a container, wrap an SDK client directly with `FromClient(...)`.
+Already registering Azure SDK clients in your host? Call `AddBlobStorage()`, `AddQueueStorage()`, `AddTableStorage()`, `AddFileStorage()` or `AddDataLakeStorage()` with no arguments and Vifaa reuses them, ahead of the shared settings. Without a container, wrap an SDK client directly with `FromClient(...)`.
 
 ## Service Bus, Key Vault and Cosmos DB
 
@@ -165,47 +167,14 @@ builder.Services.AddVifaa()
     });
 ```
 
-| Package | Inject | Guide |
-| --- | --- | --- |
-| [Vifaa.ServiceBus](src/Vifaa.ServiceBus/) | `IServiceBusMessagingClient` | [Service Bus](docs/servicebus.md) |
-| [Vifaa.KeyVault](src/Vifaa.KeyVault/) | `IKeyVaultSecretClient` | [Key Vault](docs/keyvault.md) |
-| [Vifaa.CosmosDB](src/Vifaa.CosmosDB/) | `ICosmosItemClient` | [Cosmos DB](docs/cosmosdb.md) |
-
 ## Connecting to Azure
 
-- **Prefer managed identity.** For storage, configure the SDK client with a credential and hand it to Vifaa; a storage service URI on its own does not sign you in. Service Bus, Key Vault and Cosmos DB sign in with `DefaultAzureCredential` when you set the namespace, vault or account address.
+- **Prefer managed identity.** Add [Vifaa.Identity](docs/identity.md) and call `AddManagedIdentity()` once. Storage then needs only the account name, and the other services only their address. Without it, storage needs a key or a token, and the other services sign in with `DefaultAzureCredential`. Azure Files and Notification Hubs [do not use it](docs/identity.md#what-each-package-needs).
 - **Grant the least access that works.** Keep account keys, connection strings and SAS URLs out of source control, logs and issue reports.
 - **Set retry limits on the SDK client you supply.** After a timeout, check whether a write took effect before you repeat it.
-- **Test Azure Files against a real share.** Azurite covers Blobs, Queues and Tables only.
+- **Test Azure Files and Data Lake against a real account.** Azurite covers Blobs, Queues and Tables only.
 
 Microsoft's [Azure SDK dependency injection guide](https://learn.microsoft.com/dotnet/azure/sdk/dependency-injection) covers host configuration.
-
-## Roadmap
-
-The packages in the table above work today from source. Live Azure Files tests and more end-to-end samples come next.
-
-The services below are planned. Their projects are placeholders with no public API, and they are left out of NuGet packaging.
-
-### Identity, events and data
-
-| Service | Package | First use case |
-| --- | --- | --- |
-| Microsoft Entra ID | [Vifaa.Identity](src/Vifaa.Identity/) | Configure managed identity credentials for SDK clients |
-| Event Grid | [Vifaa.EventGrid](src/Vifaa.EventGrid/) | Publish batches of CloudEvents |
-| Event Hubs | [Vifaa.EventHubs](src/Vifaa.EventHubs/) | Stream events and checkpoint consumer progress |
-| Azure Managed Redis | [Vifaa.ManagedRedis](src/Vifaa.ManagedRedis/) | Cache values with explicit expiration |
-| Data Lake Storage Gen2 | [Vifaa.DataLake](src/Vifaa.DataLake/) | List directories and stream files |
-
-### Observability, search and AI
-
-| Service | Package | First use case |
-| --- | --- | --- |
-| Azure Monitor | [Vifaa.Monitor](src/Vifaa.Monitor/) | Export traces and metrics to Application Insights |
-| Azure AI Search | [Vifaa.Search](src/Vifaa.Search/) | Index documents and page through search results |
-| Azure OpenAI | [Vifaa.OpenAI](src/Vifaa.OpenAI/) | Stream responses from configured deployments |
-| Document Intelligence | [Vifaa.DocumentIntelligence](src/Vifaa.DocumentIntelligence/) | Extract fields from invoices |
-| Speech | [Vifaa.Speech](src/Vifaa.Speech/) | Transcribe audio streams |
-| Vision | [Vifaa.Vision](src/Vifaa.Vision/) | Extract text from images |
 
 ## Moving from AzureStorage.Standard
 

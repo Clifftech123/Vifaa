@@ -1,3 +1,5 @@
+using Azure.Core;
+
 namespace Vifaa.KeyVault;
 
 /// <summary>The <see cref="IKeyVaultSecretClient"/> implementation, built on the official Azure SDK.</summary>
@@ -10,12 +12,17 @@ public partial class KeyVaultSecretClient : IKeyVaultSecretClient {
     /// <param name="retry">Retry settings. The defaults are used when this is null.</param>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is null.</exception>
     /// <exception cref="ArgumentException">The settings are incomplete or invalid.</exception>
-    public KeyVaultSecretClient(KeyVaultSecretOptions options, VifaaRetryOptions? retry = null) {
+    public KeyVaultSecretClient(KeyVaultSecretOptions options, VifaaRetryOptions? retry = null)
+        : this(options, retry, null) {
+    }
+
+    // The credential comes from Vifaa.Identity, through the registration. Null means the default one.
+    internal KeyVaultSecretClient(KeyVaultSecretOptions options, VifaaRetryOptions? retry, TokenCredential? credential) {
         if (options == null) throw new ArgumentNullException(nameof(options));
         options.Validate();
         var clientOptions = new SecretClientOptions();
         clientOptions.ApplyRetry(retry ?? VifaaRetryOptions.Default);
-        _secretClient = new SecretClient(options.VaultUri, new DefaultAzureCredential(), clientOptions);
+        _secretClient = new SecretClient(options.VaultUri, credential ?? new DefaultAzureCredential(), clientOptions);
     }
 
     private KeyVaultSecretClient(SecretClient secretClient) =>

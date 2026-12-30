@@ -27,7 +27,7 @@ public static class KeyVaultSecretsBuilderExtensions {
             options.Validate();
         }
         return builder.AddServiceClient<SecretClient, IKeyVaultSecretClient>(factory, KeyVaultSecretClient.FromClient,
-            options == null ? null : retry => new KeyVaultSecretClient(options, retry),
+            options == null ? null : (retry, credential) => new KeyVaultSecretClient(options, retry, credential),
             "Set VaultUri in AddKeyVaultSecrets(options => ...), or register a SecretClient.");
     }
 }

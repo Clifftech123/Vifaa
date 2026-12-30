@@ -1,3 +1,5 @@
+using Azure.Core;
+
 namespace Vifaa.ServiceBus;
 
 /// <summary>The <see cref="IServiceBusMessagingClient"/> implementation, built on the official Azure SDK.</summary>
@@ -18,12 +20,17 @@ public partial class ServiceBusMessagingClient : IServiceBusMessagingClient {
     /// <param name="retry">Retry settings. The defaults are used when this is null.</param>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is null.</exception>
     /// <exception cref="ArgumentException">The settings are incomplete or invalid.</exception>
-    public ServiceBusMessagingClient(ServiceBusMessagingOptions options, VifaaRetryOptions? retry = null) {
+    public ServiceBusMessagingClient(ServiceBusMessagingOptions options, VifaaRetryOptions? retry = null)
+        : this(options, retry, null) {
+    }
+
+    // The credential comes from Vifaa.Identity, through the registration. Null means the default one.
+    internal ServiceBusMessagingClient(ServiceBusMessagingOptions options, VifaaRetryOptions? retry, TokenCredential? credential) {
         if (options == null) throw new ArgumentNullException(nameof(options));
         options.Validate();
         var clientOptions = ServiceBusClientOptionsFactory.Create(retry ?? VifaaRetryOptions.Default);
         _serviceBusClient = string.IsNullOrWhiteSpace(options.ConnectionString)
-            ? new ServiceBusClient(options.FullyQualifiedNamespace, new DefaultAzureCredential(), clientOptions)
+            ? new ServiceBusClient(options.FullyQualifiedNamespace, credential ?? new DefaultAzureCredential(), clientOptions)
             : new ServiceBusClient(options.ConnectionString, clientOptions);
         _ownsClient = true;
     }

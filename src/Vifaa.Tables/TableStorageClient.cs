@@ -1,3 +1,5 @@
+using Azure.Core;
+
 namespace Vifaa.Tables;
 
 /// <summary>The <see cref="ITableStorageClient"/> implementation, built on the official Azure SDK.</summary>
@@ -22,6 +24,11 @@ public partial class TableStorageClient : ITableStorageClient {
 
     private TableStorageClient(TableServiceClient serviceClient) =>
         _serviceClient = serviceClient ?? throw new ArgumentNullException(nameof(serviceClient));
+
+    // Used by the registration, for an account name without a secret and a credential from Vifaa.Identity.
+    internal static TableStorageClient FromCredential(StorageOptions options, VifaaRetryOptions? retry, TokenCredential credential) =>
+        new(StorageClientFactory.CreateWithCredential(StorageService.Table, options, retry, credential, new TableClientOptions(),
+            static (endpoint, tokenCredential, clientOptions) => new TableServiceClient(endpoint, tokenCredential, clientOptions)));
 
     /// <summary>Wraps an Azure SDK client that the application configured, for example with managed identity.</summary>
     /// <param name="serviceClient">The configured Azure SDK client.</param>

@@ -27,7 +27,7 @@ public static class ServiceBusMessagingBuilderExtensions {
             options.Validate();
         }
         return builder.AddServiceClient<ServiceBusClient, IServiceBusMessagingClient>(factory, ServiceBusMessagingClient.FromClient,
-            options == null ? null : retry => new ServiceBusMessagingClient(options, retry),
+            options == null ? null : (retry, credential) => new ServiceBusMessagingClient(options, retry, credential),
             "Set the connection in AddServiceBusMessaging(options => ...), or register a ServiceBusClient.");
     }
 }

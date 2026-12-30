@@ -44,6 +44,38 @@ internal static class StorageClientFactory {
             : fromSasToken(endpoint, new AzureSasCredential(storage.SasToken!.TrimStart('?')), clientOptions);
     }
 
+    /// <summary>Creates the client with an identity, for settings that hold an account name and no secret.</summary>
+    /// <param name="service">The storage service to connect to.</param>
+    /// <param name="storage">The storage account settings.</param>
+    /// <param name="retry">The retry settings. The defaults are used when this is null.</param>
+    /// <param name="credential">The credential that signs in.</param>
+    /// <param name="clientOptions">The Azure SDK options for the new client.</param>
+    /// <param name="fromCredential">Constructs the client from an address and a credential.</param>
+    /// <exception cref="ArgumentException">The settings are incomplete or invalid.</exception>
+    internal static TClient CreateWithCredential<TClient, TClientOptions>(
+        StorageService service,
+        StorageOptions storage,
+        VifaaRetryOptions? retry,
+        TokenCredential credential,
+        TClientOptions clientOptions,
+        Func<Uri, TokenCredential, TClientOptions, TClient> fromCredential)
+        where TClientOptions : ClientOptions {
+        ValidateAddress(storage);
+        clientOptions.ApplyRetry(retry ?? VifaaRetryOptions.Default);
+        return fromCredential(storage.ServiceUri ?? GetDefaultEndpoint(storage.AccountName!, service), credential, clientOptions);
+    }
+
+    /// <summary>Tells whether the settings name an account and hold no secret, so only an identity can sign in.</summary>
+    internal static bool HasOnlyAccountName(StorageOptions? storage) =>
+        storage != null && !string.IsNullOrWhiteSpace(storage.AccountName) && string.IsNullOrWhiteSpace(storage.ConnectionString) &&
+        string.IsNullOrWhiteSpace(storage.AccountKey) && string.IsNullOrWhiteSpace(storage.SasToken);
+
+    /// <summary>Checks the account name and address when there is no secret.</summary>
+    /// <exception cref="ArgumentException">The account name or the address is not valid.</exception>
+    internal static void ValidateAddress(StorageOptions storage) =>
+        // Validate() also asks for a secret. A placeholder satisfies it, so the address rules stay in one place.
+        new StorageOptions { AccountName = storage.AccountName, ServiceUri = storage.ServiceUri, SasToken = "none" }.Validate();
+
     private static Uri GetDefaultEndpoint(string accountName, StorageService service) =>
         new Uri($"https://{accountName}.{service.ToString().ToLowerInvariant()}.core.windows.net");
 }

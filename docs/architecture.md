@@ -2,7 +2,9 @@
 
 ## Decision 01 · One package per Azure service
 
-A consumer references only the adapters it uses. Each adapter depends on Vifaa.Core and its official Azure SDK. There is no dependency from Core to a concrete Azure service or between sibling adapters. Dactro remains independent.
+An application installs only the packages it uses. Each one depends on Vifaa.Core and the official Azure SDK of its service. Core depends on no Azure service, and the packages never depend on each other.
+
+**Vifaa.Identity** is the one package without a client. It sets up the sign-in that the clients of the other packages use.
 
 ## Decision 02 · Folder structure
 
@@ -19,22 +21,27 @@ A large client is split by feature into files such as `BlobStorageClient.Uploads
 
 **Vifaa.Core** has `Configuration/` for `VifaaOptions` (the retry and storage settings) and `AddVifaa()`, and `Errors/` for the shared exception. Settings used by several packages belong in Core. Settings for one service belong in that service's own `Configuration/` folder.
 
-**src/Shared** holds internal code compiled into the packages through `Directory.Build.targets`. It is never published. `Guard.cs` goes into every package. `Storage/` goes only into packages that set `IsVifaaStorageLibrary`. Add code here when at least two packages need it.
+**src/Shared** holds internal code compiled into the packages through `Directory.Build.targets`. It is never published. `Guard.cs` goes into every package. `Clients/` goes into every service package and registers its client, with the credential that Vifaa.Identity sets up under a fixed key. `Storage/` goes only into packages that set `IsVifaaStorageLibrary`. Add code here when at least two packages need it.
 
-Each package has its own test project, `tests/Vifaa.X.Tests`, with `Unit/` and `Integration/` folders.
+Each package has its own test project, `tests/Vifaa.X.Tests`, with a `Unit/` folder. Blobs, Queues and Tables also have an `Integration/` folder, because the Azurite emulator supports them.
 
 ## Decision 03 · One job per class
 
 - A **client** validates its input, calls Azure and reports errors. Nothing else.
 - A **mapper** turns Azure SDK types into Vifaa models, or back.
-- **Vifaa.Core** holds only types that every storage package shares. Contracts and models belong to their own package.
+- **Vifaa.Core** holds only types that several packages share. Contracts and models belong to their own package.
 
 The Azure SDK owns retries. Do not add a second retry layer.
 
 ## Decision 04 · Adding another service
 
-Start with one use case, its official SDK client and an integration test. Keep SDK-specific policies in the adapter. Provide an application-owned SDK client path and use the shared registration helper. Verify the new package restores in a clean consumer without other modules. Add its README, migration notes and CI checks before release.
+1. Start with one use case and the official SDK client of the service.
+2. Follow the folder structure above, and register the client with the helpers in `src/Shared`. Pass on the credential they give you, so that Vifaa.Identity works.
+3. Let an application bring its own SDK client, through `FromClient(...)` and the `Add...()` method.
+4. Test success, cancellation, failures and a failed sign-in. Add integration tests if an emulator supports the service.
+5. Install the packed package in an empty application, to check that it needs nothing else.
+6. Add its README, its guide in `docs/`, a row in the main README and a line in the changelog.
 
 ## Decision 05 · Build and release
 
-Directory.Build.props at the root controls library builds and packaging. Directory.Packages.props pins dependencies. New package directories and project filenames match under src. Samples and tests cannot be packed. No credentials belong in project files or logs.
+`Directory.Build.props` at the root controls how the libraries are built and packed. `Directory.Packages.props` holds the version of every dependency. A package folder and its project file have the same name. Samples and tests cannot be packed. No credentials belong in project files or logs.

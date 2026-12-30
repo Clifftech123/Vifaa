@@ -1,3 +1,4 @@
+using Azure.Core;
 using Azure.Storage;
 
 namespace Vifaa.Blobs;
@@ -24,6 +25,11 @@ public partial class BlobStorageClient : IBlobStorageClient {
 
     private BlobStorageClient(BlobServiceClient serviceClient) =>
         _serviceClient = serviceClient ?? throw new ArgumentNullException(nameof(serviceClient));
+
+    // Used by the registration, for an account name without a secret and a credential from Vifaa.Identity.
+    internal static BlobStorageClient FromCredential(StorageOptions options, VifaaRetryOptions? retry, TokenCredential credential) =>
+        new(StorageClientFactory.CreateWithCredential(StorageService.Blob, options, retry, credential, new BlobClientOptions(),
+            static (endpoint, tokenCredential, clientOptions) => new BlobServiceClient(endpoint, tokenCredential, clientOptions)));
 
     /// <summary>Wraps an Azure SDK client that the application configured, for example with managed identity.</summary>
     /// <param name="serviceClient">The configured Azure SDK client.</param>

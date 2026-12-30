@@ -26,7 +26,7 @@ public static class SignalRMessagingBuilderExtensions {
         var hubName = options.HubName!;
         return builder.AddServiceClient<ServiceManager, ISignalRMessagingClient>(factory,
             serviceManager => SignalRMessagingClient.FromClient(serviceManager, hubName),
-            options.HasConnection ? retry => new SignalRMessagingClient(options, retry) : null,
+            options.HasConnection ? (retry, credential) => new SignalRMessagingClient(options, retry, credential) : null,
             "Set ConnectionString or Endpoint in AddSignalRMessaging(options => ...), or register a ServiceManager.");
     }
 }

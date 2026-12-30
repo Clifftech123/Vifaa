@@ -12,5 +12,6 @@ public static class BlobStorageBuilderExtensions {
     /// <exception cref="ArgumentException">No SDK client is registered and the shared settings are invalid.</exception>
     public static VifaaBuilder AddBlobStorage(this VifaaBuilder builder, Func<IServiceProvider, BlobServiceClient>? factory = null) =>
         builder.AddStorageClient<BlobServiceClient, IBlobStorageClient>(factory,
-            Vifaa.Blobs.BlobStorageClient.FromClient, options => new Vifaa.Blobs.BlobStorageClient(options.Storage, options.Retry));
+            Vifaa.Blobs.BlobStorageClient.FromClient, options => new Vifaa.Blobs.BlobStorageClient(options.Storage, options.Retry),
+            (options, credential) => Vifaa.Blobs.BlobStorageClient.FromCredential(options.Storage, options.Retry, credential));
 }

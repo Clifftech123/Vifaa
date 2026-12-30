@@ -12,5 +12,6 @@ public static class QueueStorageBuilderExtensions {
     /// <exception cref="ArgumentException">No SDK client is registered and the shared settings are invalid.</exception>
     public static VifaaBuilder AddQueueStorage(this VifaaBuilder builder, Func<IServiceProvider, QueueServiceClient>? factory = null) =>
         builder.AddStorageClient<QueueServiceClient, IQueueStorageClient>(factory,
-            QueueStorageClient.FromClient, options => new QueueStorageClient(options.Storage, options.Retry));
+            QueueStorageClient.FromClient, options => new QueueStorageClient(options.Storage, options.Retry),
+            (options, credential) => QueueStorageClient.FromCredential(options.Storage, options.Retry, credential));
 }

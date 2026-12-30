@@ -4,7 +4,8 @@ namespace Vifaa.KeyVault;
 public class KeyVaultSecretOptions {
     /// <summary>
     /// The address of the vault, such as <c>https://contoso.vault.azure.net</c>. The application signs in with
-    /// <c>DefaultAzureCredential</c>, which uses managed identity in Azure.
+    /// <c>DefaultAzureCredential</c>, which uses managed identity in Azure, unless
+    /// <c>Vifaa.Identity</c> sets up another credential.
     /// </summary>
     public Uri? VaultUri { get; set; }
 

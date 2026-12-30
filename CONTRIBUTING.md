@@ -30,7 +30,7 @@ They create and delete test data, so use a disposable emulator.
 
 ## Add an Azure service
 
-Start with one use case. Describe the Azure SDK operation, the repeated work Vifaa would remove, and how contributors can test it safely. The [roadmap](README.md#roadmap) lists the services we plan to add.
+Start with one use case. Describe the Azure SDK operation, the repeated work Vifaa would remove, and how contributors can test it safely.
 
 ## Report a bug
 

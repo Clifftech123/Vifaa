@@ -4,7 +4,8 @@ namespace Vifaa;
 
 /// <summary>
 /// How to reach a storage account. Give a connection string, or an account name with either an account key
-/// or a SAS token.
+/// or a SAS token. An account name on its own works for Blobs, Queues, Tables and Data Lake when
+/// <c>Vifaa.Identity</c> sets up the credential.
 /// </summary>
 /// <remarks>
 /// Keys, tokens and connection strings are secrets. Keep them out of source control.

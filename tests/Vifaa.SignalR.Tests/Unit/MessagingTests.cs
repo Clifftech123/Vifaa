@@ -156,7 +156,8 @@ public class MessagingTests {
     [InlineData("Endpoint=https://a.service.signalr.net;ServerEndpoint=http://example.com;AccessKey=")]
     public void PlainHttpIsRefusedHoweverItIsWritten(string start) {
         var options = new SignalRMessagingOptions {
-            HubName = "chat", ConnectionString = start + new string('a', 44) + ";Version=1.0;"
+            HubName = "chat",
+            ConnectionString = start + new string('a', 44) + ";Version=1.0;"
         };
 
         Assert.Throws<ArgumentException>(options.Validate);
