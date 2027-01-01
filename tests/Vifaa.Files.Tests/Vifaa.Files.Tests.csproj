@@ -6,4 +6,7 @@
     <PackageReference Include="Bogus" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/FakeHttpHandler.cs" Link="TestData/FakeHttpHandler.cs" />
+  </ItemGroup>
 </Project>

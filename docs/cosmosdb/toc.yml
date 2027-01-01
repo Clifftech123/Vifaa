@@ -1,0 +1,18 @@
+- name: Overview
+  href: index.md
+- name: Connect and configure Cosmos DB
+  href: configure.md
+- name: Read and query items
+  href: read-query.md
+- name: Create, update and delete items
+  href: write.md
+- name: Run transactional batches
+  href: batches.md
+- name: Read the change feed
+  href: change-feed.md
+- name: Manage databases and containers
+  href: databases-containers.md
+- name: Manage users and permissions
+  href: users-permissions.md
+- name: Permissions, costs and limits
+  href: limits.md

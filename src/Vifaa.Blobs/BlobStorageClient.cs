@@ -50,4 +50,22 @@ public partial class BlobStorageClient : IBlobStorageClient {
         Guard.BlobName(blobName, nameof(blobName));
         return container.GetBlobClient(blobName);
     }
+
+    private BlockBlobClient GetBlockBlob(string containerName, string blobName) {
+        var container = GetContainer(containerName);
+        Guard.BlobName(blobName, nameof(blobName));
+        return container.GetBlockBlobClient(blobName);
+    }
+
+    private AppendBlobClient GetAppendBlob(string containerName, string blobName) {
+        var container = GetContainer(containerName);
+        Guard.BlobName(blobName, nameof(blobName));
+        return container.GetAppendBlobClient(blobName);
+    }
+
+    private PageBlobClient GetPageBlob(string containerName, string blobName) {
+        var container = GetContainer(containerName);
+        Guard.BlobName(blobName, nameof(blobName));
+        return container.GetPageBlobClient(blobName);
+    }
 }

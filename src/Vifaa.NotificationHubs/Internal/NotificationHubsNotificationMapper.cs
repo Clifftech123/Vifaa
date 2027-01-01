@@ -9,6 +9,10 @@ internal static class NotificationHubsNotificationMapper {
         return message switch {
             NotificationHubsFcmV1Message android => new FcmV1Notification(android.Payload),
             NotificationHubsAppleMessage apple => new AppleNotification(apple.Payload, ToApnsHeaders(apple)),
+            NotificationHubsWindowsMessage windows => windows.IsRaw
+                ? new WindowsNotification(windows.Payload, new Dictionary<string, string> { ["X-WNS-Type"] = "wns/raw" })
+                : new WindowsNotification(windows.Payload),
+            NotificationHubsBaiduMessage baidu => new BaiduNotification(baidu.Payload),
             NotificationHubsTemplateMessage template =>
                 new TemplateNotification(template.Properties.ToDictionary(property => property.Key, property => property.Value)),
             _ => throw new ArgumentException("The message type is not supported.", nameof(message))

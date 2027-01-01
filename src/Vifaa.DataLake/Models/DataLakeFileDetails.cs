@@ -31,4 +31,31 @@ public class DataLakeFileDetails {
 
     /// <summary>Name and value pairs stored with the file. Keys ignore case.</summary>
     public IDictionary<string, string> Metadata { get; set; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The owner, as a Microsoft Entra object id or <c>$superuser</c>.</summary>
+    public string? Owner { get; set; }
+
+    /// <summary>The owning group.</summary>
+    public string? Group { get; set; }
+
+    /// <summary>The POSIX permissions, such as <c>rw-r-----</c>.</summary>
+    public string? Permissions { get; set; }
+
+    /// <summary>The Cache-Control header the file is served with.</summary>
+    public string? CacheControl { get; set; }
+
+    /// <summary>The Content-Encoding header, such as <c>gzip</c>.</summary>
+    public string? ContentEncoding { get; set; }
+
+    /// <summary>The Content-Language header.</summary>
+    public string? ContentLanguage { get; set; }
+
+    /// <summary>The Content-Disposition header, such as <c>attachment; filename=report.csv</c>.</summary>
+    public string? ContentDisposition { get; set; }
+
+    /// <summary>Whether the file is leased, such as <c>available</c> or <c>leased</c>.</summary>
+    public string? LeaseState { get; set; }
+
+    /// <summary>When the file is set to be deleted, if a deletion was scheduled.</summary>
+    public DateTimeOffset? ExpiresOn { get; set; }
 }

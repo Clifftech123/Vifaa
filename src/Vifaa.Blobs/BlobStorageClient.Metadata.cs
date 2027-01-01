@@ -48,6 +48,9 @@ public partial class BlobStorageClient {
     /// <param name="metadata">
     /// The name and value pairs to store. They replace all existing metadata.
     /// </param>
+    /// <param name="leaseId">
+    /// Optional. The ID of the blob's active lease. While a blob is leased, Azure rejects writes that do not carry it.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -62,11 +65,11 @@ public partial class BlobStorageClient {
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public async Task SetBlobMetadataAsync(string containerName, string blobName, IDictionary<string, string> metadata, CancellationToken cancellationToken = default) {
+    public async Task SetBlobMetadataAsync(string containerName, string blobName, IDictionary<string, string> metadata, string? leaseId = null, CancellationToken cancellationToken = default) {
         var blob = GetBlob(containerName, blobName);
         if (metadata == null) throw new ArgumentNullException(nameof(metadata));
         await StorageRequestExecutor.ExecuteAsync(
-            () => blob.SetMetadataAsync(metadata, cancellationToken: cancellationToken),
+            () => blob.SetMetadataAsync(metadata, LeaseConditions.ForBlob(leaseId), cancellationToken),
             $"Failed to set metadata on blob '{blobName}' in container '{containerName}'.", cancellationToken).ConfigureAwait(false);
     }
 
@@ -154,5 +157,14 @@ public partial class BlobStorageClient {
         await StorageRequestExecutor.ExecuteAsync(
             () => blob.SetAccessTierAsync(tier, cancellationToken: cancellationToken),
             $"Failed to set the access tier of blob '{blobName}' in container '{containerName}'.", cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc/>
+    public async Task SetBlobHttpHeadersAsync(string containerName, string blobName, BlobHttpHeaders headers, string? leaseId = null, CancellationToken cancellationToken = default) {
+        var blob = GetBlob(containerName, blobName);
+        if (headers == null) throw new ArgumentNullException(nameof(headers));
+        await StorageRequestExecutor.ExecuteAsync(
+            () => blob.SetHttpHeadersAsync(headers, LeaseConditions.ForBlob(leaseId), cancellationToken),
+            $"Failed to set the HTTP headers of blob '{blobName}' in container '{containerName}'.", cancellationToken).ConfigureAwait(false);
     }
 }

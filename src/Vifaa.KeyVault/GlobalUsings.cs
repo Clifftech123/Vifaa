@@ -4,3 +4,6 @@ global using Azure.Identity;
 global using Azure.Security.KeyVault.Secrets;
 global using Vifaa.KeyVault.Internal;
 global using Vifaa.KeyVault.Models;
+global using Azure.Security.KeyVault.Keys;
+global using Azure.Security.KeyVault.Keys.Cryptography;
+global using Azure.Security.KeyVault.Certificates;

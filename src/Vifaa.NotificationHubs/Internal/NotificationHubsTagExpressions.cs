@@ -21,16 +21,16 @@ internal static class NotificationHubsTagExpressions {
     // The tags the service adds to installations.
     private const string SystemTag = @"\$(?:InstallationId|UserId):\{[A-Za-z0-9_@#.:=\-]+\}";
 
-    private static readonly Regex Tag = new(@"\A(?:" + SystemTag + "|" + PlainTag + @")\z", RegexOptions.CultureInvariant);
+    private static readonly Regex s_tag = new(@"\A(?:" + SystemTag + "|" + PlainTag + @")\z", RegexOptions.CultureInvariant);
 
-    private static readonly Regex Token = new(@"\G *(&&|\|\||!|\(|\)|" + SystemTag + "|" + PlainTag + ")", RegexOptions.CultureInvariant);
+    private static readonly Regex s_token = new(@"\G *(&&|\|\||!|\(|\)|" + SystemTag + "|" + PlainTag + ")", RegexOptions.CultureInvariant);
 
     /// <summary>Turns a set of tags into the expression that reaches a device with any of them.</summary>
     internal static string FromTags(IEnumerable<string> tags, string name) {
         if (tags == null) throw new ArgumentNullException(name);
         var list = new List<string>();
         foreach (var tag in tags) {
-            if (tag == null || tag.Length > MaxTagLength || !Tag.IsMatch(tag))
+            if (tag == null || tag.Length > MaxTagLength || !s_tag.IsMatch(tag))
                 throw new ArgumentException(
                     "A tag has up to 120 letters, numbers and the characters _ @ # . : -, or is $InstallationId:{...} or $UserId:{...}.", name);
             list.Add(tag);
@@ -43,6 +43,12 @@ internal static class NotificationHubsTagExpressions {
     }
 
     /// <summary>Requires an expression of tags, &amp;&amp;, ||, ! and parentheses within the limits of the service.</summary>
+    internal static void RequireTag(string tag, string name) {
+        if (tag == null || tag.Length > MaxTagLength || !s_tag.IsMatch(tag))
+            throw new ArgumentException(
+                "A tag has up to 120 letters, numbers and the characters _ @ # . : -, or is $InstallationId:{...} or $UserId:{...}.", name);
+    }
+
     internal static void Require(string tagExpression, string name) {
         Guard.NotBlank(tagExpression, name);
         if (tagExpression.Length > MaxExpressionLength)
@@ -60,7 +66,7 @@ internal static class NotificationHubsTagExpressions {
         var negations = 0;
 
         while (position < expression.Length) {
-            var match = Token.Match(expression, position);
+            var match = s_token.Match(expression, position);
             if (!match.Success) throw Malformed(name);
             position = match.Index + match.Length;
             var token = match.Groups[1].Value;

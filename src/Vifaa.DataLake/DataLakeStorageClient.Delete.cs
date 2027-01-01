@@ -11,6 +11,9 @@ public partial class DataLakeStorageClient {
     /// <param name="filePath">
     /// The path of the file inside the file system, such as <c>raw/2026/march.csv</c>.
     /// </param>
+    /// <param name="leaseId">
+    /// Optional. The id of the lease on the file. It is required while the file is leased.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -29,9 +32,9 @@ public partial class DataLakeStorageClient {
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public async Task<bool> DeleteFileAsync(string fileSystemName, string filePath, CancellationToken cancellationToken = default) {
+    public async Task<bool> DeleteFileAsync(string fileSystemName, string filePath, string? leaseId = null, CancellationToken cancellationToken = default) {
         var file = GetFile(fileSystemName, filePath, nameof(filePath));
-        return await DeleteAsync(file, isDirectory: false, () => file.DeleteIfExistsAsync(cancellationToken: cancellationToken),
+        return await DeleteAsync(file, isDirectory: false, () => file.DeleteIfExistsAsync(LeaseConditions.For(leaseId), cancellationToken),
             $"Failed to delete file '{filePath}' from file system '{fileSystemName}'.", cancellationToken).ConfigureAwait(false);
     }
 

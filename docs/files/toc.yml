@@ -1,0 +1,28 @@
+- name: Overview
+  href: index.md
+- name: Manage file shares
+  href: shares.md
+- name: Manage directories
+  href: directories.md
+- name: Upload and download files
+  href: upload-download.md
+- name: Write files in ranges
+  href: ranges.md
+- name: Copy, rename and delete files
+  href: copy-move-delete.md
+- name: Manage file properties and permissions
+  href: properties.md
+- name: Use share snapshots
+  href: snapshots.md
+- name: Lease files and shares
+  href: leases.md
+- name: Manage open handles
+  href: handles.md
+- name: Create NFS links
+  href: nfs-links.md
+- name: Create access links (SAS)
+  href: access-links.md
+- name: Manage File service settings
+  href: service.md
+- name: Permissions, costs and limits
+  href: limits.md

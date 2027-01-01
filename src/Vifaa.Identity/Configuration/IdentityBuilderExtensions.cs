@@ -10,7 +10,7 @@ namespace Vifaa;
 /// connection string, an account key, a SAS token or an Azure SDK client that the application configured wins over it.
 /// </para>
 /// <para>
-/// Guide: <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/identity.md"/>
+/// Guide: <see href="https://clifftech123.github.io/Vifaa/docs/identity.html"/>
 /// </para>
 /// </remarks>
 public static class IdentityBuilderExtensions {

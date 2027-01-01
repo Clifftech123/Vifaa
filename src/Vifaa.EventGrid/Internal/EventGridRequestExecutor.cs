@@ -3,6 +3,14 @@ namespace Vifaa.EventGrid.Internal;
 /// <summary>Runs SDK requests and reports every failure as <see cref="AzureServiceException"/>.</summary>
 internal static class EventGridRequestExecutor {
     /// <summary>Runs a request. Cancelling <paramref name="cancellationToken"/> still surfaces as cancellation.</summary>
+    internal static async Task<T> ExecuteAsync<T>(Func<Task<T>> request, string failureMessage, CancellationToken cancellationToken) {
+        T result = default!;
+        // Typed as Func<Task>, so the call goes to the overload below and not back to this one.
+        Func<Task> run = async () => result = await request().ConfigureAwait(false);
+        await ExecuteAsync(run, failureMessage, cancellationToken).ConfigureAwait(false);
+        return result;
+    }
+
     internal static async Task ExecuteAsync(Func<Task> request, string failureMessage, CancellationToken cancellationToken) {
         cancellationToken.ThrowIfCancellationRequested();
         try {

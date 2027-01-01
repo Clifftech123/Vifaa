@@ -62,6 +62,9 @@ public partial class FileStorageClient {
     /// <param name="shareName">
     /// The name of the file share: 3 to 63 lowercase letters, numbers and single hyphens.
     /// </param>
+    /// <param name="includeSnapshots">
+    /// Optional. <c>true</c> to delete the snapshots of the share too. A share with snapshots cannot be deleted otherwise.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -79,10 +82,12 @@ public partial class FileStorageClient {
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public async Task<bool> DeleteShareAsync(string shareName, CancellationToken cancellationToken = default) {
+    public async Task<bool> DeleteShareAsync(string shareName, bool includeSnapshots = false, CancellationToken cancellationToken = default) {
         var share = GetShare(shareName);
         var response = await StorageRequestExecutor.ExecuteAsync(
-            () => share.DeleteIfExistsAsync(cancellationToken: cancellationToken),
+            () => share.DeleteIfExistsAsync(new ShareDeleteOptions {
+                ShareSnapshotsDeleteOption = includeSnapshots ? ShareSnapshotsDeleteOption.Include : null
+            }, cancellationToken),
             $"Failed to delete file share '{shareName}'.", cancellationToken).ConfigureAwait(false);
         return response.Value;
     }

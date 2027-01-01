@@ -13,12 +13,11 @@
   <a href="#install">Install</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#packages">Packages</a> ·
-  <a href="#configuration">Configuration</a> ·
-  <a href="#documentation">Documentation</a> ·
+  <a href="https://clifftech123.github.io/Vifaa/">Documentation</a> ·
   <a href="#contributing">Contributing</a>
 </p>
 
-**Vifaa** is a .NET toolkit for working with Azure. It has everything you need to connect to Azure services and start using them.
+**Vifaa** is the .NET toolkit for Azure. Stop writing the same Azure code in every project: Vifaa gives you one ready client for each service, with the methods you need already written, and sign-in, retries and errors handled for you. Start with `Vifaa.Core`, then add the services you use.
 
 ## Install
 
@@ -76,66 +75,32 @@ With `overwrite: false`, the upload fails if the name is already taken, so nothi
 | Package | What it does | Use |
 | --- | --- | --- |
 | [Vifaa.Core](src/Vifaa.Core/) | The main package: setup, shared settings, retries and errors | Installed with every service |
-| [Vifaa.Blobs](src/Vifaa.Blobs/) | Upload and stream blobs, manage containers, metadata, snapshots and SAS links ([guide](docs/blobs.md)) | `IBlobStorageClient` |
-| [Vifaa.Queues](src/Vifaa.Queues/) | Send, receive, peek at, update and delete messages ([guide](docs/queues.md)) | `IQueueStorageClient` |
-| [Vifaa.Tables](src/Vifaa.Tables/) | Query entities, apply conditional updates and submit transactions ([guide](docs/tables.md)) | `ITableStorageClient` |
-| [Vifaa.Files](src/Vifaa.Files/) | Manage file shares, directories, transfers and metadata ([guide](docs/files.md)) | `IFileStorageClient` |
-| [Vifaa.DataLake](src/Vifaa.DataLake/) | List directories, stream files and rename folders in Data Lake Storage Gen2 ([guide](docs/datalake.md)) | `IDataLakeStorageClient` |
-| [Vifaa.Identity](src/Vifaa.Identity/) | One managed identity or developer sign-in for every client that signs in with an identity ([guide](docs/identity.md)) | `AddManagedIdentity()` |
-| [Vifaa.ServiceBus](src/Vifaa.ServiceBus/) | Send messages and settle deliveries from queues and subscriptions ([guide](docs/servicebus.md)) | `IServiceBusMessagingClient` |
-| [Vifaa.EventGrid](src/Vifaa.EventGrid/) | Publish CloudEvents to topics and domains, one at a time or in batches ([guide](docs/eventgrid.md)) | `IEventGridPublishingClient` |
-| [Vifaa.EventHubs](src/Vifaa.EventHubs/) | Send events, and read them with checkpoints that survive a restart ([guide](docs/eventhubs.md)) | `IEventHubsSendingClient`, `IEventHubsProcessingClient` |
-| [Vifaa.KeyVault](src/Vifaa.KeyVault/) | Read versioned secrets without logging values ([guide](docs/keyvault.md)) | `IKeyVaultSecretClient` |
-| [Vifaa.CosmosDB](src/Vifaa.CosmosDB/) | Read items by partition key and page through queries ([guide](docs/cosmosdb.md)) | `ICosmosItemClient` |
-| [Vifaa.ManagedRedis](src/Vifaa.ManagedRedis/) | Cache values with an explicit expiration ([guide](docs/managedredis.md)) | `IManagedRedisCacheClient` |
-| [Vifaa.SignalR](src/Vifaa.SignalR/) | Send updates to users and groups ([guide](docs/signalr.md)) | `ISignalRMessagingClient` |
-| [Vifaa.WebPubSub](src/Vifaa.WebPubSub/) | Manage group membership and broadcast messages ([guide](docs/webpubsub.md)) | `IWebPubSubMessagingClient` |
-| [Vifaa.NotificationHubs](src/Vifaa.NotificationHubs/) | Target push notifications by tag ([guide](docs/notificationhubs.md)) | `INotificationHubsPushClient` |
-
-## Configuration
-
-Set the connection once, then add the services you use. Settings can come from your app's configuration:
-
-```csharp
-builder.Services.AddVifaa(options => builder.Configuration.GetSection("Vifaa").Bind(options))
-    .AddBlobStorage()
-    .AddQueueStorage();
-```
-
-```json
-{
-  "Vifaa": {
-    "Storage": { "ConnectionString": "<your-connection-string>" },
-    "Retry": { "MaxRetryAttempts": 5 }
-  }
-}
-```
-
-Keep connection strings and keys in user secrets, environment variables or Key Vault, not in source control. Missing or invalid settings stop the app at startup.
-
-### Managed identity
-
-In Azure, sign in with a managed identity, so there are no keys to store. Install `Vifaa.Identity`, then:
-
-```csharp
-builder.Services.AddVifaa(options => options.Storage.AccountName = "contoso")
-    .AddManagedIdentity()
-    .AddBlobStorage()
-    .AddKeyVaultSecrets(options => options.VaultUri = new Uri("https://contoso.vault.azure.net"));
-```
-
-The [identity guide](docs/identity.md) shows the role each service needs. Azure Files and Notification Hubs connect with a connection string or key.
-
-### Your own Azure SDK client
-
-If your app already registers Azure SDK clients, call the `Add...()` method with no settings and Vifaa uses them.
+| [Vifaa.Blobs](src/Vifaa.Blobs/) | Blobs, containers, tags, versions, leases, immutability, block, append and page blobs, policies and links ([guide](https://clifftech123.github.io/Vifaa/docs/blobs/)) | `IBlobStorageClient` |
+| [Vifaa.Queues](src/Vifaa.Queues/) | Send, receive, peek at, update and delete messages; queue and service settings ([guide](https://clifftech123.github.io/Vifaa/docs/queues/)) | `IQueueStorageClient` |
+| [Vifaa.Tables](src/Vifaa.Tables/) | Query entities, apply conditional updates and submit transactions; table and service settings ([guide](https://clifftech123.github.io/Vifaa/docs/tables/)) | `ITableStorageClient` |
+| [Vifaa.Files](src/Vifaa.Files/) | Shares, directories, files, ranges, snapshots, leases, handles and NFS links ([guide](https://clifftech123.github.io/Vifaa/docs/files/)) | `IFileStorageClient` |
+| [Vifaa.DataLake](src/Vifaa.DataLake/) | File systems, directories and files with one-step renames, access control lists, leases and links ([guide](https://clifftech123.github.io/Vifaa/docs/datalake/)) | `IDataLakeStorageClient` |
+| [Vifaa.Identity](src/Vifaa.Identity/) | One managed identity or developer sign-in for every client that signs in with an identity ([guide](https://clifftech123.github.io/Vifaa/docs/identity.html)) | `AddManagedIdentity()` |
+| [Vifaa.ServiceBus](src/Vifaa.ServiceBus/) | Send, schedule, receive and settle messages, sessions and processing; manage queues, topics and rules ([guide](https://clifftech123.github.io/Vifaa/docs/servicebus/)) | `IServiceBusMessagingClient`, `IServiceBusManagementClient` |
+| [Vifaa.EventGrid](src/Vifaa.EventGrid/) | Publish to topics and domains; send to and pull from namespace topics ([guide](https://clifftech123.github.io/Vifaa/docs/eventgrid/)) | `IEventGridPublishingClient`, `IEventGridNamespaceClient` |
+| [Vifaa.EventHubs](src/Vifaa.EventHubs/) | Send events, process them with checkpoints, or read them without ([guide](https://clifftech123.github.io/Vifaa/docs/eventhubs/)) | `IEventHubsSendingClient`, `IEventHubsProcessingClient`, `IEventHubsReadingClient` |
+| [Vifaa.KeyVault](src/Vifaa.KeyVault/) | Secrets, keys with cryptography, and certificates ([guide](https://clifftech123.github.io/Vifaa/docs/keyvault/)) | `IKeyVaultSecretClient`, `IKeyVaultKeyClient`, `IKeyVaultCertificateClient` |
+| [Vifaa.CosmosDB](src/Vifaa.CosmosDB/) | Read, write, patch and batch items, follow the change feed; manage databases and containers ([guide](https://clifftech123.github.io/Vifaa/docs/cosmosdb/)) | `ICosmosItemClient`, `ICosmosManagementClient` |
+| [Vifaa.ManagedRedis](src/Vifaa.ManagedRedis/) | Cache values, counters, hashes, lists, sets and sorted sets with expiration; locks ([guide](https://clifftech123.github.io/Vifaa/docs/managedredis/)) | `IManagedRedisCacheClient` |
+| [Vifaa.SignalR](src/Vifaa.SignalR/) | Send to users, groups and connections, and manage them ([guide](https://clifftech123.github.io/Vifaa/docs/signalr/)) | `ISignalRMessagingClient` |
+| [Vifaa.WebPubSub](src/Vifaa.WebPubSub/) | Send with filters to the hub, groups, users and connections; manage connections and permissions ([guide](https://clifftech123.github.io/Vifaa/docs/webpubsub/)) | `IWebPubSubMessagingClient` |
+| [Vifaa.NotificationHubs](src/Vifaa.NotificationHubs/) | Send, schedule and track push notifications; register devices ([guide](https://clifftech123.github.io/Vifaa/docs/notificationhubs/)) | `INotificationHubsPushClient`, `INotificationHubsInstallationClient` |
 
 ## Documentation
 
-- A guide for each service is linked in the [packages table](#packages).
-- The [sample application](samples/Vifaa.Sample/Program.cs) is a complete program.
-- Coming from `AzureStorage.Standard`? Follow the [migration guide](docs/migration.md).
-- What changed is in the [changelog](CHANGELOG.md).
+The [documentation site](https://clifftech123.github.io/Vifaa/) has everything else:
+
+- [Get started](https://clifftech123.github.io/Vifaa/docs/get-started.html): from an empty app to your first upload
+- [Authentication](https://clifftech123.github.io/Vifaa/docs/identity.html): sign in with a managed identity, with no keys to store
+- [Configuration and errors](https://clifftech123.github.io/Vifaa/docs/configuration.html): settings, retries, your own SDK clients and error handling
+- A guide for each service, and the full [API reference](https://clifftech123.github.io/Vifaa/api/index.html)
+
+Coming from `AzureStorage.Standard`? Follow the [migration guide](https://clifftech123.github.io/Vifaa/docs/migration.html). What changed is in the [changelog](CHANGELOG.md), and a complete program is in the [sample application](samples/Vifaa.Sample/Program.cs).
 
 ## Contributing
 

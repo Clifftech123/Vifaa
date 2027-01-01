@@ -4,7 +4,7 @@ namespace Vifaa.EventHubs;
 /// <remarks>
 /// <para>Register it with <c>services.AddVifaa().AddEventHubsSending(...)</c> and inject this interface.</para>
 /// <para>One registration works with one event hub. To read events, use <see cref="IEventHubsProcessingClient"/>.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/eventhubs.md">the Vifaa Event Hubs guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/eventhubs/">the Vifaa Event Hubs guide</see>.</para>
 /// </remarks>
 public interface IEventHubsSendingClient : IAsyncDisposable, IDisposable {
     /// <summary>
@@ -86,4 +86,86 @@ public interface IEventHubsSendingClient : IAsyncDisposable, IDisposable {
     /// The client was disposed.
     /// </exception>
     Task SendEventsAsync(IEnumerable<EventHubsOutgoingEvent> outgoingEvents, string? partitionKey = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="SendEventsToPartitionAsync"/> operation sends events to one partition, chosen by id. Large
+    /// lists are split into batches as needed.
+    /// </summary>
+    /// <param name="partitionId">
+    /// The id of the partition, such as <c>0</c>. <see cref="GetEventHubDetailsAsync"/> lists them.
+    /// </param>
+    /// <param name="outgoingEvents">
+    /// The events. An empty list sends nothing.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <remarks>
+    /// Prefer a partition key: sending to a partition by id fails while that partition is unavailable, where a key
+    /// would not. An <see cref="AzureServiceException"/> will be thrown if a failure occurs. It carries the error
+    /// code of the service.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// An argument is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// The client has been disposed.
+    /// </exception>
+    Task SendEventsToPartitionAsync(string partitionId, IEnumerable<EventHubsOutgoingEvent> outgoingEvents, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="GetEventHubDetailsAsync"/> operation returns the name of the event hub, when it was created,
+    /// and the ids of its partitions.
+    /// </summary>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// An <see cref="EventHubsDetails"/> describing the event hub.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureServiceException"/> will be thrown if a failure occurs. It carries the error code of the
+    /// service.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// An argument is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// The client has been disposed.
+    /// </exception>
+    Task<EventHubsDetails> GetEventHubDetailsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="GetPartitionDetailsAsync"/> operation returns the state of one partition: whether it is
+    /// empty, and its oldest and newest events.
+    /// </summary>
+    /// <param name="partitionId">
+    /// The id of the partition, such as <c>0</c>. <see cref="GetEventHubDetailsAsync"/> lists them.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// An <see cref="EventHubsPartitionDetails"/> describing the partition.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureServiceException"/> will be thrown if a failure occurs. It carries the error code of the
+    /// service.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// An argument is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">
+    /// The client has been disposed.
+    /// </exception>
+    Task<EventHubsPartitionDetails> GetPartitionDetailsAsync(string partitionId, CancellationToken cancellationToken = default);
 }

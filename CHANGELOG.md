@@ -11,20 +11,29 @@ Notable changes to Vifaa. Versions follow [Semantic Versioning](https://semver.o
 - Moved contracts and models out of Core and into the package that owns them. Core types now live in the `Vifaa` namespace.
 - Missing names are rejected the same way by every client.
 - New logo, brand colours and documentation.
+- Blobs, Files and DataLake: upload, delete and metadata methods take an optional `leaseId`; `DeleteShareAsync` takes `includeSnapshots`.
+- Tables: `QueryEntitiesAsync` takes `select`, to read only some properties.
+- SignalR: `SendToAllAsync` and `SendToGroupAsync` take `excludedConnectionIds` before the cancellation token.
+- Web PubSub: `SendToAllAsync` and `SendToGroupAsync` take an OData `filter` before the cancellation token.
+- Key Vault: updating the properties of a secret, key or certificate needs the version, as the service does.
+- Event Grid: `EventGridPublishingClient.FromClient` takes the schema of the topic.
 
 ### Added
 
 - `Vifaa.Identity`: set up a managed identity or a developer sign-in once, for every client that signs in with an identity. With it, storage needs only an account name.
-- `Vifaa.EventGrid`: publish CloudEvents to topics and domains, one at a time or in batches.
-- `Vifaa.EventHubs`: send events in batches, and read them with checkpoints so that a restarted application continues where it stopped.
-- `Vifaa.ManagedRedis`: cache typed values, text and bytes with a required expiration, and create missing values once per process.
-- `Vifaa.DataLake`: list directories, stream files, and rename or move files and directories in one step.
-- `Vifaa.SignalR`: send updates to users and groups.
-- `Vifaa.WebPubSub`: manage group membership, broadcast messages and create client access addresses.
-- `Vifaa.NotificationHubs`: target push notifications by tag.
-- `Vifaa.ServiceBus`: send messages, and receive and settle them from queues and subscriptions.
-- `Vifaa.KeyVault`: read secrets and list their versions, without logging values.
-- `Vifaa.CosmosDB`: read items by partition key and page through queries.
+- `Vifaa.EventGrid`: publish CloudEvents or Event Grid schema events to topics and domains, send encoded events, and send to and pull from namespace topics with `IEventGridNamespaceClient`.
+- `Vifaa.EventHubs`: send events with a partition key or to a partition, process them with checkpoints, read them without checkpoints with `IEventHubsReadingClient`, and read event hub and partition details.
+- `Vifaa.ManagedRedis`: cache typed values, text and bytes with a required expiration; counters, hashes, lists, sets, sorted sets, locks, expirations and published messages.
+- `Vifaa.DataLake`: file systems, directories and files with renames and moves in one step, access control lists, tags, leases, appends, queries, soft delete and user delegation links.
+- `Vifaa.SignalR`: send to users, groups, connections and everyone, manage connections and groups, and negotiate client connections.
+- `Vifaa.WebPubSub`: send with OData filters to the hub, groups, users and connections, manage groups and connections, grant permissions and create client access addresses.
+- `Vifaa.NotificationHubs`: send FCM v1, APNs, WNS, Baidu and template notifications to tags, everyone or device tokens, schedule them and read their outcome; register devices with `INotificationHubsInstallationClient`.
+- `Vifaa.ServiceBus`: send, schedule, receive, peek, defer and settle messages, sessions and continuous processing; manage queues, topics, subscriptions and rules with `IServiceBusManagementClient`.
+- `Vifaa.KeyVault`: secrets with full lifecycle, keys and cryptography with `IKeyVaultKeyClient`, and certificates, issuers and contacts with `IKeyVaultCertificateClient`.
+- `Vifaa.CosmosDB`: read, write, patch and batch items, follow the change feed; manage databases, containers, throughput, users and permissions with `ICosmosManagementClient`.
+- Blobs: tags, HTTP headers, versions, soft delete, immutability, block, append and page blobs, leases, access policies, service settings, user delegation links and queries.
+- Files: share settings, access policies, snapshots, ranges, renames, leases, handles, Windows permissions and NFS links.
+- Queues and Tables: metadata, access policies, service settings and statistics; user delegation links for queues.
 - `AzureServiceException`, the base of `AzureStorageException`, for failures of any service.
 - `AddVifaa()` with `AddBlobStorage()`, `AddQueueStorage()`, `AddTableStorage()` and `AddFileStorage()` for dependency injection.
 - `FromClient(...)` on every client, to wrap an Azure SDK client you configured yourself.

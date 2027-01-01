@@ -110,14 +110,20 @@ public class ArgumentAndRegistrationTests {
     public void WrongSettingsFailAtStartup() =>
         Assert.ThrowsAny<ArgumentException>(() => new ServiceCollection().AddVifaa(_ => { }).AddDataLakeStorage());
 
+    // Large settings use the Azure SDK's own types, as Vifaa.Blobs does. Everything else stays free of them.
+    private static readonly string[] s_settingsTypes = [
+        "FileSystemAccessPolicy", "DataLakeSignedIdentifier", "PublicAccessType", "DataLakeServiceProperties",
+        "PathAccessControl", "PathAccessControlItem", "RemovePathAccessControlItem", "PathHttpHeaders",
+        "DataLakeQueryOptions", "AccountSasPermissions", "AccountSasResourceTypes"];
+
     [Fact]
-    public void NormalUseNeedsNoAzureTypes() {
+    public void OnlyLargeSettingsUseAzureTypes() {
         var types = typeof(IDataLakeStorageClient).GetMethods()
             .SelectMany(method => method.GetParameters().Select(parameter => parameter.ParameterType).Append(method.ReturnType))
             .Concat(typeof(IDataLakeStorageClient).Assembly.GetExportedTypes()
                 .Where(type => type.Namespace == "Vifaa.DataLake.Models")
                 .SelectMany(type => type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Select(property => property.PropertyType)));
 
-        Assert.DoesNotContain(types, type => type.ToString().Contains("Azure."));
+        Assert.DoesNotContain(types, type => type.ToString().Contains("Azure.") && !s_settingsTypes.Any(name => type.ToString().Contains(name)));
     }
 }

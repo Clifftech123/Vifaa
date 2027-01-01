@@ -82,6 +82,24 @@ public partial class ServiceBusMessagingClient : IServiceBusMessagingClient {
             () => _serviceBusClient.CreateReceiver(topicName, subscriptionName));
     }
 
+    private ServiceBusReceiver GetDeadLetterReceiver(string queueName) {
+        Guard.NotBlank(queueName, nameof(queueName));
+        return GetOrCreate(_receivers, $"{queueName}/$DeadLetterQueue",
+            () => _serviceBusClient.CreateReceiver(queueName, new ServiceBusReceiverOptions { SubQueue = SubQueue.DeadLetter }));
+    }
+
+    private ServiceBusReceiver GetSubscriptionDeadLetterReceiver(string topicName, string subscriptionName) {
+        Guard.NotBlank(topicName, nameof(topicName));
+        Guard.NotBlank(subscriptionName, nameof(subscriptionName));
+        return GetOrCreate(_receivers, $"{topicName}/Subscriptions/{subscriptionName}/$DeadLetterQueue",
+            () => _serviceBusClient.CreateReceiver(topicName, subscriptionName, new ServiceBusReceiverOptions { SubQueue = SubQueue.DeadLetter }));
+    }
+
+    private void ThrowIfDisposed() {
+        lock (_gate)
+            if (_disposed) throw new ObjectDisposedException(nameof(ServiceBusMessagingClient));
+    }
+
     // Creating a sender or receiver does no network work, so a lock is enough. A failure is not kept.
     private T GetOrCreate<T>(Dictionary<string, T> connections, string key, Func<T> create) {
         lock (_gate) {

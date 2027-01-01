@@ -1,16 +1,23 @@
-# Vifaa.DataLake
+# Azure Data Lake Storage for .NET with Vifaa
 
-A small, injectable client for Azure Data Lake Storage Gen2. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
+`Vifaa.DataLake` gives your application one injectable client, `IDataLakeStorageClient`, for Azure Data Lake Storage. It manages file systems, directories and files, with one-step renames and moves, access control lists, leases, tags, appends, queries and access links. You don't need to install `Azure.Storage.Files.DataLake` beside it.
 
-## Install
+[Documentation](https://clifftech123.github.io/Vifaa/docs/datalake/) | [API reference](https://clifftech123.github.io/Vifaa/api/Vifaa.DataLake.IDataLakeStorageClient.html) | [Source](https://github.com/Clifftech123/Vifaa/tree/main/src/Vifaa.DataLake) | [Package](https://www.nuget.org/packages/Vifaa.DataLake)
+
+## Getting started
+
+### Install the package
 
 ```sh
 dotnet add package Vifaa.DataLake
 ```
 
-The storage account must have the **hierarchical namespace** enabled. For other accounts, use [Vifaa.Blobs](https://github.com/Clifftech123/Vifaa/tree/main/src/Vifaa.Blobs).
+### Prerequisites
 
-## Register
+- .NET 8 or later, or any platform that supports .NET Standard 2.1.
+- An [Azure storage account](https://learn.microsoft.com/azure/storage/common/storage-account-create) with the [hierarchical namespace](https://learn.microsoft.com/azure/storage/blobs/data-lake-storage-namespace) enabled. For an account without it, use `Vifaa.Blobs`. The Azurite emulator does not support it.
+
+### Register the client
 
 ```csharp
 using Vifaa;
@@ -19,7 +26,16 @@ builder.Services.AddVifaa(options => options.Storage.ConnectionString = connecti
     .AddDataLakeStorage();
 ```
 
-## Use
+In Azure, sign in with a managed identity instead, so there are no keys to store. Install `Vifaa.Identity`, set `options.Storage.AccountName`, and call `AddManagedIdentity()`. See [Authentication](https://clifftech123.github.io/Vifaa/docs/identity.html). A connection string, an account key or a SAS token also work through `StorageOptions`; keep them out of source control. If your application already registers a `DataLakeServiceClient`, call `AddDataLakeStorage()` with no settings and Vifaa uses it.
+
+## Key concepts
+
+- **File systems, directories and files.** A file system holds real directories, which can be renamed, moved or deleted in one step however many files they hold.
+- **Atomic batches.** Write a set of files under a temporary directory, then rename the directory. Readers see all of the files or none of them.
+- **Access control lists.** Each file and directory has an owner, a group and POSIX-style permissions, and can have access control lists for other users and groups.
+- **Paths.** Paths are case-sensitive and use `/`.
+
+## Examples
 
 Write a set of files under a temporary directory, then rename the directory. Readers see all of the files or none of them.
 
@@ -37,28 +53,18 @@ public sealed class ExportStore(IDataLakeStorageClient lake)
 }
 ```
 
-## What you can do
-
-- Create, list and delete file systems
-- Create and delete directories, and list what is in them, one level or all levels
-- Upload from a stream or bytes, and stream downloads
-- Rename and move files and directories without copying
-- Read file details, check what exists and delete files
-
-See the [Data Lake guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/datalake.md) for every method with an example.
-
-## Permissions and costs
-
-With managed identity, give the application the **Storage Blob Data Contributor** role, or **Storage Blob Data Reader** if it only reads. An account key needs no role.
-
-You pay for stored data and for operations. Reads and writes are billed for every 4 MiB, and a rename costs far more than a write. The guide has the details.
-
-## Errors
+## Troubleshooting
 
 Failed service calls throw `AzureStorageException`, in the `Vifaa` namespace. Check `StatusCode` and `ErrorCode` for the response from Azure. That includes a failed sign-in, with the error code `AuthenticationFailed`.
 
-## Connecting
+An invalid name or argument throws `ArgumentException` before any request is sent. See [Configuration and errors](https://clifftech123.github.io/Vifaa/docs/configuration.html).
 
-Pass any configured Azure SDK client, including one that uses managed identity. A connection string, an account key or a SAS token also work through `StorageOptions`. Keep them out of source control.
+## Next steps
 
-Targets .NET 8, .NET 9, .NET 10, .NET 11 and .NET Standard 2.1. Released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).
+- [Manage file systems](https://clifftech123.github.io/Vifaa/docs/datalake/file-systems.html)
+- [Manage directories and paths](https://clifftech123.github.io/Vifaa/docs/datalake/directories.html)
+- [Upload and download files](https://clifftech123.github.io/Vifaa/docs/datalake/upload-download.html)
+- [Write files in steps](https://clifftech123.github.io/Vifaa/docs/datalake/write-in-steps.html)
+- [Permissions, costs and limits](https://clifftech123.github.io/Vifaa/docs/datalake/limits.html)
+
+Vifaa is released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).

@@ -74,6 +74,19 @@ public partial class ManagedRedisCacheClient : IManagedRedisCacheClient, IAsyncD
             return await command(database).WaitForAsync(cancellationToken).ConfigureAwait(false);
         }, failureMessage, cancellationToken);
 
+    // Runs a write and sets the expiration of its key in one transaction, so no key is left without one.
+    private Task<T> WriteWithExpirationAsync<T>(string key, TimeSpan expiration, Func<IDatabaseAsync, Task<T>> write,
+        ExpireWhen when, string failureMessage, CancellationToken cancellationToken) =>
+        SendAsync(async database => {
+            var transaction = database.CreateTransaction();
+            var result = write(transaction);
+            var expire = transaction.KeyExpireAsync(key, expiration, when);
+            if (!await transaction.ExecuteAsync().ConfigureAwait(false))
+                throw new RedisException("The transaction did not run.");
+            await expire.ConfigureAwait(false);
+            return await result.ConfigureAwait(false);
+        }, failureMessage, cancellationToken);
+
     /// <summary>Returns the stored bytes, or <c>null</c> when the key is not in the cache. An empty value is not null.</summary>
     private async Task<byte[]?> ReadAsync(string key, CancellationToken cancellationToken) =>
         await SendAsync(database => database.StringGetAsync(key), "Failed to read from the cache.", cancellationToken).ConfigureAwait(false);

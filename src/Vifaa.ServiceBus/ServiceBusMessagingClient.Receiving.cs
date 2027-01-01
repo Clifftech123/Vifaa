@@ -87,4 +87,55 @@ public partial class ServiceBusMessagingClient {
             $"Failed to receive messages from '{receiver.EntityPath}'.").ConfigureAwait(false);
         return messages.Select(message => ServiceBusDeliveryMapper.ToServiceBusDelivery(message, receiver)).ToList();
     }
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<ServiceBusDelivery>> ReceiveDeadLetterMessagesAsync(string queueName, int maxMessages = 1, TimeSpan? maxWaitTime = null, CancellationToken cancellationToken = default) =>
+        ReceiveAsync(GetDeadLetterReceiver(queueName), maxMessages, maxWaitTime, cancellationToken);
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<ServiceBusDelivery>> ReceiveDeadLetterSubscriptionMessagesAsync(string topicName, string subscriptionName, int maxMessages = 1, TimeSpan? maxWaitTime = null, CancellationToken cancellationToken = default) =>
+        ReceiveAsync(GetSubscriptionDeadLetterReceiver(topicName, subscriptionName), maxMessages, maxWaitTime, cancellationToken);
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<ServiceBusDelivery>> PeekMessagesAsync(string queueName, int maxMessages = 1, long? fromSequenceNumber = null, CancellationToken cancellationToken = default) =>
+        PeekAsync(GetQueueReceiver(queueName), maxMessages, fromSequenceNumber, cancellationToken);
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<ServiceBusDelivery>> PeekSubscriptionMessagesAsync(string topicName, string subscriptionName, int maxMessages = 1, long? fromSequenceNumber = null, CancellationToken cancellationToken = default) =>
+        PeekAsync(GetSubscriptionReceiver(topicName, subscriptionName), maxMessages, fromSequenceNumber, cancellationToken);
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<ServiceBusDelivery>> ReceiveDeferredMessagesAsync(string queueName, IEnumerable<long> sequenceNumbers, CancellationToken cancellationToken = default) =>
+        ReceiveDeferredAsync(GetQueueReceiver(queueName), sequenceNumbers, cancellationToken);
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<ServiceBusDelivery>> ReceiveDeferredSubscriptionMessagesAsync(string topicName, string subscriptionName, IEnumerable<long> sequenceNumbers, CancellationToken cancellationToken = default) =>
+        ReceiveDeferredAsync(GetSubscriptionReceiver(topicName, subscriptionName), sequenceNumbers, cancellationToken);
+
+    private static async Task<IReadOnlyList<ServiceBusDelivery>> ReceiveAsync(ServiceBusReceiver receiver, int maxMessages, TimeSpan? maxWaitTime, CancellationToken cancellationToken) {
+        if (maxMessages < 1) throw new ArgumentOutOfRangeException(nameof(maxMessages), "Ask for at least one message.");
+        var messages = await ServiceBusRequestExecutor.ExecuteAsync(
+            () => receiver.ReceiveMessagesAsync(maxMessages, maxWaitTime, cancellationToken),
+            $"Failed to receive messages from '{receiver.EntityPath}'.").ConfigureAwait(false);
+        return messages.Select(message => ServiceBusDeliveryMapper.ToServiceBusDelivery(message, receiver)).ToList();
+    }
+
+    // Peeked messages are not locked, so they cannot be settled.
+    private static async Task<IReadOnlyList<ServiceBusDelivery>> PeekAsync(ServiceBusReceiver receiver, int maxMessages, long? fromSequenceNumber, CancellationToken cancellationToken) {
+        if (maxMessages < 1) throw new ArgumentOutOfRangeException(nameof(maxMessages), "Ask for at least one message.");
+        var messages = await ServiceBusRequestExecutor.ExecuteAsync(
+            () => receiver.PeekMessagesAsync(maxMessages, fromSequenceNumber, cancellationToken),
+            $"Failed to peek at messages of '{receiver.EntityPath}'.").ConfigureAwait(false);
+        return messages.Select(message => new ServiceBusDelivery(message, null)).ToList();
+    }
+
+    private static async Task<IReadOnlyList<ServiceBusDelivery>> ReceiveDeferredAsync(ServiceBusReceiver receiver, IEnumerable<long> sequenceNumbers, CancellationToken cancellationToken) {
+        if (sequenceNumbers == null) throw new ArgumentNullException(nameof(sequenceNumbers));
+        var numbers = sequenceNumbers.ToList();
+        if (numbers.Count == 0) return [];
+        var messages = await ServiceBusRequestExecutor.ExecuteAsync(
+            () => receiver.ReceiveDeferredMessagesAsync(numbers, cancellationToken),
+            $"Failed to receive deferred messages from '{receiver.EntityPath}'.").ConfigureAwait(false);
+        return messages.Select(message => ServiceBusDeliveryMapper.ToServiceBusDelivery(message, receiver)).ToList();
+    }
 }

@@ -119,7 +119,7 @@ public sealed class RestRequestTests : IDisposable {
         await using var client = Client(new VifaaRetryOptions { MaxRetryAttempts = attempts, InitialDelay = TimeSpan.FromDays(100), MaxDelay = TimeSpan.MaxValue });
         using var source = new CancellationTokenSource(TimeSpan.FromSeconds(1));
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => client.SendToAllAsync("changed", 1, source.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => client.SendToAllAsync("changed", 1, cancellationToken: source.Token));
     }
 
     [Fact]
@@ -147,7 +147,7 @@ public sealed class RestRequestTests : IDisposable {
         using var cancelled = new CancellationTokenSource();
         cancelled.Cancel();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => _client.SendToAllAsync("changed", 1, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => _client.SendToAllAsync("changed", 1, cancellationToken: cancelled.Token));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => _client.NegotiateAsync("ama", cancellationToken: cancelled.Token));
         Assert.Empty(_service.Requests);
     }

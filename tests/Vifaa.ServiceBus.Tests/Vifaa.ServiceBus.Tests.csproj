@@ -2,6 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Vifaa.ServiceBus/Vifaa.ServiceBus.csproj" />
     <Compile Include="../Shared/FakeCredential.cs" Link="TestData/FakeCredential.cs" />
+    <Compile Include="../Shared/FakeHttpHandler.cs" Link="TestData/FakeHttpHandler.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Bogus" />

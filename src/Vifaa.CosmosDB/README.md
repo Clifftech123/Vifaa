@@ -1,14 +1,23 @@
-# Vifaa.CosmosDB
+# Azure Cosmos DB for .NET with Vifaa
 
-Read Azure Cosmos DB items by partition key and page through queries. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
+`Vifaa.CosmosDB` gives your application two injectable clients for Azure Cosmos DB for NoSQL. `ICosmosItemClient` reads, queries, writes, patches and batches items, and follows the change feed. `ICosmosManagementClient` manages databases, containers, throughput, users and permissions. You don't need to install `Microsoft.Azure.Cosmos` beside it.
 
-## Install
+[Documentation](https://clifftech123.github.io/Vifaa/docs/cosmosdb/) | [API reference](https://clifftech123.github.io/Vifaa/api/Vifaa.CosmosDB.ICosmosItemClient.html) | [Source](https://github.com/Clifftech123/Vifaa/tree/main/src/Vifaa.CosmosDB) | [Package](https://www.nuget.org/packages/Vifaa.CosmosDB)
+
+## Getting started
+
+### Install the package
 
 ```sh
 dotnet add package Vifaa.CosmosDB
 ```
 
-## Register
+### Prerequisites
+
+- .NET 8 or later, or any platform that supports .NET Standard 2.1.
+- An [Azure Cosmos DB for NoSQL account](https://learn.microsoft.com/azure/cosmos-db/nosql/quickstart-portal), or the [Cosmos DB emulator](https://learn.microsoft.com/azure/cosmos-db/emulator).
+
+### Register the client
 
 ```csharp
 using Vifaa;
@@ -23,7 +32,23 @@ builder.Services.AddVifaa()
     });
 ```
 
-## Use
+To manage databases, containers, throughput, users and permissions, register the management client as well:
+
+```csharp
+builder.Services.AddVifaa()
+    .AddCosmosManagement(options => options.AccountEndpoint = new Uri("https://contoso.documents.azure.com"));
+```
+
+The clients sign in with the managed identity from `Vifaa.Identity`, or with the default Azure credential. A connection string also works; keep it out of source control. With an identity, data plane roles cannot create databases or containers, so the management client usually needs the key.
+
+## Key concepts
+
+- **Databases, containers and items.** An account holds databases, a database holds containers, and a container holds JSON items.
+- **Partition keys.** Each item belongs to a logical partition. Reading one item by its ID and partition key is the cheapest request.
+- **Request units.** Every request costs request units (RUs). Throughput sets how many RUs a container or database can use each second.
+- **Optimistic concurrency.** Writes can pass the item's `ETag`, so they fail if someone else changed the item first.
+
+## Examples
 
 ```csharp
 using Vifaa.CosmosDB;
@@ -42,26 +67,18 @@ public sealed class OrderReader(ICosmosItemClient items)
 }
 ```
 
-## What you can do
-
-- Read one item by id and partition key
-- Stream every result of a parameterised query
-- Read one page at a time with a continuation token
-
-It reads only; it does not write items.
-
-See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/cosmosdb.md) for every method with an example.
-
-## Permissions and costs
-
-See [the guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/cosmosdb.md#permissions-and-costs) for the roles the application needs and how the service is billed.
-
-## Errors
+## Troubleshooting
 
 Failed requests, including sign-in failures, throw `AzureServiceException`, in the `Vifaa` namespace. A failed sign-in has the error code `AuthenticationFailed`.
 
-## Connecting
+An invalid name or argument throws `ArgumentException` before any request is sent. See [Configuration and errors](https://clifftech123.github.io/Vifaa/docs/configuration.html).
 
-Set `DatabaseName` and either `AccountEndpoint`, to sign in with managed identity, or `ConnectionString`. A configured Azure SDK client also works.
+## Next steps
 
-Targets .NET 8, .NET 9, .NET 10, .NET 11 and .NET Standard 2.1. Released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).
+- [Read and query items](https://clifftech123.github.io/Vifaa/docs/cosmosdb/read-query.html)
+- [Create, update and delete items](https://clifftech123.github.io/Vifaa/docs/cosmosdb/write.html)
+- [Run transactional batches](https://clifftech123.github.io/Vifaa/docs/cosmosdb/batches.html)
+- [Read the change feed](https://clifftech123.github.io/Vifaa/docs/cosmosdb/change-feed.html)
+- [Permissions, costs and limits](https://clifftech123.github.io/Vifaa/docs/cosmosdb/limits.html)
+
+Vifaa is released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).

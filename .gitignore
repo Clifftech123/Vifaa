@@ -203,3 +203,7 @@ build/
 #  vs code 
 
 .Vscode
+# DocFX site output
+site/_site/
+site/api/*.yml
+site/api/.manifest

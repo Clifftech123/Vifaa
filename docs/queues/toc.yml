@@ -1,0 +1,12 @@
+- name: Overview
+  href: index.md
+- name: Manage queues
+  href: manage-queues.md
+- name: Send and receive messages
+  href: send-receive.md
+- name: Manage queue and service settings
+  href: settings.md
+- name: Create access links (SAS)
+  href: access-links.md
+- name: Permissions, costs and limits
+  href: limits.md

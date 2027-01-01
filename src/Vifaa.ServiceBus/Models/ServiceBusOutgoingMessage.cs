@@ -23,6 +23,21 @@ public class ServiceBusOutgoingMessage {
     /// <summary>Optional. When the message should first be delivered.</summary>
     public DateTimeOffset? ScheduledEnqueueTime { get; set; }
 
+    /// <summary>Optional. The session the message belongs to. Required by queues and subscriptions that use sessions.</summary>
+    public string? SessionId { get; set; }
+
+    /// <summary>Optional. Keeps related messages on one partition of a partitioned queue or topic.</summary>
+    public string? PartitionKey { get; set; }
+
+    /// <summary>Optional. Where replies should be sent.</summary>
+    public string? ReplyTo { get; set; }
+
+    /// <summary>Optional. The session that replies should be sent to.</summary>
+    public string? ReplyToSessionId { get; set; }
+
+    /// <summary>Optional. The intended receiver, for an application that routes messages itself.</summary>
+    public string? To { get; set; }
+
     /// <summary>Your own name and value pairs, which subscriptions can filter on.</summary>
     public IDictionary<string, object> Properties { get; } = new Dictionary<string, object>();
 

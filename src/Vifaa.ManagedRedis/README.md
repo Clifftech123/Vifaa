@@ -1,14 +1,23 @@
-# Vifaa.ManagedRedis
+# Azure Managed Redis for .NET with Vifaa
 
-Cache values with explicit expiration in Azure Managed Redis. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
+`Vifaa.ManagedRedis` gives your application one injectable client, `IManagedRedisCacheClient`, for Azure Managed Redis. It caches typed values, text and bytes with a required expiration, creates missing values once per process, and works with counters, hashes, lists, sets, sorted sets, locks and published messages. You don't need to install `StackExchange.Redis` beside it.
 
-## Install
+[Documentation](https://clifftech123.github.io/Vifaa/docs/managedredis/) | [API reference](https://clifftech123.github.io/Vifaa/api/Vifaa.ManagedRedis.IManagedRedisCacheClient.html) | [Source](https://github.com/Clifftech123/Vifaa/tree/main/src/Vifaa.ManagedRedis) | [Package](https://www.nuget.org/packages/Vifaa.ManagedRedis)
+
+## Getting started
+
+### Install the package
 
 ```sh
 dotnet add package Vifaa.ManagedRedis
 ```
 
-## Register
+### Prerequisites
+
+- .NET 8 or later, or any platform that supports .NET Standard 2.1.
+- An [Azure Managed Redis](https://learn.microsoft.com/azure/redis/quickstart-create-managed-redis) instance, or Redis on your computer for development.
+
+### Register the client
 
 ```csharp
 using Vifaa;
@@ -19,7 +28,16 @@ builder.Services.AddVifaa()
     .AddManagedRedisCache(options => options.Endpoint = "contoso.eastus.redis.azure.net");
 ```
 
-## Use
+The client signs in with the managed identity from `Vifaa.Identity`, or with the default Azure credential. A connection string also works; keep it out of source control.
+
+## Key concepts
+
+- **Keys and values.** Redis keeps each value under a key. Values are serialized as JSON, text or bytes.
+- **Required expiration.** Every write sets an expiration, so no key stays in the cache forever.
+- **Cache-aside.** `GetOrCreateValueAsync` reads a value, or creates it once per process when it is missing.
+- **One kind per key.** A key holds one kind of data; using a hash key as a list fails with the error code `WrongType`.
+
+## Examples
 
 ```csharp
 using Vifaa.ManagedRedis;
@@ -39,25 +57,18 @@ public sealed class ProductReader(IManagedRedisCacheClient cache, ProductDatabas
 
 `ProductDatabase` stands for your own data source.
 
-## What you can do
-
-- Store typed values as JSON, text or bytes. Every write needs an expiration, so no key stays forever by accident
-- Tell a missing key from a stored `null` or zero
-- Create a missing value once, however many callers of one process ask for it at the same time
-- Delete a value, or check that it exists
-
-See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/managedredis.md) for every method with an example.
-
-## Permissions and costs
-
-Add the identity of the application as a Redis user on the instance, under **Authentication** in the Azure portal. Azure Managed Redis is billed for as long as the instance exists, not for each command. See [the guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/managedredis.md#permissions-and-costs).
-
-## Errors
+## Troubleshooting
 
 Failed commands, including sign-in failures, throw `AzureServiceException`, in the `Vifaa` namespace. A failed sign-in has the error code `AuthenticationFailed`.
 
-## Connecting
+An invalid name or argument throws `ArgumentException` before any request is sent. See [Configuration and errors](https://clifftech123.github.io/Vifaa/docs/configuration.html).
 
-Set `Endpoint` to sign in with `DefaultAzureCredential`, which uses managed identity in Azure, or `ConnectionString` to use an access key. The connection always uses TLS and opens on first use. A configured `IConnectionMultiplexer` of StackExchange.Redis also works.
+## Next steps
 
-Targets .NET 8, .NET 9, .NET 10, .NET 11 and .NET Standard 2.1. Released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).
+- [Cache values, text and bytes](https://clifftech123.github.io/Vifaa/docs/managedredis/values.html)
+- [Expirations and messages](https://clifftech123.github.io/Vifaa/docs/managedredis/expiration-messages.html)
+- [Counters and hashes](https://clifftech123.github.io/Vifaa/docs/managedredis/counters-hashes.html)
+- [Lists, sets and sorted sets](https://clifftech123.github.io/Vifaa/docs/managedredis/lists-sets.html)
+- [Permissions, costs and limits](https://clifftech123.github.io/Vifaa/docs/managedredis/limits.html)
+
+Vifaa is released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).

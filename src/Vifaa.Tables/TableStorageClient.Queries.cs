@@ -18,6 +18,10 @@ public partial class TableStorageClient {
     /// <param name="maxPerPage">
     /// Optional. The most entities Azure returns in one page.
     /// </param>
+    /// <param name="select">
+    /// Optional. The names of the properties to return, to read less. The keys, timestamp and ETag always come back.
+    /// <c>null</c>, the default, returns every property.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -35,11 +39,11 @@ public partial class TableStorageClient {
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public IAsyncEnumerable<T> QueryEntitiesAsync<T>(string tableName, string? filter = null, int? maxPerPage = null, CancellationToken cancellationToken = default)
+    public IAsyncEnumerable<T> QueryEntitiesAsync<T>(string tableName, string? filter = null, int? maxPerPage = null, IEnumerable<string>? select = null, CancellationToken cancellationToken = default)
         where T : class, ITableStorageEntity, new() {
         var table = GetTable(tableName);
         return StorageRequestExecutor.StreamAsync(
-            table.QueryAsync<TableEntity>(filter, maxPerPage, cancellationToken: cancellationToken),
+            table.QueryAsync<TableEntity>(filter, maxPerPage, select, cancellationToken),
             TableEntityMapper.ToEntity<T>,
             $"Failed to query entities in table '{tableName}'.",
             cancellationToken);

@@ -94,6 +94,9 @@ public partial class SignalRMessagingClient {
     /// <param name="message">
     /// The value the method receives. It is sent as JSON.
     /// </param>
+    /// <param name="excludedConnectionIds">
+    /// Optional. The connections that do not get the message, such as the one that sent it.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -114,10 +117,11 @@ public partial class SignalRMessagingClient {
     /// <exception cref="ObjectDisposedException">
     /// The client has been disposed.
     /// </exception>
-    public Task SendToGroupAsync(string groupName, string methodName, object? message, CancellationToken cancellationToken = default) {
+    public Task SendToGroupAsync(string groupName, string methodName, object? message, IEnumerable<string>? excludedConnectionIds = null, CancellationToken cancellationToken = default) {
         SignalRNames.RequireGroupName(groupName);
         Guard.NotBlank(methodName, nameof(methodName));
-        return SendAsync(hub => hub.Clients.Group(groupName), methodName, message,
+        var excluded = SignalRNames.OptionalConnectionIds(excludedConnectionIds, nameof(excludedConnectionIds));
+        return SendAsync(hub => excluded == null ? hub.Clients.Group(groupName) : hub.Clients.GroupExcept(groupName, excluded), methodName, message,
             $"Failed to send '{methodName}' to group '{groupName}'.", cancellationToken);
     }
 
@@ -170,6 +174,9 @@ public partial class SignalRMessagingClient {
     /// <param name="message">
     /// The value the method receives. It is sent as JSON.
     /// </param>
+    /// <param name="excludedConnectionIds">
+    /// Optional. The connections that do not get the message, such as the one that sent it.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -190,10 +197,28 @@ public partial class SignalRMessagingClient {
     /// <exception cref="ObjectDisposedException">
     /// The client has been disposed.
     /// </exception>
-    public Task SendToAllAsync(string methodName, object? message, CancellationToken cancellationToken = default) {
+    public Task SendToAllAsync(string methodName, object? message, IEnumerable<string>? excludedConnectionIds = null, CancellationToken cancellationToken = default) {
         Guard.NotBlank(methodName, nameof(methodName));
-        return SendAsync(hub => hub.Clients.All, methodName, message,
+        var excluded = SignalRNames.OptionalConnectionIds(excludedConnectionIds, nameof(excludedConnectionIds));
+        return SendAsync(hub => excluded == null ? hub.Clients.All : hub.Clients.AllExcept(excluded), methodName, message,
             $"Failed to send '{methodName}' to all connections.", cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task SendToConnectionAsync(string connectionId, string methodName, object? message, CancellationToken cancellationToken = default) {
+        SignalRNames.RequireConnectionId(connectionId);
+        Guard.NotBlank(methodName, nameof(methodName));
+        return SendAsync(hub => hub.Clients.Client(connectionId), methodName, message,
+            $"Failed to send '{methodName}' to a connection.", cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task SendToConnectionsAsync(IEnumerable<string> connectionIds, string methodName, object? message, CancellationToken cancellationToken = default) {
+        var all = SignalRNames.RequireAll(connectionIds, id => SignalRNames.RequireConnectionId(id, nameof(connectionIds)), nameof(connectionIds));
+        Guard.NotBlank(methodName, nameof(methodName));
+        // The service takes a list of connections in one request.
+        return all.Length == 0 ? Task.CompletedTask : SendAsync(hub => hub.Clients.Clients(all), methodName, message,
+            $"Failed to send '{methodName}' to connections.", cancellationToken);
     }
 
     // A large list must not open hundreds of requests at once. Every target is tried, and a failure is reported.

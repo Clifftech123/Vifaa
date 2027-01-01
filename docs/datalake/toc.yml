@@ -1,0 +1,24 @@
+- name: Overview
+  href: index.md
+- name: Manage file systems
+  href: file-systems.md
+- name: Manage directories and paths
+  href: directories.md
+- name: Upload and download files
+  href: upload-download.md
+- name: Write files in steps
+  href: write-in-steps.md
+- name: Rename, move and delete
+  href: rename-move.md
+- name: Manage access control lists
+  href: access-control.md
+- name: Manage path properties and tags
+  href: properties.md
+- name: Lease paths and file systems
+  href: leases.md
+- name: Create access links (SAS)
+  href: access-links.md
+- name: Manage service settings
+  href: service.md
+- name: Permissions, costs and limits
+  href: limits.md

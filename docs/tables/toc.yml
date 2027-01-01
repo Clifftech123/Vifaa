@@ -1,0 +1,16 @@
+- name: Overview
+  href: index.md
+- name: Manage tables
+  href: manage-tables.md
+- name: Add, read, update and delete entities
+  href: entities.md
+- name: Query entities
+  href: query.md
+- name: Submit transactions
+  href: transactions.md
+- name: Manage table and service settings
+  href: settings.md
+- name: Create access links (SAS)
+  href: access-links.md
+- name: Permissions, costs and limits
+  href: limits.md
