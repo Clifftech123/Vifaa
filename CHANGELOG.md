@@ -2,7 +2,7 @@
 
 Notable changes to Vifaa. Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 2.0.0
 
 ### Changed
 
@@ -39,6 +39,7 @@ Notable changes to Vifaa. Versions follow [Semantic Versioning](https://semver.o
 - `FromClient(...)` on every client, to wrap an Azure SDK client you configured yourself.
 - `VifaaOptions`, one place for the shared retry and storage settings.
 - .NET 10 and .NET 11 support.
+- A documentation site at https://clifftech123.github.io/Vifaa/, with task pages for every service and an API reference.
 
 ### Removed
 

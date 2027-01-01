@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <PackageTags>$(PackageTags);data-lake;adls-gen2</PackageTags>
+    <PackageTags>$(PackageTags);storage;data-lake;adls-gen2</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Vifaa.Core/Vifaa.Core.csproj" />

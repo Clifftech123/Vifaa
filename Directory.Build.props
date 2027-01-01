@@ -10,9 +10,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Authors>Isaiah Clifford Opoku</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageTags>vifaa;azure;storage;dotnet;$(MSBuildProjectName)</PackageTags>
+    <PackageTags>vifaa;azure;dotnet;$(MSBuildProjectName)</PackageTags>
     <RepositoryUrl>https://github.com/Clifftech123/Vifaa</RepositoryUrl>
-    <PackageProjectUrl>$(RepositoryUrl)</PackageProjectUrl>
+    <PackageProjectUrl>https://clifftech123.github.io/Vifaa/</PackageProjectUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

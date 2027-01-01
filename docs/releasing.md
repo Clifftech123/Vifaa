@@ -21,7 +21,10 @@ The version comes from the git tag, through MinVer. Nothing in the project files
 
 The Release workflow then builds, tests, publishes the packages to NuGet.org and creates the GitHub release. A tag such as `v2.0.0-preview.1` publishes a prerelease.
 
-Publishing needs a `NUGET_API_KEY` repository secret that is allowed to push packages matching `Vifaa.*`.
+Publishing uses [Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing): the workflow exchanges GitHub's sign-in token for a NuGet key that lasts one hour, so no key is stored. Set it up once:
+
+1. On nuget.org, open your user name > **Trusted Publishing** and add a policy: repository owner `Clifftech123`, repository `Vifaa`, workflow file `release.yml`, environment `release`.
+2. Add a repository secret `NUGET_USER` with your nuget.org user name (your profile name, not your email address).
 
 A version on NuGet.org cannot be replaced or deleted, only unlisted. Try a preview tag first.
 
