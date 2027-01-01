@@ -107,10 +107,10 @@ A `TokenCredential` that your application registered for its own use is never pi
 
 | Package | Set | Roles |
 | --- | --- | --- |
-| Vifaa.Blobs | `options.Storage.AccountName` in `AddVifaa` | Storage Blob Data Reader or Contributor |
-| Vifaa.Queues | `options.Storage.AccountName` in `AddVifaa` | Storage Queue Data Reader or Contributor |
-| Vifaa.Tables | `options.Storage.AccountName` in `AddVifaa` | Storage Table Data Reader or Contributor |
-| Vifaa.DataLake | `options.Storage.AccountName` in `AddVifaa` | Storage Blob Data Reader or Contributor |
+| Vifaa.Blobs | `options.Storage.AccountName` in `AddVifaa` | [Guide](blobs.md#permissions-and-costs) |
+| Vifaa.Queues | `options.Storage.AccountName` in `AddVifaa` | [Guide](queues.md#permissions-and-costs) |
+| Vifaa.Tables | `options.Storage.AccountName` in `AddVifaa` | [Guide](tables.md#permissions-and-costs) |
+| Vifaa.DataLake | `options.Storage.AccountName` in `AddVifaa` | [Guide](datalake.md#permissions-and-costs) |
 | Vifaa.KeyVault | `VaultUri` | [Guide](keyvault.md#permissions-and-costs) |
 | Vifaa.ServiceBus | `FullyQualifiedNamespace` | [Guide](servicebus.md#permissions-and-costs) |
 | Vifaa.CosmosDB | `AccountEndpoint` | [Guide](cosmosdb.md#permissions-and-costs) |

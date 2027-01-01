@@ -1,6 +1,6 @@
 # Vifaa.SignalR
 
-Send updates to users and groups with Azure SignalR Service. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
+Send updates to users, groups and connections with Azure SignalR Service. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
 
 ## Install
 
@@ -35,12 +35,10 @@ public sealed class OrderNotifier(ISignalRMessagingClient signalr)
 
 ## What you can do
 
-- Send to a user, several users, a group, several groups or everyone
-- Add users to groups, remove them and check membership
-- Check whether a user is connected
+- Send to a user, several users, a group, several groups, a connection or everyone, leaving out some connections
+- Add users and connections to groups, remove them, and list a group's connections
+- Check whether a user, connection or group exists, and close connections
 - Create the address and token a client connects with (`NegotiateAsync`)
-
-One client works with one hub. Connection-level operations, streaming, client results and receiving messages from clients are not included.
 
 See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/signalr.md) for every method with an example.
 

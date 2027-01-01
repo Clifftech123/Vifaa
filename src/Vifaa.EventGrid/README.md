@@ -1,6 +1,6 @@
 # Vifaa.EventGrid
 
-Publish events to Azure Event Grid topics and domains, one at a time or in batches, in the CloudEvents format. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
+Publish events to Azure Event Grid topics, domains and namespace topics, and pull them from namespace subscriptions. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
 
 ## Install
 
@@ -39,9 +39,10 @@ public sealed class OrderEvents(IEventGridPublishingClient eventGrid)
 
 ## What you can do
 
-- Publish one event, or up to 5,000 in one request
-- Send an object as JSON, text or bytes
+- Publish one event, or up to 5,000 in one request, in the CloudEvents or Event Grid schema
+- Send an object as JSON, text or bytes, or events that are already JSON
 - Set the ID, time, subject, schema and your own attributes of an event
+- Receive events from a namespace subscription, then acknowledge, release, reject or renew them
 
 See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/eventgrid.md) for every method with an example.
 
@@ -61,6 +62,6 @@ Failed requests, including network and sign-in failures, throw `AzureServiceExce
 
 Set `Endpoint`. The application signs in with `DefaultAzureCredential`, which uses managed identity in Azure. Set `AccessKey` as well to use an access key instead. A configured Azure SDK client also works.
 
-The topic or domain must be created with the CloudEvents 1.0 input schema. Topics in an Event Grid namespace are not supported.
+Topics and domains use the CloudEvents 1.0 schema by default; set `Schema` for the older Event Grid schema. For a namespace topic, register `AddEventGridNamespace`.
 
 Targets .NET 8, .NET 9, .NET 10, .NET 11 and .NET Standard 2.1. Released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).

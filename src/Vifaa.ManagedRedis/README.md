@@ -1,6 +1,6 @@
 # Vifaa.ManagedRedis
 
-Cache values with explicit expiration in Azure Managed Redis. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
+Cache values and data structures with explicit expiration in Azure Managed Redis. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
 
 ## Install
 
@@ -42,9 +42,10 @@ public sealed class ProductReader(IManagedRedisCacheClient cache, ProductDatabas
 ## What you can do
 
 - Store typed values as JSON, text or bytes. Every write needs an expiration, so no key stays forever by accident
-- Tell a missing key from a stored `null` or zero
-- Create a missing value once, however many callers of one process ask for it at the same time
-- Delete a value, or check that it exists
+- Tell a missing key from a stored `null` or zero, and create a missing value once per process
+- Counters for rate limits, hashes, lists, sets and sorted sets
+- Locks that only one caller holds at a time
+- Read and change expirations, and publish messages to channels
 
 See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/managedredis.md) for every method with an example.
 

@@ -35,6 +35,13 @@ internal static class KeyVaultRequestExecutor {
     }
 
 
+    // Runs a request that returns nothing, such as cancelling a certificate operation.
+    internal static Task ExecuteAsync(Func<Task> request, string failureMessage, CancellationToken cancellationToken) =>
+        ExecuteAsync(async () => {
+            await request().ConfigureAwait(false);
+            return true;
+        }, failureMessage, cancellationToken);
+
     /// <summary>Streams the pages of a listing. Null results of <paramref name="map"/> are left out.</summary>
     internal static async IAsyncEnumerable<TResult> StreamAsync<TSource, TResult>(
         IAsyncEnumerable<TSource> source, Func<TSource, TResult?> map, string failureMessage,

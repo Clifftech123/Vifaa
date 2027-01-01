@@ -97,15 +97,20 @@ public partial class EventHubsSendingClient {
         await SendAsync(events, partitionKey, nameof(outgoingEvents), cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task SendAsync(IReadOnlyList<EventData> events, string? partitionKey, string parameterName, CancellationToken cancellationToken) {
+    private Task SendAsync(IReadOnlyList<EventData> events, string? partitionKey, string parameterName, CancellationToken cancellationToken) {
         if (partitionKey != null) Guard.NotBlank(partitionKey, nameof(partitionKey));
+        return SendAsync(events, new CreateBatchOptions { PartitionKey = partitionKey }, parameterName, cancellationToken);
+    }
+
+    // A batch goes to one partition key, to one partition, or wherever the service puts it.
+    private async Task SendAsync(IReadOnlyList<EventData> events, CreateBatchOptions batchOptions, string parameterName, CancellationToken cancellationToken) {
         ThrowIfDisposed();
         if (events.Count == 0) return;
 
         var batches = new List<(EventDataBatch Batch, int Count)>();
         try {
             // Every batch is filled before the first is sent, so an event that is too large stops all of them.
-            await FillBatchesAsync(batches, events, partitionKey, parameterName, cancellationToken).ConfigureAwait(false);
+            await FillBatchesAsync(batches, events, batchOptions, parameterName, cancellationToken).ConfigureAwait(false);
 
             var accepted = 0;
             foreach (var (batch, count) in batches) {
@@ -123,11 +128,11 @@ public partial class EventHubsSendingClient {
     }
 
     private async Task FillBatchesAsync(List<(EventDataBatch Batch, int Count)> batches, IReadOnlyList<EventData> events,
-        string? partitionKey, string parameterName, CancellationToken cancellationToken) {
+        CreateBatchOptions batchOptions, string parameterName, CancellationToken cancellationToken) {
         for (var index = 0; index < events.Count;) {
             var batch = await EventHubsRequestExecutor.ExecuteAsync(
                 async () => await _producerClient.CreateBatchAsync(
-                    new CreateBatchOptions { PartitionKey = partitionKey }, cancellationToken).ConfigureAwait(false),
+                    new CreateBatchOptions { PartitionKey = batchOptions.PartitionKey, PartitionId = batchOptions.PartitionId }, cancellationToken).ConfigureAwait(false),
                 FailureMessage, cancellationToken).ConfigureAwait(false);
             batches.Add((batch, 0));
 

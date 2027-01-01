@@ -1,6 +1,6 @@
 # Vifaa.ServiceBus
 
-Send, receive and settle Azure Service Bus messages. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
+Send, receive and settle Azure Service Bus messages, and manage queues, topics and subscriptions. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
 
 ## Install
 
@@ -41,11 +41,11 @@ public sealed class OrderWorker(IServiceBusMessagingClient messaging)
 
 ## What you can do
 
-- Send one message or a batch to a queue or topic
-- Receive from queues and subscriptions
+- Send one message or a batch, now or at a scheduled time
+- Receive from queues and subscriptions, peek, defer and read dead letters
 - Complete, abandon, dead-letter and renew the lock
-
-Sessions are not supported.
+- Sessions, and continuous processing with concurrency and lock renewal
+- Create, change and delete queues, topics, subscriptions and rules, and read their message counts
 
 See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/servicebus.md) for every method with an example.
 

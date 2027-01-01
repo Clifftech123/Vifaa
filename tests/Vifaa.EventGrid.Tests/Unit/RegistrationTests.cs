@@ -92,4 +92,26 @@ public class RegistrationTests {
 
         Assert.Equal(0, error.StatusCode);
     }
+
+    [Fact]
+    public void ANamespaceClientComesFromSettingsOrAFactory() {
+        static IEventGridNamespaceClient ResolveNamespace(Action<VifaaBuilder> register) {
+            var services = new ServiceCollection();
+            register(services.AddVifaa());
+            using var provider = services.BuildServiceProvider();
+            return provider.GetRequiredService<IEventGridNamespaceClient>();
+        }
+        var key = new AzureKeyCredential("key");
+        var endpoint = new Uri("https://contoso.westus-1.eventgrid.azure.net");
+        var made = EventGridNamespaceClient.FromClients(new Azure.Messaging.EventGrid.Namespaces.EventGridSenderClient(endpoint, "orders", key),
+            subscription => new Azure.Messaging.EventGrid.Namespaces.EventGridReceiverClient(endpoint, "orders", subscription, key));
+
+        Assert.Same(made, ResolveNamespace(builder => builder.AddEventGridNamespace(factory: _ => made)));
+        Assert.NotNull(ResolveNamespace(builder => builder.AddEventGridNamespace(options => {
+            options.Endpoint = endpoint;
+            options.TopicName = "orders";
+            options.AccessKey = "key";
+        })));
+        Assert.Throws<ArgumentException>(() => new ServiceCollection().AddVifaa().AddEventGridNamespace());
+    }
 }

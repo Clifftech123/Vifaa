@@ -1,6 +1,6 @@
 # Vifaa.NotificationHubs
 
-Send push notifications to the devices with a tag through Azure Notification Hubs. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
+Send push notifications and register devices with Azure Notification Hubs. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
 
 ## Install
 
@@ -42,9 +42,11 @@ public sealed class ScoreAlerts(INotificationHubsPushClient push)
 
 ## What you can do
 
-- Send FCM v1 (Android), APNs (Apple) and template notifications
-- Target up to 20 tags, or a tag expression such as `location_Boston && !follows_Cardinals`
-- Have tags and expressions checked before anything is sent
+- Send FCM v1, APNs, WNS, Baidu and template notifications
+- Target everyone, up to 20 tags, a tag expression or device tokens, now or at a scheduled time
+- Read what happened to a notification, and where rejected devices are listed
+- Register devices from your backend as installations, with tags and templates
+- Manage the older registrations, and export or import them in bulk
 
 See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/notificationhubs.md) for every method with an example.
 

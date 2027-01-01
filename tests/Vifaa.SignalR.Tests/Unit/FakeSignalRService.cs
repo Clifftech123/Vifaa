@@ -22,6 +22,7 @@ internal sealed class FakeSignalRService : IDisposable {
     public string ConnectionString => $"Endpoint=http://localhost;Port={_port};AccessKey={AccessKey};Version=1.0;";
     public List<(string Method, string Path, string Query, string Body)> Requests { get; } = [];
     public Func<HttpListenerRequest, (int Status, string? ErrorCode)> Answer { get; set; } = _ => (202, null);
+    public Func<HttpListenerRequest, string?> Body { get; set; } = _ => null;
 
     private async Task ServeAsync() {
         while (_listener.IsListening) {
@@ -40,6 +41,11 @@ internal sealed class FakeSignalRService : IDisposable {
             var (status, errorCode) = Answer(context.Request);
             context.Response.StatusCode = status;
             if (errorCode != null) context.Response.Headers["x-ms-error-code"] = errorCode;
+            if (Body(context.Request) is { } json) {
+                context.Response.ContentType = "application/json";
+                var bytes = System.Text.Encoding.UTF8.GetBytes(json);
+                await context.Response.OutputStream.WriteAsync(bytes);
+            }
             context.Response.Close();
         }
     }

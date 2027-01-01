@@ -10,6 +10,9 @@ public partial class FileStorageClient {
     /// <param name="filePath">
     /// The path of the file inside the share, such as <c>reports/2026/march.pdf</c>.
     /// </param>
+    /// <param name="leaseId">
+    /// Optional. The id of the lease on the file. It is required while the file is leased.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -27,10 +30,10 @@ public partial class FileStorageClient {
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public async Task<bool> DeleteFileAsync(string shareName, string filePath, CancellationToken cancellationToken = default) {
+    public async Task<bool> DeleteFileAsync(string shareName, string filePath, string? leaseId = null, CancellationToken cancellationToken = default) {
         var file = GetFile(shareName, filePath);
         var response = await StorageRequestExecutor.ExecuteAsync(
-            () => file.DeleteIfExistsAsync(cancellationToken: cancellationToken),
+            () => file.DeleteIfExistsAsync(LeaseConditions.For(leaseId), cancellationToken),
             $"Failed to delete file '{filePath}' in share '{shareName}'.", cancellationToken).ConfigureAwait(false);
         return response.Value;
     }

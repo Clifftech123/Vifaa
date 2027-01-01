@@ -1,10 +1,10 @@
 # Vifaa Notification Hubs guide
 
-One section per method of `INotificationHubsPushClient`. In the examples, `push` is that interface.
+One section per method of `INotificationHubsPushClient` and `INotificationHubsInstallationClient`. In the examples, `push` and `installations` are those interfaces.
 
 ## Permissions and costs
 
-The application signs in with the connection string of an **access policy of the hub**; a policy of the namespace cannot send. Create a policy with only the **Send** right for your backend. `DefaultFullSharedAccessSignature` also works, but it can manage the hub too. Never put a connection string that can send into a client application.
+The application signs in with the connection string of an **access policy of the hub**; a policy of the namespace cannot send. Create a policy with only the **Send** right for sending, and one with the **Manage** right for the installation client, which registers devices. `DefaultFullSharedAccessSignature` also works, but it can manage the hub too. Never put a connection string that can send into a client application.
 
 The hub also needs the credentials of each platform: a Firebase service account for FCM v1, and a token or certificate for APNs.
 
@@ -36,7 +36,7 @@ Failed requests throw `AzureServiceException`. `StatusCode` is 0 when the hub co
 
 ## Tags
 
-Devices are registered with their tags by the Notification Hubs SDKs; this package only sends. A tag has up to 120 letters, numbers and the characters `_ @ # . : -`. `$InstallationId:{...}` and `$UserId:{...}` target one installation or one user. See [Routing and tag expressions](https://learn.microsoft.com/azure/notification-hubs/notification-hubs-tags-segment-push-message).
+Devices are registered with their tags by `INotificationHubsInstallationClient` from your backend, or by the Notification Hubs SDKs on the devices. A tag has up to 120 letters, numbers and the characters `_ @ # . : -`. `$InstallationId:{...}` and `$UserId:{...}` target one installation or one user. See [Routing and tag expressions](https://learn.microsoft.com/azure/notification-hubs/notification-hubs-tags-segment-push-message).
 
 A client that holds a `Listen` key can register for any tag. If a tag stands for a user, register devices from your backend.
 
@@ -72,7 +72,16 @@ var silent = new NotificationHubsAppleMessage("""{"aps":{"content-available":1}}
 var template = new NotificationHubsTemplateMessage(new Dictionary<string, string> { ["message"] = "Match starts at 8" });
 ```
 
-[SendNotificationAsync](#sendnotificationasync), [SendNotificationToTagExpressionAsync](#sendnotificationtotagexpressionasync)
+`NotificationHubsWindowsMessage` takes a WNS toast, tile or badge XML payload. Set `isRaw` to send a raw notification, which the app handles itself. `NotificationHubsBaiduMessage` takes a Baidu Cloud Push payload.
+
+```csharp
+var toast = new NotificationHubsWindowsMessage("<toast><visual><binding template=\"ToastGeneric\"><text>Match starts at 8</text></binding></visual></toast>");
+var raw = new NotificationHubsWindowsMessage("""{"matchId":42}""", isRaw: true);
+```
+
+[SendNotificationAsync](#sendnotificationasync), [SendNotificationToTagExpressionAsync](#sendnotificationtotagexpressionasync), [SendNotificationToAllAsync](#sendnotificationtoallasync), [SendDirectNotificationAsync](#senddirectnotificationasync), [ScheduleNotificationAsync](#schedulenotificationasync), [CancelScheduledNotificationAsync](#cancelschedulednotificationasync), [GetNotificationOutcomeAsync](#getnotificationoutcomeasync), [GetFeedbackContainerUriAsync](#getfeedbackcontaineruriasync)
+
+**Installations and registrations:** see [Registering devices](#registering-devices).
 
 ## SendNotificationAsync
 
@@ -97,3 +106,275 @@ await push.SendNotificationToTagExpressionAsync(template, "(follows_RedSox || fo
 ```
 
 Build expressions from tags you control. Text from a user that is joined into an expression can widen who receives it.
+
+## SendNotificationToAllAsync
+
+Sends to every device of the hub. A native message reaches only the devices of its platform.
+
+```csharp
+NotificationHubsPushResult result = await push.SendNotificationToAllAsync(android);
+```
+
+## SendDirectNotificationAsync
+
+Sends straight to device tokens, without installations or tags, such as for a test device. All handles must be of the message's platform; up to 1,000, and more than one needs the Standard tier.
+
+```csharp
+await push.SendDirectNotificationAsync(apple, new[] { deviceToken });
+```
+
+## ScheduleNotificationAsync
+
+Has the hub send a notification later, to every device or to a tag expression. It needs the Standard tier, and is sent within minutes of the time.
+
+```csharp
+NotificationHubsScheduledNotification scheduled = await push.ScheduleNotificationAsync(
+    template, DateTimeOffset.UtcNow.AddHours(2), tagExpression: "sports && !muted");
+```
+
+## CancelScheduledNotificationAsync
+
+Cancels a scheduled notification that has not been sent.
+
+```csharp
+await push.CancelScheduledNotificationAsync(scheduled.ScheduledNotificationId);
+```
+
+## GetNotificationOutcomeAsync
+
+Reads what happened to a sent notification: its state and, per platform, how many deliveries ended each way. Standard tier only; kept for 30 minutes after it is final.
+
+```csharp
+NotificationHubsNotificationOutcome outcome = await push.GetNotificationOutcomeAsync(result.NotificationId!);
+foreach (var (platform, counts) in outcome.Outcomes)
+    Console.WriteLine($"{platform}: {string.Join(", ", counts.Select(count => $"{count.Key}={count.Value}"))}");
+```
+
+## GetFeedbackContainerUriAsync
+
+Returns a read-only address of the Blob container where the hub lists the devices that push services rejected, so you can remove them. Standard tier only.
+
+```csharp
+Uri feedback = await push.GetFeedbackContainerUriAsync();
+```
+
+## Registering devices
+
+`INotificationHubsInstallationClient` registers devices from your backend, which Microsoft recommends over registering from the device: the app sends its push token to your API, and the API keeps the tags. It needs a policy with the **Manage** right. Installations are the recommended model; registrations are the older one, with the SDK's `RegistrationDescription` types.
+
+```csharp
+using Microsoft.Azure.NotificationHubs; // RegistrationDescription, NotificationHubJob, PartialUpdateOperation
+
+builder.Services.AddVifaa()
+    .AddNotificationHubsInstallations(options =>
+    {
+        options.ConnectionString = builder.Configuration["NotificationHubs:ManageConnectionString"];
+        options.HubName = "contoso-app";
+    });
+```
+
+A change to an installation can take a few seconds to reach sends.
+
+[SetInstallationAsync](#setinstallationasync), [GetInstallationAsync](#getinstallationasync), [InstallationExistsAsync](#installationexistsasync), [DeleteInstallationAsync](#deleteinstallationasync), [AddInstallationTagsAsync](#addinstallationtagsasync), [RemoveInstallationTagAsync](#removeinstallationtagasync), [UpdateInstallationPushChannelAsync](#updateinstallationpushchannelasync), [SetInstallationTemplateAsync](#setinstallationtemplateasync), [RemoveInstallationTemplateAsync](#removeinstallationtemplateasync), [PatchInstallationAsync](#patchinstallationasync)
+
+**Registrations and jobs:** [SetRegistrationAsync](#setregistrationasync), [GetRegistrationAsync](#getregistrationasync), [RegistrationExistsAsync](#registrationexistsasync), [GetRegistrationsAsync](#getregistrationsasync), [GetRegistrationsByTagAsync](#getregistrationsbytagasync), [GetRegistrationsByChannelAsync](#getregistrationsbychannelasync), [DeleteRegistrationAsync](#deleteregistrationasync), [DeleteRegistrationsByChannelAsync](#deleteregistrationsbychannelasync), [SubmitJobAsync](#submitjobasync), [GetJobAsync](#getjobasync), [GetJobsAsync](#getjobsasync)
+
+## SetInstallationAsync
+
+Creates or replaces the installation of one app on one device, with up to 60 tags and its templates.
+
+```csharp
+await installations.SetInstallationAsync(new NotificationHubsInstallation
+{
+    InstallationId = request.InstallationId,
+    Platform = NotificationHubsPlatform.FcmV1,
+    PushChannel = request.PushToken,
+    UserId = user.Id,
+    Tags = { "sports", "lang:en" },
+    Templates = { ["score"] = new NotificationHubsInstallationTemplate { Body = """{"message":{"notification":{"body":"$(message)"}}}""" } }
+});
+```
+
+## GetInstallationAsync
+
+Reads an installation.
+
+```csharp
+NotificationHubsInstallation installation = await installations.GetInstallationAsync(installationId);
+```
+
+## InstallationExistsAsync
+
+Checks whether an installation exists.
+
+```csharp
+bool exists = await installations.InstallationExistsAsync(installationId);
+```
+
+## DeleteInstallationAsync
+
+Deletes an installation, such as when the user signs out.
+
+```csharp
+await installations.DeleteInstallationAsync(installationId);
+```
+
+## AddInstallationTagsAsync
+
+Adds tags, keeping the ones there.
+
+```csharp
+await installations.AddInstallationTagsAsync(installationId, new[] { "team:accra-hearts" });
+```
+
+## RemoveInstallationTagAsync
+
+Removes one tag.
+
+```csharp
+await installations.RemoveInstallationTagAsync(installationId, "team:accra-hearts");
+```
+
+## UpdateInstallationPushChannelAsync
+
+Replaces the push token after the platform gave the app a new one.
+
+```csharp
+await installations.UpdateInstallationPushChannelAsync(installationId, newToken);
+```
+
+## SetInstallationTemplateAsync
+
+Adds or replaces one template.
+
+```csharp
+await installations.SetInstallationTemplateAsync(installationId, "score",
+    new NotificationHubsInstallationTemplate { Body = """{"aps":{"alert":"$(message)"}}""" });
+```
+
+## RemoveInstallationTemplateAsync
+
+Removes one template.
+
+```csharp
+await installations.RemoveInstallationTemplateAsync(installationId, "score");
+```
+
+## PatchInstallationAsync
+
+Applies several changes in one request, as JSON Patch operations.
+
+```csharp
+await installations.PatchInstallationAsync(installationId, new[]
+{
+    new PartialUpdateOperation { Operation = UpdateOperationType.Replace, Path = "/userId", Value = newUserId },
+    new PartialUpdateOperation { Operation = UpdateOperationType.Add, Path = "/tags", Value = "premium" }
+});
+```
+
+## SetRegistrationAsync
+
+Creates or replaces a registration. Without an id, the hub gives it one.
+
+```csharp
+FcmV1RegistrationDescription registration = await installations.SetRegistrationAsync(
+    new FcmV1RegistrationDescription(pushToken, new[] { "sports" }));
+```
+
+## GetRegistrationAsync
+
+Reads a registration.
+
+```csharp
+RegistrationDescription registration = await installations.GetRegistrationAsync(registrationId);
+```
+
+## RegistrationExistsAsync
+
+Checks whether a registration exists.
+
+```csharp
+bool exists = await installations.RegistrationExistsAsync(registrationId);
+```
+
+## GetRegistrationsAsync
+
+Lists every registration, page by page.
+
+```csharp
+await foreach (RegistrationDescription each in installations.GetRegistrationsAsync())
+    Console.WriteLine($"{each.RegistrationId} {string.Join(",", each.Tags ?? new HashSet<string>())}");
+```
+
+## GetRegistrationsByTagAsync
+
+Lists the registrations with a tag.
+
+```csharp
+await foreach (RegistrationDescription each in installations.GetRegistrationsByTagAsync("sports"))
+    Console.WriteLine(each.RegistrationId);
+```
+
+## GetRegistrationsByChannelAsync
+
+Lists the registrations of one device token.
+
+```csharp
+await foreach (RegistrationDescription each in installations.GetRegistrationsByChannelAsync(pushToken))
+    Console.WriteLine(each.RegistrationId);
+```
+
+## DeleteRegistrationAsync
+
+Deletes a registration. It does nothing if there is none.
+
+```csharp
+await installations.DeleteRegistrationAsync(registrationId);
+```
+
+## DeleteRegistrationsByChannelAsync
+
+Deletes every registration of a device token, such as one the feedback container lists.
+
+```csharp
+await installations.DeleteRegistrationsByChannelAsync(rejectedToken);
+```
+
+## SubmitJobAsync
+
+Starts exporting every registration to Blob Storage, or importing registrations from a file there. Give a writable SAS address of the output container. Standard tier only, and never retried, so one call starts one job.
+
+```csharp
+NotificationHubJob job = await installations.SubmitJobAsync(new NotificationHubJob
+{
+    JobType = NotificationHubJobType.ExportRegistrations,
+    OutputContainerUri = outputContainerSasUri
+});
+```
+
+## GetJobAsync
+
+Reads the progress of a job.
+
+```csharp
+NotificationHubJob progress = await installations.GetJobAsync(job.JobId);
+Console.WriteLine($"{progress.Status} {progress.Progress}%");
+```
+
+## GetJobsAsync
+
+Lists the jobs of the hub.
+
+```csharp
+foreach (NotificationHubJob each in await installations.GetJobsAsync())
+    Console.WriteLine($"{each.JobId} {each.JobType} {each.Status}");
+```
+
+## Not covered
+
+| Feature | Why |
+| --- | --- |
+| Creating namespaces and hubs, and setting platform credentials | Azure Resource Manager tasks. Use Bicep, Terraform or `Azure.ResourceManager.NotificationHubs`. |
+| The retired legacy FCM, MPNS and ADM platforms | Microsoft no longer delivers to them. |
+| Browser (Web Push) notifications | Still in preview. |
+

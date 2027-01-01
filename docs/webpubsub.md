@@ -13,6 +13,11 @@ With an **Endpoint**, give the identity of the application the **Web PubSub Serv
 | Add and remove group members | `group/write` |
 | Broadcast to the hub or to a group | `hub/send/action`, `group/send/action` |
 | Create client access addresses | `clientConnection/generateToken/action` and `clientConnection/write` |
+| Send to a user or a connection | `user/send/action`, `clientConnection/send/action` |
+| Check users, connections and groups | `user/read`, `clientConnection/read`, `group/read` |
+| Close connections | `clientConnection/write` |
+
+Granting and revoking connection permissions has no data action of its own in the published list, so use **Web PubSub Service Owner** for those.
 
 Listing the connections of a group is a read operation. Check that a custom role allows it before you rely on it. See [how to authorize an application](https://learn.microsoft.com/azure/azure-web-pubsub/howto-authorize-from-application) and the [full list of actions](https://learn.microsoft.com/azure/role-based-access-control/permissions/web-and-mobile#microsoftsignalrservice).
 
@@ -45,6 +50,8 @@ To configure the Azure SDK client yourself, register a `WebPubSubServiceClient`,
 - **Authorization.** Vifaa does what you ask. Check that the caller may join a group before you add them, and take group names, user IDs and roles from your own data.
 
 [GetClientAccessUriAsync](#getclientaccessuriasync), [AddUserToGroupAsync](#addusertogroupasync), [RemoveUserFromGroupAsync](#removeuserfromgroupasync), [RemoveUserFromAllGroupsAsync](#removeuserfromallgroupsasync), [AddConnectionToGroupAsync](#addconnectiontogroupasync), [RemoveConnectionFromGroupAsync](#removeconnectionfromgroupasync), [RemoveConnectionFromAllGroupsAsync](#removeconnectionfromallgroupsasync), [GetGroupConnectionsAsync](#getgroupconnectionsasync), [SendToAllAsync](#sendtoallasync), [SendToGroupAsync](#sendtogroupasync)
+
+**Users, connections and permissions:** [SendToUserAsync](#sendtouserasync), [SendToConnectionAsync](#sendtoconnectionasync), [UserExistsAsync](#userexistsasync), [ConnectionExistsAsync](#connectionexistsasync), [GroupExistsAsync](#groupexistsasync), [CloseConnectionAsync](#closeconnectionasync), [CloseUserConnectionsAsync](#closeuserconnectionsasync), [CloseGroupConnectionsAsync](#closegroupconnectionsasync), [CloseAllConnectionsAsync](#closeallconnectionsasync), [AddConnectionsToGroupsAsync](#addconnectionstogroupsasync), [RemoveConnectionsFromGroupsAsync](#removeconnectionsfromgroupsasync), [GrantPermissionAsync](#grantpermissionasync), [RevokePermissionAsync](#revokepermissionasync), [HasPermissionAsync](#haspermissionasync)
 
 ## GetClientAccessUriAsync
 
@@ -145,3 +152,131 @@ Broadcasts to every connection in a group.
 await webPubSub.SendToGroupAsync("room-7", WebPubSubOutgoingMessage.FromText("Welcome!"),
     excludedConnectionIds: new[] { connectionId });
 ```
+
+A filter, written in OData, sends only to the connections that match it, such as connections of some users or in some groups. It works on `SendToAllAsync`, `SendToGroupAsync` and `SendToUserAsync`:
+
+```csharp
+await webPubSub.SendToAllAsync(WebPubSubOutgoingMessage.FromText("Staff meeting at 3."),
+    filter: "'staff' in groups and not('interns' in groups)");
+```
+
+## SendToUserAsync
+
+Sends to every connection of a user.
+
+```csharp
+await webPubSub.SendToUserAsync("ama", WebPubSubOutgoingMessage.FromJson(new { unread = 3 }));
+```
+
+## SendToConnectionAsync
+
+Sends to one connection.
+
+```csharp
+await webPubSub.SendToConnectionAsync(connectionId, WebPubSubOutgoingMessage.FromText("Your export is ready."));
+```
+
+## UserExistsAsync
+
+Checks whether a user has an open connection.
+
+```csharp
+bool online = await webPubSub.UserExistsAsync("ama");
+```
+
+## ConnectionExistsAsync
+
+Checks whether a connection is open.
+
+```csharp
+bool open = await webPubSub.ConnectionExistsAsync(connectionId);
+```
+
+## GroupExistsAsync
+
+Checks whether a group has any connection.
+
+```csharp
+bool active = await webPubSub.GroupExistsAsync("room-7");
+```
+
+## CloseConnectionAsync
+
+Closes one connection, with a reason the client receives.
+
+```csharp
+await webPubSub.CloseConnectionAsync(connectionId, reason: "Session expired.");
+```
+
+## CloseUserConnectionsAsync
+
+Closes every connection of a user, such as after a password change. Keep some open with `excludedConnectionIds`.
+
+```csharp
+await webPubSub.CloseUserConnectionsAsync("ama", excludedConnectionIds: new[] { currentConnectionId }, reason: "Signed out elsewhere.");
+```
+
+## CloseGroupConnectionsAsync
+
+Closes every connection in a group.
+
+```csharp
+await webPubSub.CloseGroupConnectionsAsync("room-7", reason: "The room was closed.");
+```
+
+## CloseAllConnectionsAsync
+
+Closes every connection of the hub, such as before maintenance.
+
+```csharp
+await webPubSub.CloseAllConnectionsAsync(reason: "Maintenance.");
+```
+
+## AddConnectionsToGroupsAsync
+
+Adds the connections that match a filter to several groups in one call. Without a filter, it adds every connection.
+
+```csharp
+await webPubSub.AddConnectionsToGroupsAsync(new[] { "announcements", "staff" }, filter: "userId eq 'ama'");
+```
+
+## RemoveConnectionsFromGroupsAsync
+
+Removes the connections that match a filter from several groups.
+
+```csharp
+await webPubSub.RemoveConnectionsFromGroupsAsync(new[] { "staff" }, filter: "userId eq 'kofi'");
+```
+
+## GrantPermissionAsync
+
+Lets a connection send to a group, or join and leave one, without a new token. Leave out the group to grant it for every group.
+
+```csharp
+await webPubSub.GrantPermissionAsync(connectionId, WebPubSubConnectionPermission.SendToGroup, "room-7");
+```
+
+## RevokePermissionAsync
+
+Takes a permission back.
+
+```csharp
+await webPubSub.RevokePermissionAsync(connectionId, WebPubSubConnectionPermission.SendToGroup, "room-7");
+```
+
+## HasPermissionAsync
+
+Checks whether a connection has a permission.
+
+```csharp
+bool canSend = await webPubSub.HasPermissionAsync(connectionId, WebPubSubConnectionPermission.SendToGroup, "room-7");
+```
+
+## Not covered
+
+| Feature | Why |
+| --- | --- |
+| Creating resources, hubs and event handler settings | Azure Resource Manager tasks. Use Bicep, Terraform or `Azure.ResourceManager.WebPubSub`. |
+| Handling client events (connect, message, disconnect) | They arrive at your event handler endpoint; use `Microsoft.Azure.WebPubSub.AspNetCore`. |
+| Socket.IO mode | A separate client package with its own protocol. |
+

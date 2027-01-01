@@ -17,6 +17,12 @@ public class EventGridPublishingOptions {
     public string? AccessKey { get; set; }
 
     /// <summary>
+    /// Optional. The event format of the topic or domain. The default is <see cref="EventGridEventSchema.CloudEvents"/>.
+    /// A topic rejects events in another format.
+    /// </summary>
+    public EventGridEventSchema Schema { get; set; } = EventGridEventSchema.CloudEvents;
+
+    /// <summary>
     /// The <see cref="Validate"/> operation checks that the endpoint is set, and that it and the access key can be used.
     /// </summary>
     /// <exception cref="ArgumentException">The endpoint is missing or not valid, or the access key is not valid.</exception>

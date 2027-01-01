@@ -2,15 +2,15 @@ namespace Vifaa.ServiceBus.Models;
 
 /// <summary>A received message that is locked until you settle it.</summary>
 public class ServiceBusDelivery {
-    internal ServiceBusDelivery(ServiceBusReceivedMessage message, ServiceBusReceiver? receiver) {
+    internal ServiceBusDelivery(ServiceBusReceivedMessage message, IMessageSettler? settler) {
         Message = message;
-        Receiver = receiver;
+        Settler = settler;
     }
 
     // A message can only be settled on the connection that received it.
     internal ServiceBusReceivedMessage Message { get; }
 
-    internal ServiceBusReceiver? Receiver { get; }
+    internal IMessageSettler? Settler { get; }
 
     /// <summary>
     /// The <see cref="Create"/> operation makes a delivery for a test of code that handles messages. It was not
@@ -60,4 +60,37 @@ public class ServiceBusDelivery {
 
     /// <summary>The sender's own name and value pairs.</summary>
     public IReadOnlyDictionary<string, object> Properties => Message.ApplicationProperties;
+
+    /// <summary>The number Azure gave the message. Use it to receive a deferred message or cancel a scheduled one.</summary>
+    public long SequenceNumber => Message.SequenceNumber;
+
+    /// <summary>The session the message belongs to, when the queue or subscription uses sessions.</summary>
+    public string? SessionId => Message.SessionId;
+
+    /// <summary>The partition key given by the sender.</summary>
+    public string? PartitionKey => Message.PartitionKey;
+
+    /// <summary>Where the sender wants replies sent.</summary>
+    public string? ReplyTo => Message.ReplyTo;
+
+    /// <summary>The session the sender wants replies sent to.</summary>
+    public string? ReplyToSessionId => Message.ReplyToSessionId;
+
+    /// <summary>The intended receiver named by the sender.</summary>
+    public string? To => Message.To;
+
+    /// <summary>When the message expires.</summary>
+    public DateTimeOffset ExpiresAt => Message.ExpiresAt;
+
+    /// <summary>Whether the message is active, deferred or scheduled.</summary>
+    public ServiceBusMessageState State => Message.State;
+
+    /// <summary>Why the message was dead-lettered, for a message read from a dead-letter queue.</summary>
+    public string? DeadLetterReason => Message.DeadLetterReason;
+
+    /// <summary>The description given when the message was dead-lettered.</summary>
+    public string? DeadLetterErrorDescription => Message.DeadLetterErrorDescription;
+
+    /// <summary>Where the message was before it was dead-lettered.</summary>
+    public string? DeadLetterSource => Message.DeadLetterSource;
 }

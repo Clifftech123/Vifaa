@@ -32,15 +32,7 @@ public partial class FileStorageClient {
     /// </exception>
     public async Task<Stream?> OpenReadFileAsync(string shareName, string filePath, CancellationToken cancellationToken = default) {
         var file = GetFile(shareName, filePath);
-        try {
-            var content = await StorageRequestExecutor.ExecuteAsync(
-                () => file.OpenReadAsync(new ShareFileOpenReadOptions(allowModifications: false), cancellationToken),
-                $"Failed to open file '{filePath}' in share '{shareName}'.", cancellationToken).ConfigureAwait(false);
-            return new StorageReadStream(content, $"Failed to read file '{filePath}' from share '{shareName}'.");
-        }
-        catch (AzureStorageException error) when (IsMissing(error)) {
-            return null;
-        }
+        return await OpenReadAsync(file, $"file '{filePath}' in share '{shareName}'", cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -77,6 +69,19 @@ public partial class FileStorageClient {
         // The stream reports its own failures, including a file that changes while it is read.
         await content.CopyToAsync(buffer, 81920, cancellationToken).ConfigureAwait(false);
         return buffer.ToArray();
+    }
+
+    // A missing file, or a missing directory above it, reads as null rather than an error.
+    private static async Task<Stream?> OpenReadAsync(ShareFileClient file, string description, CancellationToken cancellationToken) {
+        try {
+            var content = await StorageRequestExecutor.ExecuteAsync(
+                () => file.OpenReadAsync(new ShareFileOpenReadOptions(allowModifications: false), cancellationToken),
+                $"Failed to open {description}.", cancellationToken).ConfigureAwait(false);
+            return new StorageReadStream(content, $"Failed to read {description}.");
+        }
+        catch (AzureStorageException error) when (IsMissing(error)) {
+            return null;
+        }
     }
 
     private static bool IsMissing(AzureStorageException error) =>

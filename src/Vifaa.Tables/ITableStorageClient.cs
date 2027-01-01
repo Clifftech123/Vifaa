@@ -1,6 +1,9 @@
 namespace Vifaa.Tables;
 
-/// <summary>Everyday work with Azure Table Storage: tables, entities, queries and transactions.</summary>
+/// <summary>
+/// Works with Azure Table Storage: tables and their access policies, entities, queries, transactions, service
+/// settings and shared access signatures.
+/// </summary>
 /// <remarks>
 /// <para>Register it with <c>services.AddVifaa(...).AddTableStorage()</c> and inject this interface.</para>
 /// <para>Entities are classes that implement <see cref="ITableStorageEntity"/>, or derive from <see cref="TableStorageEntity"/>. <c>decimal</c>, <c>TimeSpan</c> and enum properties are stored without losing values.</para>
@@ -318,6 +321,10 @@ public interface ITableStorageClient {
     /// <param name="maxPerPage">
     /// Optional. The most entities Azure returns in one page.
     /// </param>
+    /// <param name="select">
+    /// Optional. The names of the properties to return, to read less. The keys, timestamp and ETag always come back.
+    /// <c>null</c>, the default, returns every property.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -335,7 +342,7 @@ public interface ITableStorageClient {
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    IAsyncEnumerable<T> QueryEntitiesAsync<T>(string tableName, string? filter = null, int? maxPerPage = null, CancellationToken cancellationToken = default)
+    IAsyncEnumerable<T> QueryEntitiesAsync<T>(string tableName, string? filter = null, int? maxPerPage = null, IEnumerable<string>? select = null, CancellationToken cancellationToken = default)
         where T : class, ITableStorageEntity, new();
 
     /// <summary>
@@ -396,4 +403,179 @@ public interface ITableStorageClient {
     /// A required argument is <c>null</c>.
     /// </exception>
     Task SubmitTransactionAsync(string tableName, IEnumerable<TableStorageTransactionAction> actions, CancellationToken cancellationToken = default);
+
+    // Table settings
+
+    /// <summary>
+    /// The <see cref="GetTableAccessPolicyAsync"/> operation returns the stored access policies of a table, which
+    /// shared access signatures can refer to.
+    /// </summary>
+    /// <param name="tableName">
+    /// The name of the table.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// An <see cref="IReadOnlyList{T}"/> of <see cref="TableSignedIdentifier"/>, one for each policy.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status and
+    /// the Azure error code.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// The table name or another argument is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    Task<IReadOnlyList<TableSignedIdentifier>> GetTableAccessPolicyAsync(string tableName, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="SetTableAccessPolicyAsync"/> operation replaces the stored access policies of a table.
+    /// Changing or removing a policy changes or revokes every signature made from it.
+    /// </summary>
+    /// <param name="tableName">
+    /// The name of the table.
+    /// </param>
+    /// <param name="policies">
+    /// Up to 5 policies, each with an id and its permissions and times. An empty list removes them all.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <remarks>
+    /// A new policy can take up to 30 seconds to apply. An <see cref="AzureStorageException"/> will be thrown if a
+    /// failure occurs. It carries the HTTP status and the Azure error code.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// The table name or another argument is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    Task SetTableAccessPolicyAsync(string tableName, IEnumerable<TableSignedIdentifier> policies, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="GetServicePropertiesAsync"/> operation returns the Table service settings of the account:
+    /// logging, metrics and CORS rules.
+    /// </summary>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// A <see cref="TableServiceProperties"/> with the settings.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status and
+    /// the Azure error code.
+    /// </remarks>
+    Task<TableServiceProperties> GetServicePropertiesAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="SetServicePropertiesAsync"/> operation replaces the Table service settings of the account.
+    /// Read them with <see cref="GetServicePropertiesAsync"/>, change them, then pass them here.
+    /// </summary>
+    /// <param name="properties">
+    /// The settings.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <remarks>
+    /// An <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status and
+    /// the Azure error code.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// The table name or another argument is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    Task SetServicePropertiesAsync(TableServiceProperties properties, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="GetServiceStatisticsAsync"/> operation returns the state of geo-replication to the secondary
+    /// region, and when the secondary was last in sync.
+    /// </summary>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// A <see cref="TableServiceStatistics"/> with the replication state.
+    /// </returns>
+    /// <remarks>
+    /// Only an account with read access to the secondary region (RA-GRS or RA-GZRS) has statistics, and the client
+    /// must use the secondary address. An <see cref="AzureStorageException"/> will be thrown if a failure occurs.
+    /// It carries the HTTP status and the Azure error code.
+    /// </remarks>
+    Task<TableServiceStatistics> GetServiceStatisticsAsync(CancellationToken cancellationToken = default);
+
+    // Shared access signatures
+
+    /// <summary>
+    /// The <see cref="GenerateTableSasUri"/> operation creates a link that gives access to a table, or to one
+    /// partition of it, without an account key, until it expires. No request is sent.
+    /// </summary>
+    /// <param name="tableName">
+    /// The name of the table.
+    /// </param>
+    /// <param name="expiresIn">
+    /// How long the link works, counted from now.
+    /// </param>
+    /// <param name="permissions">
+    /// Optional. What the link allows. The default is <see cref="TableAccessPermissions.Read"/>.
+    /// </param>
+    /// <param name="partitionKey">
+    /// Optional. Limits the link to the entities with this partition key, such as one customer's. <c>null</c>, the
+    /// default, gives the whole table.
+    /// </param>
+    /// <returns>
+    /// A <see cref="Uri"/> to the table with the signature. HTTPS only, except for the local emulator.
+    /// </returns>
+    /// <remarks>
+    /// Anyone with the link has the access, so keep it short-lived. An <see cref="AzureStorageException"/> will be
+    /// thrown if a failure occurs. It carries the HTTP status and the Azure error code.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// The table name or partition key is not valid, or no permission was given.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="expiresIn"/> is not positive.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// The client does not sign in with the account key.
+    /// </exception>
+    Uri GenerateTableSasUri(string tableName, TimeSpan expiresIn, TableAccessPermissions permissions = TableAccessPermissions.Read, string? partitionKey = null);
+
+    /// <summary>
+    /// The <see cref="GenerateAccountSasUri"/> operation creates a link that gives access to the Table service of
+    /// the whole account. No request is sent.
+    /// </summary>
+    /// <param name="expiresIn">
+    /// How long the link works, counted from now.
+    /// </param>
+    /// <param name="permissions">
+    /// What the link allows, such as <see cref="TableAccountSasPermissions.Read"/> |
+    /// <see cref="TableAccountSasPermissions.List"/>.
+    /// </param>
+    /// <param name="resourceTypes">
+    /// What the link reaches: the service, tables (<see cref="TableAccountSasResourceTypes.Container"/>), or
+    /// entities (<see cref="TableAccountSasResourceTypes.Object"/>).
+    /// </param>
+    /// <returns>
+    /// A <see cref="Uri"/> to the Table service with the signature.
+    /// </returns>
+    /// <remarks>
+    /// It is the widest link there is. Prefer a table link when one is enough. An
+    /// <see cref="AzureStorageException"/> will be thrown if a failure occurs. It carries the HTTP status and the
+    /// Azure error code.
+    /// </remarks>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="expiresIn"/> is not positive.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    /// The client does not sign in with the account key.
+    /// </exception>
+    Uri GenerateAccountSasUri(TimeSpan expiresIn, TableAccountSasPermissions permissions, TableAccountSasResourceTypes resourceTypes);
 }

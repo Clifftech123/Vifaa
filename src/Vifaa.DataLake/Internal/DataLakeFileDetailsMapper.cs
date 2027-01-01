@@ -13,6 +13,16 @@ internal static class DataLakeFileDetailsMapper {
         LastModified = properties.LastModified,
         ETag = properties.ETag.ToString(),
         AccessTier = properties.AccessTier,
-        Metadata = new Dictionary<string, string>(properties.Metadata, StringComparer.OrdinalIgnoreCase)
+        Metadata = new Dictionary<string, string>(properties.Metadata, StringComparer.OrdinalIgnoreCase),
+        Owner = properties.Owner,
+        Group = properties.Group,
+        Permissions = properties.Permissions,
+        CacheControl = properties.CacheControl,
+        ContentEncoding = properties.ContentEncoding,
+        ContentLanguage = properties.ContentLanguage,
+        ContentDisposition = properties.ContentDisposition,
+        LeaseState = properties.LeaseState.ToString().ToLowerInvariant(),
+        // Azure reports "no expiry" as the minimum date.
+        ExpiresOn = properties.ExpiresOn == default ? null : properties.ExpiresOn
     };
 }

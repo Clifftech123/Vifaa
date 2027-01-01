@@ -1,6 +1,6 @@
 # Vifaa.CosmosDB
 
-Read Azure Cosmos DB items by partition key and page through queries. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
+Read and write Azure Cosmos DB items, follow the change feed, and manage databases and containers. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
 
 ## Install
 
@@ -44,11 +44,11 @@ public sealed class OrderReader(ICosmosItemClient items)
 
 ## What you can do
 
-- Read one item by id and partition key
-- Stream every result of a parameterised query
-- Read one page at a time with a continuation token
-
-It reads only; it does not write items.
+- Read, create, upsert, replace, patch and delete items, with optimistic concurrency
+- Stream query results, or read one page at a time with a continuation token
+- Read many items at once, run transactional batches and delete a whole partition key
+- Read the change feed page by page, or process it continuously across instances
+- Create and change databases, containers, throughput, users and permissions
 
 See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/cosmosdb.md) for every method with an example.
 

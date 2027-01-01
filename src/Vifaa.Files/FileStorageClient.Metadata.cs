@@ -47,6 +47,9 @@ public partial class FileStorageClient {
     /// <param name="metadata">
     /// The new name and value pairs. They replace all of the old ones.
     /// </param>
+    /// <param name="leaseId">
+    /// Optional. The id of the lease on the file. It is required while the file is leased.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -61,11 +64,11 @@ public partial class FileStorageClient {
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public async Task SetFileMetadataAsync(string shareName, string filePath, IDictionary<string, string> metadata, CancellationToken cancellationToken = default) {
+    public async Task SetFileMetadataAsync(string shareName, string filePath, IDictionary<string, string> metadata, string? leaseId = null, CancellationToken cancellationToken = default) {
         var file = GetFile(shareName, filePath);
         if (metadata == null) throw new ArgumentNullException(nameof(metadata));
         await StorageRequestExecutor.ExecuteAsync(
-            () => file.SetMetadataAsync(metadata, cancellationToken: cancellationToken),
+            () => file.SetMetadataAsync(metadata, LeaseConditions.For(leaseId), cancellationToken),
             $"Failed to set the metadata of file '{filePath}' in share '{shareName}'.", cancellationToken).ConfigureAwait(false);
     }
 }

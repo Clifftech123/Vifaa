@@ -72,4 +72,26 @@ public interface IEventGridPublishingClient {
     /// A required argument is <c>null</c>.
     /// </exception>
     Task SendEventsAsync(IEnumerable<EventGridOutgoingEvent> outgoingEvents, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="SendEncodedEventsAsync"/> operation sends events that are already JSON, such as ones
+    /// forwarded from elsewhere, without reading them into objects.
+    /// </summary>
+    /// <param name="events">
+    /// A JSON array of up to 5000 events, in the format of the topic: CloudEvents, or the Event Grid format.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <remarks>
+    /// The request is at most 1 MB. An <see cref="AzureServiceException"/> will be thrown if a failure occurs. It
+    /// carries the error code of the service.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// An argument is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    Task SendEncodedEventsAsync(ReadOnlyMemory<byte> events, CancellationToken cancellationToken = default);
 }

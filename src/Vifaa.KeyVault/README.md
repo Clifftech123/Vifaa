@@ -1,6 +1,6 @@
 # Vifaa.KeyVault
 
-Read versioned secrets from Azure Key Vault without logging their values. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
+Manage secrets, keys and certificates in Azure Key Vault, and use keys for cryptography, without logging secret values. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
 
 ## Install
 
@@ -36,9 +36,11 @@ public sealed class DatabaseSettings(IKeyVaultSecretClient secrets)
 
 ## What you can do
 
-- Read the latest or a given version
-- List the versions of a secret without their values
+- Read, set, list, delete, recover, purge, back up and restore secrets
 - Log a secret object safely: the value is never included
+- Create, import, rotate and release keys, and set rotation policies
+- Encrypt, decrypt, sign, verify, wrap and unwrap with a key that never leaves the vault
+- Create, import, renew and download certificates, with issuers and contacts
 
 See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/keyvault.md) for every method with an example.
 

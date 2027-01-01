@@ -13,6 +13,13 @@ internal static class SignalRNames {
     internal static void RequireUserId(string userId, string parameterName = "userId") =>
         Guard.Identifier(userId, parameterName);
 
+    internal static void RequireConnectionId(string connectionId, string parameterName = "connectionId") =>
+        Guard.Identifier(connectionId, parameterName);
+
+    // Null means no one is left out. Otherwise every id must be usable.
+    internal static IReadOnlyList<string>? OptionalConnectionIds(IEnumerable<string>? connectionIds, string parameterName) =>
+        connectionIds == null ? null : RequireAll(connectionIds, id => RequireConnectionId(id, parameterName), parameterName);
+
     internal static void RequireGroupName(string groupName, string parameterName = "groupName") {
         Guard.Identifier(groupName, parameterName);
         if (groupName.Length > 1024)

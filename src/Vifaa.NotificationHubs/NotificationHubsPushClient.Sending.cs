@@ -78,7 +78,6 @@ public partial class NotificationHubsPushClient {
         var outcome = await NotificationHubsRequestExecutor.ExecuteAsync(
             () => _hubClient.SendNotificationAsync(notification, tagExpression, cancellationToken),
             "Failed to send the notification.", cancellationToken).ConfigureAwait(false);
-        return new NotificationHubsPushResult(
-            string.IsNullOrEmpty(outcome.NotificationId) ? null : outcome.NotificationId, outcome.TrackingId);
+        return ToResult(outcome);
     }
 }
