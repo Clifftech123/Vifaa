@@ -47,7 +47,8 @@ Delete a message only after handling it. If the visibility timeout ends first, t
 - Send text or bytes, one message or several, with a delay and a time to live
 - Receive messages, or peek without hiding them
 - Update a message and extend its visibility timeout
-- Create, list, clear and delete queues
+- Create, list, clear and delete queues, and set their metadata and access policies
+- Service settings, replication status and links signed with the application's identity
 
 See the [Queues guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/queues.md) for every method with an example.
 

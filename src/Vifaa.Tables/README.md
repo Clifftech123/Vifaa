@@ -45,10 +45,11 @@ An update uses the entity's `ETag`, so it fails if someone else changed the row 
 ## What you can do
 
 - Add, upsert, read, update and delete entities
-- Stream query results, or one partition
+- Stream query results, or one partition, reading only the properties you need
 - Submit several changes to one partition as a transaction
-- Create, list and delete tables
+- Create, list and delete tables, and set their access policies
 - Use `decimal`, `TimeSpan` and enum properties without losing values
+- Service settings and replication status
 
 See the [Tables guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/tables.md) for every method with an example.
 

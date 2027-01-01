@@ -2,7 +2,7 @@ namespace Vifaa.Files;
 
 public partial class FileStorageClient {
     /// <summary>
-    /// The <see cref="UploadFileAsync(string, string, Stream, bool, CancellationToken)"/> operation uploads a file from a stream. Missing directories in the
+    /// The <see cref="UploadFileAsync(string, string, Stream, bool, string, CancellationToken)"/> operation uploads a file from a stream. Missing directories in the
     /// path are created. The content is written in place, so when a file is replaced and the upload fails, the
     /// old content is already gone.
     /// </summary>
@@ -19,6 +19,9 @@ public partial class FileStorageClient {
     /// Replace an existing file. The default is <c>true</c>. When <c>false</c>, the check and the upload are
     /// separate requests, so another writer can create the file in between.
     /// </param>
+    /// <param name="leaseId">
+    /// Optional. The id of the lease on the file. It is required while the file is leased.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -36,7 +39,7 @@ public partial class FileStorageClient {
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public async Task<FileUploadResult> UploadFileAsync(string shareName, string filePath, Stream content, bool overwrite = true, CancellationToken cancellationToken = default) {
+    public async Task<FileUploadResult> UploadFileAsync(string shareName, string filePath, Stream content, bool overwrite = true, string? leaseId = null, CancellationToken cancellationToken = default) {
         var file = GetFile(shareName, filePath);
         if (content == null) throw new ArgumentNullException(nameof(content));
         if (!content.CanSeek) throw new ArgumentException("The stream must be able to report its length.", nameof(content));
@@ -51,17 +54,17 @@ public partial class FileStorageClient {
 
         var length = content.Length - content.Position;
         var created = await StorageRequestExecutor.ExecuteAsync(
-            () => file.CreateAsync(length, cancellationToken: cancellationToken), failure, cancellationToken).ConfigureAwait(false);
+            () => file.CreateAsync(length, new ShareFileCreateOptions(), LeaseConditions.For(leaseId), cancellationToken), failure, cancellationToken).ConfigureAwait(false);
         if (length == 0)
             return new FileUploadResult { ETag = created.Value.ETag.ToString(), LastModified = created.Value.LastModified };
 
         var uploaded = await StorageRequestExecutor.ExecuteAsync(
-            () => file.UploadAsync(content, cancellationToken: cancellationToken), failure, cancellationToken).ConfigureAwait(false);
+            () => file.UploadAsync(content, new ShareFileUploadOptions { Conditions = LeaseConditions.For(leaseId) }, cancellationToken), failure, cancellationToken).ConfigureAwait(false);
         return new FileUploadResult { ETag = uploaded.Value.ETag.ToString(), LastModified = uploaded.Value.LastModified };
     }
 
     /// <summary>
-    /// The <see cref="UploadFileAsync(string, string, byte[], bool, CancellationToken)"/> operation uploads a file from a byte array. Missing directories in the
+    /// The <see cref="UploadFileAsync(string, string, byte[], bool, string, CancellationToken)"/> operation uploads a file from a byte array. Missing directories in the
     /// path are created. The content is written in place, so when a file is replaced and the upload fails, the
     /// old content is already gone.
     /// </summary>
@@ -78,6 +81,9 @@ public partial class FileStorageClient {
     /// Replace an existing file. The default is <c>true</c>. When <c>false</c>, the check and the upload are
     /// separate requests, so another writer can create the file in between.
     /// </param>
+    /// <param name="leaseId">
+    /// Optional. The id of the lease on the file. It is required while the file is leased.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -95,9 +101,9 @@ public partial class FileStorageClient {
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public async Task<FileUploadResult> UploadFileAsync(string shareName, string filePath, byte[] content, bool overwrite = true, CancellationToken cancellationToken = default) {
+    public async Task<FileUploadResult> UploadFileAsync(string shareName, string filePath, byte[] content, bool overwrite = true, string? leaseId = null, CancellationToken cancellationToken = default) {
         if (content == null) throw new ArgumentNullException(nameof(content));
         using var stream = new MemoryStream(content, writable: false);
-        return await UploadFileAsync(shareName, filePath, stream, overwrite, cancellationToken).ConfigureAwait(false);
+        return await UploadFileAsync(shareName, filePath, stream, overwrite, leaseId, cancellationToken).ConfigureAwait(false);
     }
 }

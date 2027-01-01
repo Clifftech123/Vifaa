@@ -15,6 +15,9 @@ public partial class BlobStorageClient {
     /// Whether to delete the snapshots of the blob along with it. The default is <c>false</c>, and Azure then
     /// refuses to delete a blob that has snapshots.
     /// </param>
+    /// <param name="leaseId">
+    /// Optional. The ID of the blob's active lease. While a blob is leased, Azure rejects writes that do not carry it.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -32,12 +35,12 @@ public partial class BlobStorageClient {
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public async Task<bool> DeleteBlobAsync(string containerName, string blobName, bool includeSnapshots = false, CancellationToken cancellationToken = default) {
+    public async Task<bool> DeleteBlobAsync(string containerName, string blobName, bool includeSnapshots = false, string? leaseId = null, CancellationToken cancellationToken = default) {
         var blob = GetBlob(containerName, blobName);
         var response = await StorageRequestExecutor.ExecuteAsync(
             () => blob.DeleteIfExistsAsync(
                 includeSnapshots ? DeleteSnapshotsOption.IncludeSnapshots : DeleteSnapshotsOption.None,
-                cancellationToken: cancellationToken),
+                LeaseConditions.ForBlob(leaseId), cancellationToken),
             $"Failed to delete blob '{blobName}' from container '{containerName}'.", cancellationToken).ConfigureAwait(false);
         return response.Value;
     }
@@ -83,7 +86,7 @@ public partial class BlobStorageClient {
         var deleted = new List<string>();
         try {
             foreach (var blobName in names) {
-                if (await DeleteBlobAsync(containerName, blobName, includeSnapshots, cancellationToken).ConfigureAwait(false))
+                if (await DeleteBlobAsync(containerName, blobName, includeSnapshots, cancellationToken: cancellationToken).ConfigureAwait(false))
                     deleted.Add(blobName);
             }
             return deleted;

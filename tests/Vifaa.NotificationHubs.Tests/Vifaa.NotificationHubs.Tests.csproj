@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="../../src/Vifaa.NotificationHubs/Vifaa.NotificationHubs.csproj" />
+    <Compile Include="../Shared/FakeHttpHandler.cs" Link="TestData/FakeHttpHandler.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Bogus" />

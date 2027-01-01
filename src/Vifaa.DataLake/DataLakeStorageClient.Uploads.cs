@@ -2,7 +2,7 @@ namespace Vifaa.DataLake;
 
 public partial class DataLakeStorageClient {
     /// <summary>
-    /// The <see cref="UploadFileAsync(string, string, Stream, string, bool, CancellationToken)"/> operation
+    /// The <see cref="UploadFileAsync(string, string, Stream, string, bool, string, CancellationToken)"/> operation
     /// uploads the content of a stream to a file. Missing directories in the path are created. The file holds
     /// nothing until all of the content has arrived, and a failed upload is removed again, so a partial file
     /// never looks complete. When a file is replaced and the upload fails, the old content is already gone. To
@@ -25,6 +25,9 @@ public partial class DataLakeStorageClient {
     /// Whether to replace a file that is already there. The default is <c>true</c>. When <c>false</c>, Azure
     /// refuses the upload if the path is taken, even if another writer took it a moment ago.
     /// </param>
+    /// <param name="leaseId">
+    /// Optional. The id of the lease on the file. It is required while the file is leased.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -42,7 +45,7 @@ public partial class DataLakeStorageClient {
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public async Task<DataLakeUploadResult> UploadFileAsync(string fileSystemName, string filePath, Stream content, string? contentType = null, bool overwrite = true, CancellationToken cancellationToken = default) {
+    public async Task<DataLakeUploadResult> UploadFileAsync(string fileSystemName, string filePath, Stream content, string? contentType = null, bool overwrite = true, string? leaseId = null, CancellationToken cancellationToken = default) {
         var file = GetFile(fileSystemName, filePath, nameof(filePath));
         if (content == null) throw new ArgumentNullException(nameof(content));
         if (!content.CanRead) throw new ArgumentException("The stream cannot be read.", nameof(content));
@@ -54,21 +57,23 @@ public partial class DataLakeStorageClient {
         var buffer = new byte[GetPartSize(content)];
         var count = await FillAsync(content, buffer, cancellationToken).ConfigureAwait(false);
 
-        var createOptions = new DataLakePathCreateOptions { HttpHeaders = headers };
-        if (!overwrite) createOptions.Conditions = new DataLakeRequestConditions { IfNoneMatch = ETag.All };
+        var createOptions = new DataLakePathCreateOptions {
+            HttpHeaders = headers,
+            Conditions = new DataLakeRequestConditions { IfNoneMatch = overwrite ? null : ETag.All, LeaseId = leaseId }
+        };
         var created = await StorageRequestExecutor.ExecuteAsync(
             () => file.CreateAsync(createOptions, cancellationToken), failure, cancellationToken).ConfigureAwait(false);
         if (count == 0) return DataLakeUploadResultMapper.ToDataLakeUploadResult(created.Value);
 
         // The ETag changes when another writer replaces the file. Then neither the flush nor the clean-up may touch it.
-        var unchanged = new DataLakeRequestConditions { IfMatch = created.Value.ETag };
+        var unchanged = new DataLakeRequestConditions { IfMatch = created.Value.ETag, LeaseId = leaseId };
         try {
             long length = 0;
             while (count > 0) {
                 using var part = new MemoryStream(buffer, 0, count, writable: false);
                 var offset = length;
                 await StorageRequestExecutor.ExecuteAsync(
-                    () => file.AppendAsync(part, offset, cancellationToken: cancellationToken), failure, cancellationToken).ConfigureAwait(false);
+                    () => file.AppendAsync(part, offset, new DataLakeFileAppendOptions { LeaseId = leaseId }, cancellationToken), failure, cancellationToken).ConfigureAwait(false);
                 length += count;
                 count = await FillAsync(content, buffer, cancellationToken).ConfigureAwait(false);
             }
@@ -86,7 +91,7 @@ public partial class DataLakeStorageClient {
     }
 
     /// <summary>
-    /// The <see cref="UploadFileAsync(string, string, byte[], string, bool, CancellationToken)"/> operation
+    /// The <see cref="UploadFileAsync(string, string, byte[], string, bool, string, CancellationToken)"/> operation
     /// uploads an array of bytes to a file. Missing directories in the path are created. The file holds nothing
     /// until all of the content has arrived, and a failed upload is removed again, so a partial file never
     /// looks complete. When a file is replaced and the upload fails, the old content is already gone. To
@@ -108,6 +113,9 @@ public partial class DataLakeStorageClient {
     /// Whether to replace a file that is already there. The default is <c>true</c>. When <c>false</c>, Azure
     /// refuses the upload if the path is taken, even if another writer took it a moment ago.
     /// </param>
+    /// <param name="leaseId">
+    /// Optional. The id of the lease on the file. It is required while the file is leased.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -125,10 +133,10 @@ public partial class DataLakeStorageClient {
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public async Task<DataLakeUploadResult> UploadFileAsync(string fileSystemName, string filePath, byte[] content, string? contentType = null, bool overwrite = true, CancellationToken cancellationToken = default) {
+    public async Task<DataLakeUploadResult> UploadFileAsync(string fileSystemName, string filePath, byte[] content, string? contentType = null, bool overwrite = true, string? leaseId = null, CancellationToken cancellationToken = default) {
         if (content == null) throw new ArgumentNullException(nameof(content));
         using var stream = new MemoryStream(content, writable: false);
-        return await UploadFileAsync(fileSystemName, filePath, stream, contentType, overwrite, cancellationToken).ConfigureAwait(false);
+        return await UploadFileAsync(fileSystemName, filePath, stream, contentType, overwrite, leaseId, cancellationToken).ConfigureAwait(false);
     }
 
     // Azure bills writes for every 4 MiB, so larger parts cost the same and need fewer round trips.

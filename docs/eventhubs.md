@@ -1,6 +1,6 @@
 # Vifaa Event Hubs guide
 
-One section per method of `IEventHubsSendingClient` and `IEventHubsProcessingClient`. In the examples, `sending` and `processing` are those interfaces.
+One section per method of `IEventHubsSendingClient`, `IEventHubsProcessingClient` and `IEventHubsReadingClient`. In the examples, `sending`, `processing` and `reading` are those interfaces.
 
 ## Permissions and costs
 
@@ -58,7 +58,9 @@ Use one container for each consumer group, and nothing else in it. In that stora
 
 Failed requests throw `AzureServiceException`. Its `ErrorCode` is the reason, such as `ResourceNotFound` for a missing event hub or `ContainerNotFound` for a missing container.
 
-[SendEventAsync](#sendeventasync), [SendEventsAsync](#sendeventsasync), [ProcessEventsAsync](#processeventsasync), [CheckpointAsync](#checkpointasync)
+[SendEventAsync](#sendeventasync), [SendEventsAsync](#sendeventsasync), [SendEventsToPartitionAsync](#sendeventstopartitionasync), [GetEventHubDetailsAsync](#geteventhubdetailsasync), [GetPartitionDetailsAsync](#getpartitiondetailsasync), [ProcessEventsAsync](#processeventsasync), [CheckpointAsync](#checkpointasync)
+
+**Reading without checkpoints:** [ReadEventsFromPartitionAsync](#readeventsfrompartitionasync), [ReadEventsAsync](#readeventsasync)
 
 ## SendEventAsync
 
@@ -81,6 +83,32 @@ await sending.SendEventsAsync(
 - **One event is too large.** You get `MessageSizeExceeded` with its index in the list, and nothing is sent.
 - **The events need several requests.** Each request is accepted whole or not at all. If a later one fails, the earlier events stay in the event hub, and the message of the exception says how many.
 - **Sending again after a failure.** This can make duplicates. Set `MessageId`, so that readers can recognise them.
+
+## SendEventsToPartitionAsync
+
+Sends a batch to one partition you choose. Prefer a partition key, which keeps related events together and lets Event Hubs spread the load; name a partition only when the readers depend on it.
+
+```csharp
+await sending.SendEventsToPartitionAsync("0", new[] { new EventHubsOutgoingEvent("tick") });
+```
+
+## GetEventHubDetailsAsync
+
+Reads the name, creation time and partition ids of the event hub. Both the sending and the reading client have it.
+
+```csharp
+EventHubsDetails hub = await sending.GetEventHubDetailsAsync();
+Console.WriteLine($"{hub.Name}: {hub.PartitionIds.Count} partitions");
+```
+
+## GetPartitionDetailsAsync
+
+Reads the sequence numbers and last enqueued time of one partition, such as to see how far behind a reader is.
+
+```csharp
+EventHubsPartitionDetails partition = await sending.GetPartitionDetailsAsync("0");
+Console.WriteLine($"last {partition.LastEnqueuedSequenceNumber} at {partition.LastEnqueuedOn}");
+```
 
 ## ProcessEventsAsync
 
@@ -146,3 +174,49 @@ var receivedEvent = EventHubsReceivedEvent.Create(
         return Task.CompletedTask;
     });
 ```
+
+## Reading without checkpoints
+
+`IEventHubsReadingClient` reads events as a stream, with no checkpoints and no sharing of partitions, for tools, tests and replays. For a service that must not lose its place, use `ProcessEventsAsync`.
+
+```csharp
+builder.Services.AddVifaa()
+    .AddEventHubsReading(options =>
+    {
+        options.FullyQualifiedNamespace = "contoso.servicebus.windows.net";
+        options.EventHubName = "orders";
+    });
+```
+
+It needs the **Azure Event Hubs Data Receiver** role. A consumer group allows 5 readers per partition at a time.
+
+## ReadEventsFromPartitionAsync
+
+Reads one partition from a position until the token is cancelled.
+
+```csharp
+await foreach (EventHubsReceivedEvent received in reading.ReadEventsFromPartitionAsync("0",
+    EventHubsStartPosition.FromEnqueuedTime(DateTimeOffset.UtcNow.AddHours(-1)), cancellationToken))
+    Console.WriteLine($"{received.SequenceNumber}: {received.Body}");
+```
+
+## ReadEventsAsync
+
+Reads every partition at once until the token is cancelled. Events of one partition are in order; across partitions they are not.
+
+```csharp
+await foreach (EventHubsReceivedEvent received in reading.ReadEventsAsync(startReadingAtEarliestEvent: true, cancellationToken))
+    Console.WriteLine(received.Body);
+```
+
+`CheckpointAsync` on these events throws `InvalidOperationException`: there is nowhere to store a checkpoint.
+
+## Not covered
+
+| Feature | Why |
+| --- | --- |
+| Creating namespaces, event hubs and consumer groups | Azure Resource Manager tasks. Use Bicep, Terraform or `Azure.ResourceManager.EventHubs`. |
+| Kafka clients | Event Hubs takes Kafka clients directly; use a Kafka library. |
+| Schema Registry | A separate package, `Azure.Data.SchemaRegistry`. |
+| Idempotent publishing | A preview option of the SDK's buffered producer. |
+

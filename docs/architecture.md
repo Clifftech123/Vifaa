@@ -42,6 +42,14 @@ The Azure SDK owns retries. Do not add a second retry layer.
 5. Install the packed package in an empty application, to check that it needs nothing else.
 6. Add its README, its guide in `docs/`, a row in the main README and a line in the changelog.
 
-## Decision 05 · Build and release
+## Decision 05 · Map the whole service
+
+Each package covers everything its Azure SDK can do from an application, so nobody has to install the SDK package beside it. Only deployment tasks, such as creating accounts, are left to Azure Resource Manager. Every guide ends with a **Not covered** table that says what is left out and why.
+
+- **One client per job.** When a service has two audiences, each gets its own interface and `Add...()` method, with its own rights: for example `IServiceBusMessagingClient` and `IServiceBusManagementClient`, or `IKeyVaultSecretClient`, `IKeyVaultKeyClient` and `IKeyVaultCertificateClient`. An application registers only what it uses.
+- **Small inputs get Vifaa types; large settings use the SDK's.** Service properties, access policies, HTTP headers, queue and container settings, certificate policies and the like have dozens of options that change with the service. Copying them would fall behind, so they are the Azure SDK types. Vifaa never gives one of its own types the name of an SDK type.
+- **Writes that can be repeated are retried; others are not.** Sending a push notification or starting a job is never retried, so a lost answer cannot deliver twice.
+
+## Decision 06 · Build and release
 
 `Directory.Build.props` at the root controls how the libraries are built and packed. `Directory.Packages.props` holds the version of every dependency. A package folder and its project file have the same name. Samples and tests cannot be packed. No credentials belong in project files or logs.

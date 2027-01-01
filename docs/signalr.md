@@ -39,6 +39,8 @@ User IDs and group names cannot contain `/`, `\`, `?` or `#`, or be `.` or `..`.
 
 [SendToUserAsync](#sendtouserasync), [SendToUsersAsync](#sendtousersasync), [SendToGroupAsync](#sendtogroupasync), [SendToGroupsAsync](#sendtogroupsasync), [SendToAllAsync](#sendtoallasync), [AddUserToGroupAsync](#addusertogroupasync), [RemoveUserFromGroupAsync](#removeuserfromgroupasync), [RemoveUserFromAllGroupsAsync](#removeuserfromallgroupsasync), [IsUserInGroupAsync](#isuseringroupasync), [UserExistsAsync](#userexistsasync), [NegotiateAsync](#negotiateasync)
 
+**Connections:** [SendToConnectionAsync](#sendtoconnectionasync), [SendToConnectionsAsync](#sendtoconnectionsasync), [AddConnectionToGroupAsync](#addconnectiontogroupasync), [RemoveConnectionFromGroupAsync](#removeconnectionfromgroupasync), [RemoveConnectionFromAllGroupsAsync](#removeconnectionfromallgroupsasync), [GetGroupConnectionIdsAsync](#getgroupconnectionidsasync), [GroupExistsAsync](#groupexistsasync), [ConnectionExistsAsync](#connectionexistsasync), [CloseConnectionAsync](#closeconnectionasync)
+
 ## SendToUserAsync
 
 Sends a message to every connection of one user. `orderChanged` is the method the clients listen on. The service does not say whether anyone received it.
@@ -63,6 +65,12 @@ Sends a message to every connection in a group.
 await signalr.SendToGroupAsync("sales", "stockChanged", new { Item = "rice", Count = 12 });
 ```
 
+Leave out connections, such as the one that made the change:
+
+```csharp
+await signalr.SendToGroupAsync("sales", "stockChanged", update, excludedConnectionIds: new[] { senderConnectionId });
+```
+
 ## SendToGroupsAsync
 
 Sends to several groups, with one request for each. A connection in two of them receives the message twice.
@@ -78,6 +86,8 @@ Sends a message to every connection of the hub.
 ```csharp
 await signalr.SendToAllAsync("announcement", "Maintenance starts in five minutes.");
 ```
+
+It also takes `excludedConnectionIds`.
 
 ## AddUserToGroupAsync
 
@@ -130,6 +140,79 @@ app.MapPost("/chat/negotiate", async (ISignalRMessagingClient signalr, ClaimsPri
 
 A SignalR client pointed at `/chat` calls that endpoint and follows it to the service. The token is a secret; `ToString()` and serialization leave it out. It is valid for one hour unless you pass another lifetime.
 
+## SendToConnectionAsync
+
+Sends a message to one connection, such as a reply to the browser tab that asked. A connection id is what the client gets when it connects.
+
+```csharp
+await signalr.SendToConnectionAsync(connectionId, "exportReady", new { Url = downloadUrl });
+```
+
+## SendToConnectionsAsync
+
+Sends a message to several connections.
+
+```csharp
+await signalr.SendToConnectionsAsync(new[] { first, second }, "refresh", null);
+```
+
+## AddConnectionToGroupAsync
+
+Adds one connection to a group. Unlike a user's membership, it ends when the connection closes.
+
+```csharp
+await signalr.AddConnectionToGroupAsync("room-7", connectionId);
+```
+
+## RemoveConnectionFromGroupAsync
+
+Removes one connection from a group.
+
+```csharp
+await signalr.RemoveConnectionFromGroupAsync("room-7", connectionId);
+```
+
+## RemoveConnectionFromAllGroupsAsync
+
+Removes a connection from every group.
+
+```csharp
+await signalr.RemoveConnectionFromAllGroupsAsync(connectionId);
+```
+
+## GetGroupConnectionIdsAsync
+
+Lists the connections in a group.
+
+```csharp
+await foreach (string id in signalr.GetGroupConnectionIdsAsync("room-7"))
+    Console.WriteLine(id);
+```
+
+## GroupExistsAsync
+
+Checks whether a group has any connection.
+
+```csharp
+bool active = await signalr.GroupExistsAsync("room-7");
+```
+
+## ConnectionExistsAsync
+
+Checks whether a connection is open.
+
+```csharp
+bool open = await signalr.ConnectionExistsAsync(connectionId);
+```
+
+## CloseConnectionAsync
+
+Closes a connection, with a reason the client receives.
+
+```csharp
+await signalr.CloseConnectionAsync(connectionId, reason: "Signed out on another device.");
+```
+
 ## Your own SDK client
 
 For a setup the options do not cover, register a `ServiceManager` from `Microsoft.Azure.SignalR.Management`, or pass a factory. You still set `HubName`. Serialization and retries are then the ones you gave that client.
@@ -141,3 +224,12 @@ builder.Services.AddVifaa()
             .WithOptions(o => o.ConnectionString = builder.Configuration["SignalR:ConnectionString"])
             .BuildServiceManager());
 ```
+
+## Not covered
+
+| Feature | Why |
+| --- | --- |
+| Creating SignalR resources, scaling units and upstream settings | Azure Resource Manager tasks. Use Bicep, Terraform or `Azure.ResourceManager.SignalR`. |
+| Receiving messages from clients | Clients call hub methods on your ASP.NET Core server, or an upstream endpoint; this client only sends. |
+| Streaming and client results | They need a persistent server connection, not the REST API. |
+

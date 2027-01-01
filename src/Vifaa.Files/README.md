@@ -34,10 +34,12 @@ public sealed class ReportStore(IFileStorageClient files)
 
 ## What you can do
 
-- Create, list and delete shares, and set their quota
-- Create, list and delete directories
-- Upload from a stream or bytes, and stream downloads
-- Read details and metadata, copy and delete files
+- Create, list, delete and restore shares; set quota, tier, metadata and access policies
+- Create, list, rename and delete directories
+- Upload and stream files, or write them in ranges
+- Read details and metadata, copy, rename and delete files
+- Share snapshots, leases, open handles and NFS links
+- Windows permissions and service settings
 
 See the [Files guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/files.md) for every method with an example.
 

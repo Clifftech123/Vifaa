@@ -15,6 +15,9 @@ internal static class ServiceBusRequestExecutor {
         catch (UnauthorizedAccessException error) {
             throw new AzureServiceException(failureMessage, "Unauthorized", null, error);
         }
+        catch (Azure.RequestFailedException error) {
+            throw new AzureServiceException(failureMessage, error.ErrorCode, error.Status, error);
+        }
     }
 
     internal static async Task<T> ExecuteAsync<T>(Func<Task<T>> request, string failureMessage) {
@@ -30,5 +33,15 @@ internal static class ServiceBusRequestExecutor {
         catch (UnauthorizedAccessException error) {
             throw new AzureServiceException(failureMessage, "Unauthorized", null, error);
         }
+        catch (Azure.RequestFailedException error) {
+            throw new AzureServiceException(failureMessage, error.ErrorCode, error.Status, error);
+        }
+    }
+
+    internal static async IAsyncEnumerable<T> StreamAsync<T>(IAsyncEnumerable<T> source, string failureMessage,
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken) {
+        await using var items = source.GetAsyncEnumerator(cancellationToken);
+        while (await ExecuteAsync(async () => await items.MoveNextAsync().ConfigureAwait(false), failureMessage).ConfigureAwait(false))
+            yield return items.Current;
     }
 }

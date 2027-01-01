@@ -5,3 +5,5 @@ global using Azure.Storage.Files.DataLake;
 global using Azure.Storage.Files.DataLake.Models;
 global using Vifaa.DataLake.Internal;
 global using Vifaa.DataLake.Models;
+global using Azure.Storage;
+global using Azure.Storage.Sas;

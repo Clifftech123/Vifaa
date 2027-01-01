@@ -41,11 +41,14 @@ With `overwrite: false`, the upload fails if the blob already exists and the exi
 
 - Upload from a stream, bytes or a file, and read back as a stream, bytes or a file
 - List blobs as a stream, so large containers never have to fit in memory
-- Copy, move, rename and delete blobs
-- Create, list and delete containers
-- Read and set metadata, content type and access tier
-- Create and list snapshots
-- Create temporary SAS links
+- Copy, move, rename and delete blobs, and copy from any address
+- Create, list, delete and restore containers
+- Read and set metadata, tags, HTTP headers and access tier; find blobs by tag
+- Versions, snapshots, soft delete, legal holds and immutability policies
+- Block, append and page blobs, and leases on blobs and containers
+- Stored access policies, service settings and account details
+- Temporary links signed with the account key or with the application's identity
+- Query CSV and JSON blobs in the service
 
 See the [Blobs guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/blobs.md) for every method with an example.
 

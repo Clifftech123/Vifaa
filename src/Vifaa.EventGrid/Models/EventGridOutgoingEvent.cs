@@ -68,6 +68,12 @@ public class EventGridOutgoingEvent {
     /// </summary>
     public IDictionary<string, object> ExtensionAttributes { get; } = new Dictionary<string, object>();
 
+    /// <summary>
+    /// Optional. The version of the data's shape, for a topic that takes the Event Grid format. The default is
+    /// <c>1.0</c>. CloudEvents topics ignore it.
+    /// </summary>
+    public string? DataVersion { get; set; }
+
     internal byte[] Data { get; }
 
     /// <summary>Whether <see cref="Data"/> is JSON to place in the event as it is. Other data is sent as base64.</summary>

@@ -2,7 +2,7 @@ namespace Vifaa.Blobs;
 
 public partial class BlobStorageClient {
     /// <summary>
-    /// The <see cref="UploadBlobAsync(string, string, Stream, string, bool, CancellationToken)"/> operation
+    /// The <see cref="UploadBlobAsync(string, string, Stream, string, bool, string, CancellationToken)"/> operation
     /// uploads the content of a stream to a blob. With <paramref name="overwrite"/> set to <c>false</c>, an
     /// existing blob is left untouched and the upload fails.
     /// </summary>
@@ -21,6 +21,9 @@ public partial class BlobStorageClient {
     /// <param name="overwrite">
     /// Whether to replace what is already there. The default is <c>true</c>.
     /// </param>
+    /// <param name="leaseId">
+    /// Optional. The ID of the blob's active lease. While a blob is leased, Azure rejects writes that do not carry it.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -38,12 +41,13 @@ public partial class BlobStorageClient {
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public async Task<BlobUploadResult> UploadBlobAsync(string containerName, string blobName, Stream content, string? contentType = null, bool overwrite = true, CancellationToken cancellationToken = default) {
+    public async Task<BlobUploadResult> UploadBlobAsync(string containerName, string blobName, Stream content, string? contentType = null, bool overwrite = true, string? leaseId = null, CancellationToken cancellationToken = default) {
         var blob = GetBlob(containerName, blobName);
         if (content == null) throw new ArgumentNullException(nameof(content));
 
         var options = new BlobUploadOptions();
-        if (!overwrite) options.Conditions = new BlobRequestConditions { IfNoneMatch = ETag.All };
+        if (!overwrite || leaseId != null)
+            options.Conditions = new BlobRequestConditions { IfNoneMatch = overwrite ? null : ETag.All, LeaseId = leaseId };
         if (!string.IsNullOrWhiteSpace(contentType)) options.HttpHeaders = new BlobHttpHeaders { ContentType = contentType };
 
         var response = await StorageRequestExecutor.ExecuteAsync(
@@ -56,7 +60,7 @@ public partial class BlobStorageClient {
     }
 
     /// <summary>
-    /// The <see cref="UploadBlobAsync(string, string, byte[], string, bool, CancellationToken)"/> operation
+    /// The <see cref="UploadBlobAsync(string, string, byte[], string, bool, string, CancellationToken)"/> operation
     /// uploads an array of bytes to a blob. With <paramref name="overwrite"/> set to <c>false</c>, an existing
     /// blob is left untouched and the upload fails.
     /// </summary>
@@ -75,6 +79,9 @@ public partial class BlobStorageClient {
     /// <param name="overwrite">
     /// Whether to replace what is already there. The default is <c>true</c>.
     /// </param>
+    /// <param name="leaseId">
+    /// Optional. The ID of the blob's active lease. While a blob is leased, Azure rejects writes that do not carry it.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -92,10 +99,10 @@ public partial class BlobStorageClient {
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    public async Task<BlobUploadResult> UploadBlobAsync(string containerName, string blobName, byte[] content, string? contentType = null, bool overwrite = true, CancellationToken cancellationToken = default) {
+    public async Task<BlobUploadResult> UploadBlobAsync(string containerName, string blobName, byte[] content, string? contentType = null, bool overwrite = true, string? leaseId = null, CancellationToken cancellationToken = default) {
         if (content == null) throw new ArgumentNullException(nameof(content));
         using var stream = new MemoryStream(content, writable: false);
-        return await UploadBlobAsync(containerName, blobName, stream, contentType, overwrite, cancellationToken).ConfigureAwait(false);
+        return await UploadBlobAsync(containerName, blobName, stream, contentType, overwrite, leaseId, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -140,7 +147,7 @@ public partial class BlobStorageClient {
     public async Task<BlobUploadResult> UploadBlobFromFileAsync(string containerName, string blobName, string filePath, string? contentType = null, bool overwrite = true, CancellationToken cancellationToken = default) {
         Guard.NotBlank(filePath, nameof(filePath));
         using var file = File.OpenRead(filePath);
-        return await UploadBlobAsync(containerName, blobName, file, contentType, overwrite, cancellationToken).ConfigureAwait(false);
+        return await UploadBlobAsync(containerName, blobName, file, contentType, overwrite, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>

@@ -1,6 +1,6 @@
 # Vifaa.EventHubs
 
-Send events to Azure Event Hubs, and read them with checkpoints so that a restarted application continues where it stopped. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
+Send events to Azure Event Hubs, and read them with or without checkpoints. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
 
 ## Install
 
@@ -72,11 +72,10 @@ public sealed class OrderWorker(IEventHubsProcessingClient processing, ILogger<O
 
 ## What you can do
 
-- Send one event or many, with an optional partition key that keeps related events in order
-- Read every partition, shared between all running copies of your application
-- Checkpoint after handling, so nothing is skipped after a restart
-
-Events are delivered **at least once**. The events since the last checkpoint are handled again after a restart, so handling an event twice must be safe.
+- Send one event or many, with a partition key or to a chosen partition
+- Read every partition, shared between all running copies of your application, with checkpoints
+- Read one partition or all of them from any position, for tools and replays
+- Read the partitions of the event hub and how far each has got
 
 See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/eventhubs.md) for every method with an example.
 
@@ -85,7 +84,7 @@ See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/eventhubs.m
 | To | Role | Grant it on |
 | --- | --- | --- |
 | Send events | Azure Event Hubs Data Sender | The event hub |
-| Read events | Azure Event Hubs Data Receiver | The event hub |
+| Read events, with or without checkpoints | Azure Event Hubs Data Receiver | The event hub |
 | Keep checkpoints | Storage Blob Data Contributor | The checkpoint container |
 
 Event Hubs is billed for capacity and, on the Basic and Standard tiers, for events sent. Each checkpoint is a write to Blob Storage. See [the guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/eventhubs.md#permissions-and-costs) for limits and details.

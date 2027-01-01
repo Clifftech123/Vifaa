@@ -35,7 +35,7 @@ public partial class EventGridPublishingClient {
     /// </exception>
     public Task SendEventAsync(EventGridOutgoingEvent outgoingEvent, CancellationToken cancellationToken = default) {
         if (outgoingEvent == null) throw new ArgumentNullException(nameof(outgoingEvent));
-        return SendAsync([CloudEventMapper.ToCloudEvent(outgoingEvent)], "Failed to publish an event.", cancellationToken);
+        return SendAsync([outgoingEvent], "Failed to publish an event.", cancellationToken);
     }
 
     /// <summary>
@@ -73,19 +73,63 @@ public partial class EventGridPublishingClient {
     /// </exception>
     public Task SendEventsAsync(IEnumerable<EventGridOutgoingEvent> outgoingEvents, CancellationToken cancellationToken = default) {
         if (outgoingEvents == null) throw new ArgumentNullException(nameof(outgoingEvents));
-        var cloudEvents = new List<CloudEvent>();
+        var events = new List<EventGridOutgoingEvent>();
         foreach (var outgoingEvent in outgoingEvents) {
             if (outgoingEvent == null) throw new ArgumentException("An event is null.", nameof(outgoingEvents));
-            if (cloudEvents.Count == MaxEventsPerRequest)
+            if (events.Count == MaxEventsPerRequest)
                 throw new ArgumentException($"Send at most {MaxEventsPerRequest} events at a time.", nameof(outgoingEvents));
-            cloudEvents.Add(CloudEventMapper.ToCloudEvent(outgoingEvent));
+            events.Add(outgoingEvent);
         }
 
-        return SendAsync(cloudEvents, "Failed to publish events.", cancellationToken);
+        // Mapped before sending, so a bad event fails here and nothing is sent.
+        return SendAsync(events, "Failed to publish events.", cancellationToken);
     }
 
-    private Task SendAsync(List<CloudEvent> cloudEvents, string failureMessage, CancellationToken cancellationToken) =>
-        EventGridRequestExecutor.ExecuteAsync(
-            () => cloudEvents.Count == 0 ? Task.CompletedTask : _publisherClient.SendEventsAsync(cloudEvents, cancellationToken),
+    /// <inheritdoc/>
+    public Task SendEncodedEventsAsync(ReadOnlyMemory<byte> events, CancellationToken cancellationToken = default) {
+        if (events.IsEmpty) throw new ArgumentException("The events are empty.", nameof(events));
+        // Check the shape here: Azure would answer a bare object or other JSON with a less helpful 400.
+        using (var document = ParseArray(events)) {
+            if (document.RootElement.GetArrayLength() > MaxEventsPerRequest)
+                throw new ArgumentException($"Send at most {MaxEventsPerRequest} events at a time.", nameof(events));
+        }
+        return EventGridRequestExecutor.ExecuteAsync(
+            () => _schema == EventGridEventSchema.CloudEvents
+                ? _publisherClient.SendEncodedCloudEventsAsync(events, cancellationToken)
+                : _publisherClient.SendEventsAsync(SplitArray(events), cancellationToken),
+            "Failed to publish events.", cancellationToken);
+    }
+
+    private Task SendAsync(List<EventGridOutgoingEvent> events, string failureMessage, CancellationToken cancellationToken) {
+        if (_schema == EventGridEventSchema.CloudEvents) {
+            var cloudEvents = events.Select(CloudEventMapper.ToCloudEvent).ToList();
+            return EventGridRequestExecutor.ExecuteAsync(
+                () => cloudEvents.Count == 0 ? Task.CompletedTask : _publisherClient.SendEventsAsync(cloudEvents, cancellationToken),
+                failureMessage, cancellationToken);
+        }
+        var gridEvents = events.Select(EventGridEventMapper.ToEventGridEvent).ToList();
+        return EventGridRequestExecutor.ExecuteAsync(
+            () => gridEvents.Count == 0 ? Task.CompletedTask : _publisherClient.SendEventsAsync(gridEvents, cancellationToken),
             failureMessage, cancellationToken);
+    }
+
+    private static System.Text.Json.JsonDocument ParseArray(ReadOnlyMemory<byte> events) {
+        System.Text.Json.JsonDocument document;
+        try {
+            document = System.Text.Json.JsonDocument.Parse(events);
+        }
+        catch (System.Text.Json.JsonException error) {
+            throw new ArgumentException("The events are not valid JSON.", nameof(events), error);
+        }
+        if (document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Array) {
+            document.Dispose();
+            throw new ArgumentException("The events must be a JSON array.", nameof(events));
+        }
+        return document;
+    }
+
+    private static List<BinaryData> SplitArray(ReadOnlyMemory<byte> events) {
+        using var document = System.Text.Json.JsonDocument.Parse(events);
+        return document.RootElement.EnumerateArray().Select(element => BinaryData.FromString(element.GetRawText())).ToList();
+    }
 }

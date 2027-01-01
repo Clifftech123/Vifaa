@@ -11,9 +11,5 @@ public class KeyVaultSecretOptions {
 
     /// <summary>The <see cref="Validate"/> operation checks that the address is a plain HTTPS address.</summary>
     /// <exception cref="ArgumentException">The address is missing or not valid.</exception>
-    public void Validate() {
-        if (VaultUri == null || !VaultUri.IsAbsoluteUri || VaultUri.Scheme != Uri.UriSchemeHttps ||
-            VaultUri.UserInfo.Length != 0 || VaultUri.Query.Length != 0)
-            throw new ArgumentException("Set VaultUri to the HTTPS address of the vault.");
-    }
+    public void Validate() => KeyVaultNames.RequireVaultUri(VaultUri);
 }

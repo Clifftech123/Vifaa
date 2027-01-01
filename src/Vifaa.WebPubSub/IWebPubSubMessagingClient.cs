@@ -209,6 +209,10 @@ public interface IWebPubSubMessagingClient {
     /// <param name="excludedConnectionIds">
     /// Optional. Connections that do not get the message, such as the one it came from.
     /// </param>
+    /// <param name="filter">
+    /// Optional. An OData filter, such as <c>userId ne 'ama'</c> or <c>'sales' in groups</c>. Only the
+    /// connections it matches get the message.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -228,7 +232,7 @@ public interface IWebPubSubMessagingClient {
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    Task SendToAllAsync(WebPubSubOutgoingMessage message, IEnumerable<string>? excludedConnectionIds = null, CancellationToken cancellationToken = default);
+    Task SendToAllAsync(WebPubSubOutgoingMessage message, IEnumerable<string>? excludedConnectionIds = null, string? filter = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The <see cref="SendToGroupAsync"/> operation broadcasts a message to every connection in a group.
@@ -242,6 +246,10 @@ public interface IWebPubSubMessagingClient {
     /// <param name="excludedConnectionIds">
     /// Optional. Connections that do not get the message, such as the one it came from.
     /// </param>
+    /// <param name="filter">
+    /// Optional. An OData filter, such as <c>userId ne 'ama'</c> or <c>'sales' in groups</c>. Only the
+    /// connections it matches get the message.
+    /// </param>
     /// <param name="cancellationToken">
     /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be
     /// cancelled.
@@ -261,7 +269,7 @@ public interface IWebPubSubMessagingClient {
     /// <exception cref="ArgumentNullException">
     /// A required argument is <c>null</c>.
     /// </exception>
-    Task SendToGroupAsync(string groupName, WebPubSubOutgoingMessage message, IEnumerable<string>? excludedConnectionIds = null, CancellationToken cancellationToken = default);
+    Task SendToGroupAsync(string groupName, WebPubSubOutgoingMessage message, IEnumerable<string>? excludedConnectionIds = null, string? filter = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// The <see cref="GetClientAccessUriAsync"/> operation creates the address a client uses to connect to the hub.
@@ -289,4 +297,389 @@ public interface IWebPubSubMessagingClient {
     /// A required argument is <c>null</c>.
     /// </exception>
     Task<WebPubSubClientAccessUri> GetClientAccessUriAsync(WebPubSubClientAccessOptions? options = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="SendToUserAsync"/> operation sends a message to every connection of a user.
+    /// </summary>
+    /// <param name="userId">
+    /// The id of the user.
+    /// </param>
+    /// <param name="message">
+    /// The message, made with <see cref="WebPubSubOutgoingMessage"/>.
+    /// </param>
+    /// <param name="filter">
+    /// Optional. An OData filter, such as <c>userId ne 'ama'</c>. Only the connections it matches are affected.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// A <see cref="Task"/> that completes when the service accepts the message.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureServiceException"/> will be thrown if a failure occurs.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// A name, identifier or value is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    Task SendToUserAsync(string userId, WebPubSubOutgoingMessage message, string? filter = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="SendToConnectionAsync"/> operation sends a message to one connection.
+    /// </summary>
+    /// <param name="connectionId">
+    /// The id of the connection.
+    /// </param>
+    /// <param name="message">
+    /// The message, made with <see cref="WebPubSubOutgoingMessage"/>.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// A <see cref="Task"/> that completes when the service accepts the message.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureServiceException"/> will be thrown if a failure occurs.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// A name, identifier or value is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    Task SendToConnectionAsync(string connectionId, WebPubSubOutgoingMessage message, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="UserExistsAsync"/> operation checks whether a user has at least one open connection.
+    /// </summary>
+    /// <param name="userId">
+    /// The id of the user.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// <c>true</c> when the user is connected; otherwise <c>false</c>.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureServiceException"/> will be thrown if a failure occurs.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// A name, identifier or value is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    Task<bool> UserExistsAsync(string userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="ConnectionExistsAsync"/> operation checks whether a connection is open.
+    /// </summary>
+    /// <param name="connectionId">
+    /// The id of the connection.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// <c>true</c> when the connection is open; otherwise <c>false</c>.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureServiceException"/> will be thrown if a failure occurs.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// A name, identifier or value is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    Task<bool> ConnectionExistsAsync(string connectionId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="GroupExistsAsync"/> operation checks whether a group has at least one connection.
+    /// </summary>
+    /// <param name="groupName">
+    /// The name of the group.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// <c>true</c> when the group has a connection; otherwise <c>false</c>.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureServiceException"/> will be thrown if a failure occurs.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// A name, identifier or value is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    Task<bool> GroupExistsAsync(string groupName, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="CloseConnectionAsync"/> operation closes one connection.
+    /// </summary>
+    /// <param name="connectionId">
+    /// The id of the connection.
+    /// </param>
+    /// <param name="reason">
+    /// Optional. Why it was closed. The client receives it.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// A <see cref="Task"/> that completes when the connection is closed.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureServiceException"/> will be thrown if a failure occurs.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// A name, identifier or value is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    Task CloseConnectionAsync(string connectionId, string? reason = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="CloseUserConnectionsAsync"/> operation closes every connection of a user, such as when the
+    /// user signs out.
+    /// </summary>
+    /// <param name="userId">
+    /// The id of the user.
+    /// </param>
+    /// <param name="excludedConnectionIds">
+    /// Optional. The connections to leave out.
+    /// </param>
+    /// <param name="reason">
+    /// Optional. Why the connections were closed. The clients receive it.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// A <see cref="Task"/> that completes when the connections are closed.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureServiceException"/> will be thrown if a failure occurs.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// A name, identifier or value is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    Task CloseUserConnectionsAsync(string userId, IEnumerable<string>? excludedConnectionIds = null, string? reason = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="CloseGroupConnectionsAsync"/> operation closes every connection in a group.
+    /// </summary>
+    /// <param name="groupName">
+    /// The name of the group.
+    /// </param>
+    /// <param name="excludedConnectionIds">
+    /// Optional. The connections to leave out.
+    /// </param>
+    /// <param name="reason">
+    /// Optional. Why the connections were closed. The clients receive it.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// A <see cref="Task"/> that completes when the connections are closed.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureServiceException"/> will be thrown if a failure occurs.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// A name, identifier or value is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    Task CloseGroupConnectionsAsync(string groupName, IEnumerable<string>? excludedConnectionIds = null, string? reason = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="CloseAllConnectionsAsync"/> operation closes every connection of the hub.
+    /// </summary>
+    /// <param name="excludedConnectionIds">
+    /// Optional. The connections to leave out.
+    /// </param>
+    /// <param name="reason">
+    /// Optional. Why the connections were closed. The clients receive it.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// A <see cref="Task"/> that completes when the connections are closed.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureServiceException"/> will be thrown if a failure occurs.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// A name, identifier or value is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    Task CloseAllConnectionsAsync(IEnumerable<string>? excludedConnectionIds = null, string? reason = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="AddConnectionsToGroupsAsync"/> operation adds the connections that match a filter to several
+    /// groups, in one request.
+    /// </summary>
+    /// <param name="groupNames">
+    /// The names of the groups. An empty list changes nothing.
+    /// </param>
+    /// <param name="filter">
+    /// Optional. An OData filter, such as <c>userId eq 'ama'</c>. Without one, every connection is added.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// A <see cref="Task"/> that completes when the connections are in the groups.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureServiceException"/> will be thrown if a failure occurs.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// A name, identifier or value is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    Task AddConnectionsToGroupsAsync(IEnumerable<string> groupNames, string? filter = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="RemoveConnectionsFromGroupsAsync"/> operation removes the connections that match a filter
+    /// from several groups, in one request.
+    /// </summary>
+    /// <param name="groupNames">
+    /// The names of the groups. An empty list changes nothing.
+    /// </param>
+    /// <param name="filter">
+    /// Optional. An OData filter, such as <c>userId eq 'ama'</c>. Without one, every connection is removed.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// A <see cref="Task"/> that completes when the connections are out of the groups.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureServiceException"/> will be thrown if a failure occurs.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// A name, identifier or value is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    Task RemoveConnectionsFromGroupsAsync(IEnumerable<string> groupNames, string? filter = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="GrantPermissionAsync"/> operation lets a connection send to, or join and leave, a group.
+    /// </summary>
+    /// <param name="connectionId">
+    /// The id of the connection.
+    /// </param>
+    /// <param name="permission">
+    /// The permission.
+    /// </param>
+    /// <param name="groupName">
+    /// Optional. The group the permission is for. Leave it out for every group.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// A <see cref="Task"/> that completes when the permission is granted.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureServiceException"/> will be thrown if a failure occurs.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// A name, identifier or value is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="permission"/> is not one of the defined values.
+    /// </exception>
+    Task GrantPermissionAsync(string connectionId, WebPubSubConnectionPermission permission, string? groupName = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="RevokePermissionAsync"/> operation takes a granted permission away from a connection.
+    /// </summary>
+    /// <param name="connectionId">
+    /// The id of the connection.
+    /// </param>
+    /// <param name="permission">
+    /// The permission.
+    /// </param>
+    /// <param name="groupName">
+    /// Optional. The group the permission is for. Leave it out for every group.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// A <see cref="Task"/> that completes when the permission is revoked.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureServiceException"/> will be thrown if a failure occurs.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// A name, identifier or value is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="permission"/> is not one of the defined values.
+    /// </exception>
+    Task RevokePermissionAsync(string connectionId, WebPubSubConnectionPermission permission, string? groupName = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The <see cref="HasPermissionAsync"/> operation checks whether a connection has a permission.
+    /// </summary>
+    /// <param name="connectionId">
+    /// The id of the connection.
+    /// </param>
+    /// <param name="permission">
+    /// The permission.
+    /// </param>
+    /// <param name="groupName">
+    /// Optional. The group the permission is for. Leave it out for every group.
+    /// </param>
+    /// <param name="cancellationToken">
+    /// Optional <see cref="CancellationToken"/> to propagate notifications that the operation should be cancelled.
+    /// </param>
+    /// <returns>
+    /// <c>true</c> when the connection has the permission; otherwise <c>false</c>.
+    /// </returns>
+    /// <remarks>
+    /// An <see cref="AzureServiceException"/> will be thrown if a failure occurs.
+    /// </remarks>
+    /// <exception cref="ArgumentException">
+    /// A name, identifier or value is empty or not valid.
+    /// </exception>
+    /// <exception cref="ArgumentNullException">
+    /// A required argument is <c>null</c>.
+    /// </exception>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// <paramref name="permission"/> is not one of the defined values.
+    /// </exception>
+    Task<bool> HasPermissionAsync(string connectionId, WebPubSubConnectionPermission permission, string? groupName = null, CancellationToken cancellationToken = default);
 }

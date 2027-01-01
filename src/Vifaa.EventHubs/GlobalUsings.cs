@@ -9,3 +9,4 @@ global using Azure.Messaging.EventHubs.Producer;
 global using Azure.Storage.Blobs;
 global using Vifaa.EventHubs.Internal;
 global using Vifaa.EventHubs.Models;
+global using Azure.Messaging.EventHubs.Consumer;

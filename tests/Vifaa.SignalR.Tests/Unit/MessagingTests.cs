@@ -55,7 +55,7 @@ public class MessagingTests {
         _all.Setup(x => x.SendCoreAsync("changed", It.IsAny<object?[]>(), source.Token))
             .Callback(source.Cancel).ThrowsAsync(new AzureSignalRException("cancelled", new OperationCanceledException()));
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Client().SendToAllAsync("changed", 1, source.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Client().SendToAllAsync("changed", 1, cancellationToken: source.Token));
     }
 
     [Fact]

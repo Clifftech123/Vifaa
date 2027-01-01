@@ -1,6 +1,6 @@
 # Vifaa.WebPubSub
 
-Manage group membership and broadcast messages with Azure Web PubSub. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
+Send messages and manage connections with Azure Web PubSub. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
 
 ## Install
 
@@ -42,8 +42,10 @@ public sealed class RoomNotifier(IWebPubSubMessagingClient webPubSub)
 
 ## What you can do
 
+- Broadcast text, JSON or bytes to the hub, a group, a user or a connection, with OData filters
 - Add users and connections to groups, remove them, and list the connections of a group
-- Broadcast text, JSON or bytes to the whole hub or to one group
+- Check users, connections and groups, and close connections
+- Grant and revoke the permissions of a connection
 - Create the address a client connects with. It is a secret, and `ToString()` leaves it out
 
 See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/webpubsub.md) for every method with an example.

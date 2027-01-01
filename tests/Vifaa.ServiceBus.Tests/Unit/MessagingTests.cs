@@ -122,14 +122,41 @@ public class MessagingTests {
     }
 
     [Fact]
-    public async Task SeveralMessagesAreSentInOneRequest() {
-        IEnumerable<ServiceBusMessage>? sent = null;
-        _sender.Setup(x => x.SendMessagesAsync(It.IsAny<IEnumerable<ServiceBusMessage>>(), default))
-            .Callback<IEnumerable<ServiceBusMessage>, CancellationToken>((messages, _) => sent = messages);
+    public async Task MessagesThatFitOneBatchAreSentTogether() {
+        var stores = SetupBatches(capacity: 10);
 
         await Client().SendMessagesAsync("orders", [new ServiceBusOutgoingMessage("a"), new ServiceBusOutgoingMessage("b")]);
 
-        Assert.Equal(["a", "b"], sent!.Select(message => message.Body.ToString()));
+        Assert.Equal([["a", "b"]], stores.Select(store => store.Select(m => m.Body.ToString()).ToArray()));
+    }
+
+    [Fact]
+    public async Task MoreMessagesThanABatchHoldsGoOutInSeveralBatchesInOrder() {
+        var stores = SetupBatches(capacity: 2);
+
+        await Client().SendMessagesAsync("orders", new[] { "a", "b", "c", "d", "e" }.Select(text => new ServiceBusOutgoingMessage(text)));
+
+        Assert.Equal([["a", "b"], ["c", "d"], ["e"]], stores.Select(store => store.Select(m => m.Body.ToString()).ToArray()));
+        _sender.Verify(x => x.SendMessagesAsync(It.IsAny<ServiceBusMessageBatch>(), default), Times.Exactly(3));
+    }
+
+    [Fact]
+    public async Task AMessageTooLargeForAnyBatchIsRejected() {
+        SetupBatches(capacity: 0);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => Client().SendMessagesAsync("orders", [new ServiceBusOutgoingMessage("big")]));
+        _sender.Verify(x => x.SendMessagesAsync(It.IsAny<ServiceBusMessageBatch>(), default), Times.Never);
+    }
+
+    // Each batch created holds at most `capacity` messages; the returned list collects what each one carried.
+    private List<List<ServiceBusMessage>> SetupBatches(int capacity) {
+        var stores = new List<List<ServiceBusMessage>>();
+        _sender.Setup(x => x.CreateMessageBatchAsync(default)).ReturnsAsync(() => {
+            var store = new List<ServiceBusMessage>();
+            stores.Add(store);
+            return ServiceBusModelFactory.ServiceBusMessageBatch(1024, store, tryAddCallback: _ => store.Count < capacity);
+        });
+        return stores;
     }
 
     [Fact]

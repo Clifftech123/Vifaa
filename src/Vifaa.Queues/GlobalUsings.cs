@@ -4,3 +4,5 @@ global using Azure.Storage.Queues;
 global using Azure.Storage.Queues.Models;
 global using Vifaa.Queues.Internal;
 global using Vifaa.Queues.Models;
+global using Azure.Storage;
+global using Azure.Storage.Sas;

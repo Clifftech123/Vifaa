@@ -26,7 +26,7 @@ public static class EventGridPublishingBuilderExtensions {
             configure(options);
             options.Validate();
         }
-        return builder.AddServiceClient<EventGridPublisherClient, IEventGridPublishingClient>(factory, EventGridPublishingClient.FromClient,
+        return builder.AddServiceClient<EventGridPublisherClient, IEventGridPublishingClient>(factory, client => EventGridPublishingClient.FromClient(client, options?.Schema ?? EventGridEventSchema.CloudEvents),
             options == null ? null : (retry, credential) => new EventGridPublishingClient(options, retry, credential),
             "Set Endpoint in AddEventGridPublishing(options => ...), or register an EventGridPublisherClient.");
     }

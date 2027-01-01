@@ -39,17 +39,19 @@ public sealed class ExportStore(IDataLakeStorageClient lake)
 
 ## What you can do
 
-- Create, list and delete file systems
+- Create, list, delete and restore file systems and paths
 - Create and delete directories, and list what is in them, one level or all levels
-- Upload from a stream or bytes, and stream downloads
+- Upload and stream files, or write them with append and flush
 - Rename and move files and directories without copying
-- Read file details, check what exists and delete files
+- Access control lists, owners and permissions, one path or a whole tree
+- Metadata, tags, leases, scheduled deletion and queries on CSV and JSON files
+- Temporary links signed with the application's identity
 
 See the [Data Lake guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/datalake.md) for every method with an example.
 
 ## Permissions and costs
 
-With managed identity, give the application the **Storage Blob Data Contributor** role, or **Storage Blob Data Reader** if it only reads. An account key needs no role.
+With managed identity, give the application the **Storage Blob Data Contributor** role, or **Storage Blob Data Reader** if it only reads. Changing owners and access control lists needs **Storage Blob Data Owner**. An account key needs no role.
 
 You pay for stored data and for operations. Reads and writes are billed for every 4 MiB, and a rename costs far more than a write. The guide has the details.
 

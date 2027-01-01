@@ -84,6 +84,20 @@ Other codes are the names StackExchange.Redis gives to the failure. Vifaa does n
 
 [GetOrCreateValueAsync](#getorcreatevalueasync), [GetValueIfExistsAsync](#getvalueifexistsasync), [SetValueAsync](#setvalueasync), [GetTextIfExistsAsync](#gettextifexistsasync), [SetTextAsync](#settextasync), [GetBytesIfExistsAsync](#getbytesifexistsasync), [SetBytesAsync](#setbytesasync), [DeleteValueAsync](#deletevalueasync), [ValueExistsAsync](#valueexistsasync)
 
+**Expiration and messages:** [GetTimeToLiveAsync](#gettimetoliveasync), [SetExpirationAsync](#setexpirationasync), [PublishMessageAsync](#publishmessageasync)
+
+**Counters:** [IncrementCounterAsync](#incrementcounterasync), [GetCounterIfExistsAsync](#getcounterifexistsasync)
+
+**Hashes:** [SetHashFieldsAsync](#sethashfieldsasync), [GetHashFieldIfExistsAsync](#gethashfieldifexistsasync), [GetHashFieldsAsync](#gethashfieldsasync), [HashFieldExistsAsync](#hashfieldexistsasync), [DeleteHashFieldsAsync](#deletehashfieldsasync), [IncrementHashFieldAsync](#incrementhashfieldasync)
+
+**Lists:** [AddListItemsAsync](#addlistitemsasync), [RemoveFirstListItemAsync](#removefirstlistitemasync), [RemoveLastListItemAsync](#removelastlistitemasync), [GetListItemsAsync](#getlistitemsasync), [GetListLengthAsync](#getlistlengthasync), [TrimListAsync](#trimlistasync)
+
+**Sets:** [AddSetMembersAsync](#addsetmembersasync), [RemoveSetMembersAsync](#removesetmembersasync), [GetSetMembersAsync](#getsetmembersasync), [SetMemberExistsAsync](#setmemberexistsasync), [GetSetLengthAsync](#getsetlengthasync)
+
+**Sorted sets:** [AddSortedSetMembersAsync](#addsortedsetmembersasync), [IncrementSortedSetScoreAsync](#incrementsortedsetscoreasync), [GetSortedSetMembersByRankAsync](#getsortedsetmembersbyrankasync), [GetSortedSetMembersByScoreAsync](#getsortedsetmembersbyscoreasync), [GetSortedSetRankAsync](#getsortedsetrankasync), [GetSortedSetScoreAsync](#getsortedsetscoreasync), [RemoveSortedSetMembersAsync](#removesortedsetmembersasync), [GetSortedSetLengthAsync](#getsortedsetlengthasync)
+
+**Locks:** [AcquireLockAsync](#acquirelockasync)
+
 The examples use this type:
 
 ```csharp
@@ -179,3 +193,272 @@ Checks whether a key is in the cache. The value can expire right after the check
 ```csharp
 bool cached = await cache.ValueExistsAsync("product:42");
 ```
+
+## Data structures
+
+Every write to a hash, list, set or sorted set also sets the expiration of the whole key, in the same transaction, so no key stays forever. A key holds one kind of data: using a hash key as a list fails with the error code `WrongType`. Each call takes up to 10,000 items.
+
+## GetTimeToLiveAsync
+
+Reads how long a key is still kept, or `null` when it is not in the cache.
+
+```csharp
+TimeSpan? left = await cache.GetTimeToLiveAsync("session:ama");
+```
+
+## SetExpirationAsync
+
+Sets a new expiration, such as to keep an active session longer. Returns `false` when the key is not there.
+
+```csharp
+bool extended = await cache.SetExpirationAsync("session:ama", TimeSpan.FromMinutes(30));
+```
+
+## PublishMessageAsync
+
+Publishes a message to the subscribers of a channel. Nothing is kept: a subscriber that is not connected misses it. Subscribe with `IConnectionMultiplexer.GetSubscriber()`.
+
+```csharp
+long receivers = await cache.PublishMessageAsync("prices", "rice:12.50");
+```
+
+## IncrementCounterAsync
+
+Adds to a counter, safe when many callers count at once. The expiration is set when the counter is created and kept by later increments, so it counts within a fixed window, as a rate limit needs.
+
+```csharp
+long calls = await cache.IncrementCounterAsync($"rate:{clientId}:{DateTime.UtcNow:yyyyMMddHHmm}", TimeSpan.FromMinutes(1));
+if (calls > 100) return Results.StatusCode(429);
+```
+
+## GetCounterIfExistsAsync
+
+Reads a counter, or `null`.
+
+```csharp
+long? visits = await cache.GetCounterIfExistsAsync("visits:home");
+```
+
+## SetHashFieldsAsync
+
+Sets fields of a hash, keeping the others, such as a user's profile fields.
+
+```csharp
+await cache.SetHashFieldsAsync("user:ama", new Dictionary<string, string> { ["name"] = "Ama", ["city"] = "Accra" }, TimeSpan.FromHours(1));
+```
+
+## GetHashFieldIfExistsAsync
+
+Reads one field, or `null`.
+
+```csharp
+string? city = await cache.GetHashFieldIfExistsAsync("user:ama", "city");
+```
+
+## GetHashFieldsAsync
+
+Reads every field. Empty when the key is not there.
+
+```csharp
+IReadOnlyDictionary<string, string> profile = await cache.GetHashFieldsAsync("user:ama");
+```
+
+## HashFieldExistsAsync
+
+Checks whether a field is there.
+
+```csharp
+bool hasCity = await cache.HashFieldExistsAsync("user:ama", "city");
+```
+
+## DeleteHashFieldsAsync
+
+Deletes fields and returns how many were there.
+
+```csharp
+long removed = await cache.DeleteHashFieldsAsync("user:ama", new[] { "city" });
+```
+
+## IncrementHashFieldAsync
+
+Adds to a whole-number field, such as counts per product in one key.
+
+```csharp
+long inCart = await cache.IncrementHashFieldAsync("cart:ama", "rice", TimeSpan.FromDays(1));
+```
+
+## AddListItemsAsync
+
+Adds items to the end of a list, or to the start, and returns the new length.
+
+```csharp
+await cache.AddListItemsAsync("jobs", new[] { "resize:17", "resize:18" }, TimeSpan.FromHours(1));
+```
+
+## RemoveFirstListItemAsync
+
+Takes the first item, so a list filled at the end works as a queue. `null` when empty.
+
+```csharp
+string? job = await cache.RemoveFirstListItemAsync("jobs");
+```
+
+## RemoveLastListItemAsync
+
+Takes the last item, so the list works as a stack.
+
+```csharp
+string? latest = await cache.RemoveLastListItemAsync("undo:ama");
+```
+
+## GetListItemsAsync
+
+Reads items by position without removing them. Negative positions count from the end.
+
+```csharp
+IReadOnlyList<string> lastTen = await cache.GetListItemsAsync("activity:ama", start: -10);
+```
+
+## GetListLengthAsync
+
+Reads the number of items.
+
+```csharp
+long waiting = await cache.GetListLengthAsync("jobs");
+```
+
+## TrimListAsync
+
+Keeps only the items between two positions, such as the latest 100 after adding to the start.
+
+```csharp
+await cache.AddListItemsAsync("activity:ama", new[] { "signed-in" }, TimeSpan.FromDays(7), addToStart: true);
+await cache.TrimListAsync("activity:ama", 0, 99);
+```
+
+## AddSetMembersAsync
+
+Adds members, each kept once, and returns how many were new.
+
+```csharp
+long added = await cache.AddSetMembersAsync("online", new[] { "ama", "kofi" }, TimeSpan.FromMinutes(5));
+```
+
+## RemoveSetMembersAsync
+
+Removes members.
+
+```csharp
+await cache.RemoveSetMembersAsync("online", new[] { "kofi" });
+```
+
+## GetSetMembersAsync
+
+Reads every member, in no particular order.
+
+```csharp
+IReadOnlyList<string> online = await cache.GetSetMembersAsync("online");
+```
+
+## SetMemberExistsAsync
+
+Checks whether a member is in the set.
+
+```csharp
+bool isOnline = await cache.SetMemberExistsAsync("online", "ama");
+```
+
+## GetSetLengthAsync
+
+Reads the number of members.
+
+```csharp
+long count = await cache.GetSetLengthAsync("online");
+```
+
+## AddSortedSetMembersAsync
+
+Adds members with scores, or replaces the scores of members there.
+
+```csharp
+await cache.AddSortedSetMembersAsync("leaderboard", new Dictionary<string, double> { ["ama"] = 120, ["kofi"] = 95 }, TimeSpan.FromDays(7));
+```
+
+## IncrementSortedSetScoreAsync
+
+Adds to a member's score.
+
+```csharp
+double score = await cache.IncrementSortedSetScoreAsync("leaderboard", "kofi", 10, TimeSpan.FromDays(7));
+```
+
+## GetSortedSetMembersByRankAsync
+
+Reads members by position in score order, such as a top 10.
+
+```csharp
+foreach (ManagedRedisSortedSetEntry entry in await cache.GetSortedSetMembersByRankAsync("leaderboard", 0, 9, descending: true))
+    Console.WriteLine($"{entry.Member}: {entry.Score}");
+```
+
+## GetSortedSetMembersByScoreAsync
+
+Reads members whose scores are in a range, such as events in a time window scored by Unix time, with paging.
+
+```csharp
+var lastHour = await cache.GetSortedSetMembersByScoreAsync("events",
+    minimum: DateTimeOffset.UtcNow.AddHours(-1).ToUnixTimeSeconds(), take: 50);
+```
+
+## GetSortedSetRankAsync
+
+Reads a member's position, from 0, or `null`.
+
+```csharp
+long? place = await cache.GetSortedSetRankAsync("leaderboard", "ama", descending: true);
+```
+
+## GetSortedSetScoreAsync
+
+Reads a member's score, or `null`.
+
+```csharp
+double? points = await cache.GetSortedSetScoreAsync("leaderboard", "ama");
+```
+
+## RemoveSortedSetMembersAsync
+
+Removes members.
+
+```csharp
+await cache.RemoveSortedSetMembersAsync("leaderboard", new[] { "kofi" });
+```
+
+## GetSortedSetLengthAsync
+
+Reads the number of members.
+
+```csharp
+long players = await cache.GetSortedSetLengthAsync("leaderboard");
+```
+
+## AcquireLockAsync
+
+Takes a lock so only one caller at a time does some work, such as a nightly job on several servers. It does not wait: it returns `null` when someone else holds the lock. The lock ends on its own at its expiration, so extend it for long work. Only its holder can extend or release it.
+
+```csharp
+await using ManagedRedisLock? held = await cache.AcquireLockAsync("lock:nightly-report", TimeSpan.FromMinutes(5));
+if (held is null) return; // another server is doing it
+await BuildReportAsync();
+```
+
+The lock lives on one node. If that node fails over before the lock is copied, another caller can take it, so do not rely on it where two holders at once would lose data.
+
+## Not covered
+
+| Feature | Why |
+| --- | --- |
+| Creating instances, databases and access policies | Azure Resource Manager tasks. Use Bicep, Terraform or `Azure.ResourceManager.RedisEnterprise`. |
+| Subscribing to channels | A long-lived connection; use `GetSubscriber()` on your `IConnectionMultiplexer`. |
+| Streams, geospatial indexes, HyperLogLog and the RediSearch, RedisJSON, RedisBloom and RedisTimeSeries modules | Use the `IDatabase` of StackExchange.Redis, or NRedisStack for the modules, on the same connection. |
+| Lua scripts and multi-key transactions | Keys of one transaction must share a hash slot in a clustered cache; use `IDatabase` directly where you control the keys. |

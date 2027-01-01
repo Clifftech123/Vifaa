@@ -40,6 +40,7 @@ internal sealed class FakeWebPubSub : HttpMessageHandler {
     private static HttpStatusCode Success(HttpRequestMessage request) {
         var path = request.RequestUri!.AbsolutePath;
         if (path.EndsWith(":send")) return HttpStatusCode.Accepted;
+        if (path.EndsWith(":closeConnections")) return HttpStatusCode.NoContent;
         if (request.Method == HttpMethod.Delete) return HttpStatusCode.NoContent;
         return HttpStatusCode.OK;
     }
