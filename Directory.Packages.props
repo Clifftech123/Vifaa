@@ -28,7 +28,7 @@
     <!-- The Cosmos DB SDK requires applications to reference it. -->
     <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
     <!-- Pinned: the versions the Azure SDKs ask for have known vulnerabilities. -->
-    <PackageVersion Include="System.Text.Json" Version="10.0.16" />
+    <PackageVersion Include="System.Text.Json" Version="11.0.1" />
     <PackageVersion Include="Azure.Identity" Version="1.21.0" />
     <!-- Azure SignalR Service and Web PubSub -->
     <PackageVersion Include="Microsoft.Azure.SignalR.Management" Version="1.34.2" />
@@ -43,7 +43,7 @@
     <PackageVersion Include="Azure.Messaging.EventHubs" Version="5.12.2" />
     <PackageVersion Include="Azure.Messaging.EventHubs.Processor" Version="5.12.2" />
     <PackageVersion Include="Azure.Storage.Files.DataLake" Version="12.28.1" />
-    <PackageVersion Include="Microsoft.Azure.StackExchangeRedis" Version="3.3.1" />
+    <PackageVersion Include="Microsoft.Azure.StackExchangeRedis" Version="4.0.0" />
     <PackageVersion Include="StackExchange.Redis" Version="3.6.0" />
     <!-- Automatic versioning from git tags -->
     <PackageVersion Include="MinVer" Version="8.0.0" />
