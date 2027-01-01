@@ -72,3 +72,12 @@ jobs:
             --title "Release $version" --notes-file notes.md $prerelease
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  docs:
+    name: Publish the documentation
+    needs: nuget
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/docs.yml

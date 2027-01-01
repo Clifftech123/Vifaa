@@ -1,0 +1,20 @@
+- name: Overview
+  href: index.md
+- name: Read and write secrets
+  href: secrets.md
+- name: Delete, recover and back up secrets
+  href: secrets-lifecycle.md
+- name: Create and manage keys
+  href: keys.md
+- name: Delete, recover and back up keys
+  href: keys-lifecycle.md
+- name: Encrypt, sign and wrap with a key
+  href: cryptography.md
+- name: Create and manage certificates
+  href: certificates.md
+- name: Delete, recover and back up certificates
+  href: certificates-lifecycle.md
+- name: Manage certificate issuers and contacts
+  href: issuers-contacts.md
+- name: Permissions, costs and limits
+  href: limits.md

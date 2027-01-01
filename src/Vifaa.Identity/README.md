@@ -63,7 +63,7 @@ az role assignment create \
   --scope <resource-id-of-the-vault>
 ```
 
-[The guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/identity.md#give-the-identity-access) shows how to find these values and which role each package needs.
+[The guide](https://clifftech123.github.io/Vifaa/docs/identity.html#give-the-identity-access) shows how to find these values and which role each package needs.
 
 Managed identities can be used [at no extra cost](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview). The services you call are billed as usual.
 

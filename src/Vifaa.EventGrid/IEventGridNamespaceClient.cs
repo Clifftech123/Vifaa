@@ -8,7 +8,7 @@ namespace Vifaa.EventGrid;
 /// <para>Register it with <c>services.AddVifaa().AddEventGridNamespace(options => ...)</c> and inject this interface.</para>
 /// <para>Namespace topics take CloudEvents only. For custom topics and domains, use <see cref="IEventGridPublishingClient"/>.</para>
 /// <para>A received event is locked for the subscription's lock duration. Settle it before then, or it is delivered again.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/eventgrid.md">the Vifaa Event Grid guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/eventgrid/">the Vifaa Event Grid guide</see>.</para>
 /// </remarks>
 public interface IEventGridNamespaceClient {
 

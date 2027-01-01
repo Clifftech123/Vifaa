@@ -7,7 +7,7 @@ namespace Vifaa.ServiceBus;
 /// <remarks>
 /// <para>Register it with <c>services.AddVifaa().AddServiceBusMessaging(...)</c> and inject this interface.</para>
 /// <para>To create and change queues, topics, subscriptions and rules, use <see cref="IServiceBusManagementClient"/>.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/servicebus.md">the Vifaa Service Bus guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/servicebus/">the Vifaa Service Bus guide</see>.</para>
 /// </remarks>
 public interface IServiceBusMessagingClient : IAsyncDisposable, IDisposable {
     /// <summary>

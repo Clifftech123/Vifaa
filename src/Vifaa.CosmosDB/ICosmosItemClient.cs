@@ -7,7 +7,7 @@ namespace Vifaa.CosmosDB;
 /// <remarks>
 /// <para>Register it with <c>services.AddVifaa().AddCosmosItems(...)</c> and inject this interface.</para>
 /// <para>To create databases and containers and change their throughput, use <see cref="ICosmosManagementClient"/>.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/cosmosdb.md">the Vifaa Cosmos DB guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/cosmosdb/">the Vifaa Cosmos DB guide</see>.</para>
 /// </remarks>
 public interface ICosmosItemClient {
     /// <summary>

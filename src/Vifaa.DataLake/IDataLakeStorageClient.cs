@@ -9,7 +9,7 @@ namespace Vifaa.DataLake;
 /// <para>The storage account must have the hierarchical namespace enabled. For other accounts, use Vifaa.Blobs.</para>
 /// <para>Paths are relative to the file system, use <c>/</c> and are case-sensitive. A path cannot start or end with a slash, contain a backslash, or have an empty, <c>.</c> or <c>..</c> part.</para>
 /// <para>See <see href="https://learn.microsoft.com/azure/storage/blobs/data-lake-storage-introduction">Introduction to Azure Data Lake Storage</see>.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/datalake.md">the Vifaa Data Lake guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/datalake/">the Vifaa Data Lake guide</see>.</para>
 /// </remarks>
 public interface IDataLakeStorageClient {
     /// <summary>

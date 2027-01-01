@@ -1,0 +1,30 @@
+- name: Overview
+  href: index.md
+- name: Manage blob containers
+  href: containers.md
+- name: Upload blobs
+  href: upload.md
+- name: Download blobs
+  href: download.md
+- name: List and find blobs
+  href: list.md
+- name: Copy and move blobs
+  href: copy.md
+- name: Delete and restore blobs
+  href: delete.md
+- name: Manage blob properties, metadata and tags
+  href: properties.md
+- name: Use blob versions and snapshots
+  href: versions.md
+- name: Lease blobs and containers
+  href: leases.md
+- name: Protect blobs from changes
+  href: immutability.md
+- name: Use append and page blobs
+  href: append-page.md
+- name: Create access links (SAS)
+  href: access-links.md
+- name: Manage Blob service settings
+  href: account.md
+- name: Permissions, costs and limits
+  href: limits.md

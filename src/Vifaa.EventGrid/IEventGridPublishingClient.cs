@@ -4,7 +4,7 @@ namespace Vifaa.EventGrid;
 /// <remarks>
 /// <para>Register it with <c>services.AddVifaa().AddEventGridPublishing(...)</c> and inject this interface. One registration works with one topic or domain.</para>
 /// <para>The topic or domain must be created with the CloudEvents 1.0 input schema. Topics in an Event Grid namespace are not supported.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/eventgrid.md">the Vifaa Event Grid guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/eventgrid/">the Vifaa Event Grid guide</see>.</para>
 /// </remarks>
 public interface IEventGridPublishingClient {
     /// <summary>

@@ -7,7 +7,7 @@ namespace Vifaa.ManagedRedis;
 /// <remarks>
 /// <para>Register it with <c>services.AddVifaa().AddManagedRedisCache(...)</c> and inject this interface.</para>
 /// <para>Every write needs an expiration, so no key stays in the cache by accident. Vifaa never writes a key or a value to a message of its own exceptions.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/managedredis.md">the Vifaa Managed Redis guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/managedredis/">the Vifaa Managed Redis guide</see>.</para>
 /// </remarks>
 public interface IManagedRedisCacheClient {
     /// <summary>

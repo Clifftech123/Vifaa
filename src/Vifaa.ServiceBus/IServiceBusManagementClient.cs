@@ -11,7 +11,7 @@ namespace Vifaa.ServiceBus;
 /// messages, use <see cref="IServiceBusMessagingClient"/>.
 /// </para>
 /// <para>Settings use the Azure SDK types, such as <see cref="CreateQueueOptions"/> and <see cref="QueueProperties"/>.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/servicebus.md">the Vifaa Service Bus guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/servicebus/">the Vifaa Service Bus guide</see>.</para>
 /// </remarks>
 public interface IServiceBusManagementClient {
 

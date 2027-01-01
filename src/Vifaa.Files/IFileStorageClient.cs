@@ -8,7 +8,7 @@ namespace Vifaa.Files;
 /// <para>Register it with <c>services.AddVifaa(...).AddFileStorage()</c> and inject this interface.</para>
 /// <para>Paths are relative to the share and use <c>/</c>. A path cannot start or end with a slash, and no part of it can end with a dot.</para>
 /// <para>See <see href="https://learn.microsoft.com/azure/storage/files/storage-files-introduction">Introduction to Azure Files</see>.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/files.md">the Vifaa Files guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/files/">the Vifaa Files guide</see>.</para>
 /// </remarks>
 public interface IFileStorageClient {
     /// <summary>

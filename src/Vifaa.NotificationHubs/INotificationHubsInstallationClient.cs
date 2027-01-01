@@ -8,7 +8,7 @@ namespace Vifaa.NotificationHubs;
 /// <para>Register it with <c>services.AddVifaa().AddNotificationHubsInstallations(...)</c> and inject this interface.</para>
 /// <para>Microsoft recommends installations over registrations for new apps. Registrations use the SDK's <see cref="RegistrationDescription"/> types.</para>
 /// <para>Vifaa never writes an installation id, push channel or tag to an exception message: they identify devices and people.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/notificationhubs.md">the Vifaa Notification Hubs guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/notificationhubs/">the Vifaa Notification Hubs guide</see>.</para>
 /// </remarks>
 public interface INotificationHubsInstallationClient {
 

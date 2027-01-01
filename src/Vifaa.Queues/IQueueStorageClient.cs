@@ -8,7 +8,7 @@ namespace Vifaa.Queues;
 /// <para>Register it with <c>services.AddVifaa(...).AddQueueStorage()</c> and inject this interface.</para>
 /// <para>Failed requests to Azure throw <see cref="AzureStorageException"/>, which carries the HTTP status and the Azure error code.</para>
 /// <para>See <see href="https://learn.microsoft.com/azure/storage/queues/storage-queues-introduction">Introduction to Azure Queue Storage</see>.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/queues.md">the Vifaa Queues guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/queues/">the Vifaa Queues guide</see>.</para>
 /// </remarks>
 public interface IQueueStorageClient {
     /// <summary>

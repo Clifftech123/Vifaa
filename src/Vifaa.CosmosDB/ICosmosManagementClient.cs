@@ -11,7 +11,7 @@ namespace Vifaa.CosmosDB;
 /// Cosmos DB cover items only, so with an identity these operations go through Azure Resource Manager instead.
 /// </para>
 /// <para>Settings use the Azure SDK types, such as <see cref="ContainerProperties"/> and <see cref="ThroughputProperties"/>.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/cosmosdb.md">the Vifaa Cosmos DB guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/cosmosdb/">the Vifaa Cosmos DB guide</see>.</para>
 /// </remarks>
 public interface ICosmosManagementClient {
 

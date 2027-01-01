@@ -5,7 +5,7 @@ namespace Vifaa.NotificationHubs;
 /// <para>Register it with <c>services.AddVifaa().AddNotificationHubsPush(...)</c> and inject this interface.</para>
 /// <para>It sends. Devices and their tags are registered with <see cref="INotificationHubsInstallationClient"/>, or from the devices with the Notification Hubs SDKs.</para>
 /// <para>Vifaa never writes a connection string or the content of a notification to a log or an exception message.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/notificationhubs.md">the Vifaa Notification Hubs guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/notificationhubs/">the Vifaa Notification Hubs guide</see>.</para>
 /// </remarks>
 public interface INotificationHubsPushClient {
     /// <summary>
