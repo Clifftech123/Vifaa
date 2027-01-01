@@ -1,0 +1,40 @@
+- name: Overview
+  href: overview.md
+- name: Get started
+  href: get-started.md
+- name: Authentication
+  href: identity.md
+- name: Configuration and errors
+  href: configuration.md
+- name: Migrate from AzureStorage.Standard
+  href: migration.md
+- name: Services
+  items:
+  - name: Azure Blob Storage
+    href: blobs/toc.yml
+  - name: Azure Cosmos DB
+    href: cosmosdb/toc.yml
+  - name: Azure Data Lake Storage
+    href: datalake/toc.yml
+  - name: Azure Event Grid
+    href: eventgrid/toc.yml
+  - name: Azure Event Hubs
+    href: eventhubs/toc.yml
+  - name: Azure Files
+    href: files/toc.yml
+  - name: Azure Key Vault
+    href: keyvault/toc.yml
+  - name: Azure Managed Redis
+    href: managedredis/toc.yml
+  - name: Azure Notification Hubs
+    href: notificationhubs/toc.yml
+  - name: Azure Queue Storage
+    href: queues/toc.yml
+  - name: Azure Service Bus
+    href: servicebus/toc.yml
+  - name: Azure SignalR Service
+    href: signalr/toc.yml
+  - name: Azure Table Storage
+    href: tables/toc.yml
+  - name: Azure Web PubSub
+    href: webpubsub/toc.yml

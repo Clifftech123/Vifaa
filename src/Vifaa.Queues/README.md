@@ -1,14 +1,23 @@
-# Vifaa.Queues
+# Azure Queue Storage for .NET with Vifaa
 
-A small, injectable client for Azure Queue Storage. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
+`Vifaa.Queues` gives your application one injectable client, `IQueueStorageClient`, for Azure Queue Storage. It sends, receives, peeks at, updates and deletes messages, and manages queues, their settings and access links. You don't need to install `Azure.Storage.Queues` beside it.
 
-## Install
+[Documentation](https://clifftech123.github.io/Vifaa/docs/queues/) | [API reference](https://clifftech123.github.io/Vifaa/api/Vifaa.Queues.IQueueStorageClient.html) | [Source](https://github.com/Clifftech123/Vifaa/tree/main/src/Vifaa.Queues) | [Package](https://www.nuget.org/packages/Vifaa.Queues)
+
+## Getting started
+
+### Install the package
 
 ```sh
 dotnet add package Vifaa.Queues
 ```
 
-## Register
+### Prerequisites
+
+- .NET 8 or later, or any platform that supports .NET Standard 2.1.
+- An [Azure storage account](https://learn.microsoft.com/azure/storage/common/storage-account-create), or the [Azurite emulator](https://learn.microsoft.com/azure/storage/common/storage-use-azurite) on your computer.
+
+### Register the client
 
 ```csharp
 using Vifaa;
@@ -17,7 +26,16 @@ builder.Services.AddVifaa(options => options.Storage.ConnectionString = connecti
     .AddQueueStorage();
 ```
 
-## Use
+In Azure, sign in with a managed identity instead, so there are no keys to store. Install `Vifaa.Identity`, set `options.Storage.AccountName`, and call `AddManagedIdentity()`. See [Authentication](https://clifftech123.github.io/Vifaa/docs/identity.html). A connection string, an account key or a SAS token also work through `StorageOptions`; keep them out of source control. If your application already registers a `QueueServiceClient`, call `AddQueueStorage()` with no settings and Vifaa uses it.
+
+## Key concepts
+
+- **Queues and messages.** A queue holds messages of up to 64 KB, in text or bytes, for up to seven days by default.
+- **Visibility timeout.** A received message is hidden for the timeout you choose. Delete it when its work is done; otherwise it becomes visible and is delivered again.
+- **Pop receipt.** Receiving a message returns a pop receipt. Updating or deleting the message needs the latest one.
+- **At least once.** A message can be delivered more than once, so make its handling safe to repeat.
+
+## Examples
 
 ```csharp
 using Vifaa.Queues;
@@ -42,22 +60,18 @@ public sealed class OrderWorker(IQueueStorageClient queues)
 
 Delete a message only after handling it. If the visibility timeout ends first, the message is delivered again.
 
-## What you can do
-
-- Send text or bytes, one message or several, with a delay and a time to live
-- Receive messages, or peek without hiding them
-- Update a message and extend its visibility timeout
-- Create, list, clear and delete queues, and set their metadata and access policies
-- Service settings, replication status and links signed with the application's identity
-
-See the [Queues guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/queues.md) for every method with an example.
-
-## Errors
+## Troubleshooting
 
 Failed service calls throw `AzureStorageException`, in the `Vifaa` namespace. Check `StatusCode` and `ErrorCode` for the response from Azure. That includes a failed sign-in, with the error code `AuthenticationFailed`.
 
-## Connecting
+An invalid name or argument throws `ArgumentException` before any request is sent. See [Configuration and errors](https://clifftech123.github.io/Vifaa/docs/configuration.html).
 
-Pass any configured Azure SDK client, including one that uses managed identity. A connection string, an account key or a SAS token also work through `StorageOptions`. Keep them out of source control.
+## Next steps
 
-Targets .NET 8, .NET 9, .NET 10, .NET 11 and .NET Standard 2.1. Released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).
+- [Manage queues](https://clifftech123.github.io/Vifaa/docs/queues/manage-queues.html)
+- [Send and receive messages](https://clifftech123.github.io/Vifaa/docs/queues/send-receive.html)
+- [Manage queue and service settings](https://clifftech123.github.io/Vifaa/docs/queues/settings.html)
+- [Create access links (SAS)](https://clifftech123.github.io/Vifaa/docs/queues/access-links.html)
+- [Permissions, costs and limits](https://clifftech123.github.io/Vifaa/docs/queues/limits.html)
+
+Vifaa is released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).

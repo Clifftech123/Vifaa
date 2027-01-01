@@ -1,14 +1,23 @@
-# Vifaa.NotificationHubs
+# Azure Notification Hubs for .NET with Vifaa
 
-Send push notifications and register devices with Azure Notification Hubs. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
+`Vifaa.NotificationHubs` gives your application two injectable clients for Azure Notification Hubs. `INotificationHubsPushClient` sends FCM v1, APNs, WNS, Baidu and template notifications to tags, everyone or device tokens, schedules them and reads their outcome. `INotificationHubsInstallationClient` registers devices from your backend. You don't need to install `Microsoft.Azure.NotificationHubs` beside it.
 
-## Install
+[Documentation](https://clifftech123.github.io/Vifaa/docs/notificationhubs/) | [API reference](https://clifftech123.github.io/Vifaa/api/Vifaa.NotificationHubs.INotificationHubsPushClient.html) | [Source](https://github.com/Clifftech123/Vifaa/tree/main/src/Vifaa.NotificationHubs) | [Package](https://www.nuget.org/packages/Vifaa.NotificationHubs)
+
+## Getting started
+
+### Install the package
 
 ```sh
 dotnet add package Vifaa.NotificationHubs
 ```
 
-## Register
+### Prerequisites
+
+- .NET 8 or later, or any platform that supports .NET Standard 2.1.
+- An [Azure Notification Hubs namespace and hub](https://learn.microsoft.com/azure/notification-hubs/create-notification-hub-portal), set up with the credentials of each push platform you use.
+
+### Register the client
 
 ```csharp
 using Vifaa;
@@ -23,7 +32,27 @@ builder.Services.AddVifaa()
     });
 ```
 
-## Use
+To register devices from your backend, register the installation client with a policy that has the **Manage** right:
+
+```csharp
+builder.Services.AddVifaa()
+    .AddNotificationHubsInstallations(options =>
+    {
+        options.ConnectionString = builder.Configuration["NotificationHubs:ManageConnectionString"];
+        options.HubName = "contoso-app";
+    });
+```
+
+Notification Hubs connects with a connection string of a hub access policy; it doesn't use a managed identity. Sending needs the **Send** right. Keep the connection string out of source control.
+
+## Key concepts
+
+- **Hubs and platforms.** A hub sends through each push platform it has credentials for: Firebase (FCM v1), Apple (APNs), Windows (WNS) and Baidu.
+- **Installations.** Each device has an installation with its push channel and tags. Your backend keeps them, from the token the app sends it.
+- **Tags.** Send to a tag, or to an expression such as `sports && !football`, to reach the devices that have those tags.
+- **Sent once.** A send is not retried, so a notification is never delivered twice.
+
+## Examples
 
 ```csharp
 using Vifaa.NotificationHubs;
@@ -40,26 +69,18 @@ public sealed class ScoreAlerts(INotificationHubsPushClient push)
 }
 ```
 
-## What you can do
-
-- Send FCM v1, APNs, WNS, Baidu and template notifications
-- Target everyone, up to 20 tags, a tag expression or device tokens, now or at a scheduled time
-- Read what happened to a notification, and where rejected devices are listed
-- Register devices from your backend as installations, with tags and templates
-- Manage the older registrations, and export or import them in bulk
-
-See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/notificationhubs.md) for every method with an example.
-
-## Permissions and costs
-
-See [the guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/notificationhubs.md#permissions-and-costs) for the access policy the application needs and how the service is billed.
-
-## Errors
+## Troubleshooting
 
 Failed requests throw `AzureServiceException`, in the `Vifaa` namespace.
 
-## Connecting
+An invalid name or argument throws `ArgumentException` before any request is sent. See [Configuration and errors](https://clifftech123.github.io/Vifaa/docs/configuration.html).
 
-Set `ConnectionString` and `HubName`. The Notification Hubs SDK signs in with the key of an access policy; use one with only the `Send` right. A configured Azure SDK `NotificationHubClient` also works.
+## Next steps
 
-Targets .NET 8, .NET 9, .NET 10, .NET 11 and .NET Standard 2.1. Released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).
+- [Send push notifications](https://clifftech123.github.io/Vifaa/docs/notificationhubs/send.html)
+- [Schedule notifications and read outcomes](https://clifftech123.github.io/Vifaa/docs/notificationhubs/schedule.html)
+- [Register devices with installations](https://clifftech123.github.io/Vifaa/docs/notificationhubs/installations.html)
+- [Registrations and jobs](https://clifftech123.github.io/Vifaa/docs/notificationhubs/registrations.html)
+- [Permissions, costs and limits](https://clifftech123.github.io/Vifaa/docs/notificationhubs/limits.html)
+
+Vifaa is released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).

@@ -4,7 +4,7 @@ namespace Vifaa.SignalR;
 /// <remarks>
 /// <para>Register it with <c>services.AddVifaa().AddSignalRMessaging(...)</c> and inject this interface.</para>
 /// <para>The application needs no SignalR hub of its own. Without one, set the service to serverless mode and give clients what <see cref="NegotiateAsync"/> returns.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/signalr.md">the Vifaa SignalR guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/signalr/">the Vifaa SignalR guide</see>.</para>
 /// </remarks>
 public interface ISignalRMessagingClient : IAsyncDisposable, IDisposable {
     /// <summary>

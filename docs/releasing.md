@@ -24,3 +24,27 @@ The Release workflow then builds, tests, publishes the packages to NuGet.org and
 Publishing needs a `NUGET_API_KEY` repository secret that is allowed to push packages matching `Vifaa.*`.
 
 A version on NuGet.org cannot be replaced or deleted, only unlisted. Try a preview tag first.
+
+## Documentation site
+
+The site at [clifftech123.github.io/Vifaa](https://clifftech123.github.io/Vifaa/) is built by DocFX from the guides in `docs/` and the documentation comments in the code. The setup is in `site/`.
+
+It is published:
+
+- after each release, by the release workflow
+- when a push to `main` changes the guides, the site, the brand images or the public API files
+- by hand: **Actions** > **Docs** > **Run workflow**, to fix the site without a new release
+
+Set up once in the repository settings:
+
+1. **Settings** > **Pages** > **Source** > **GitHub Actions**.
+2. **Settings** > **Environments** > **github-pages** > **Add deployment branch or tag rule**: choose **Tag** and enter `v*`. The environment allows only `main` at first, so without this rule the release publishes the packages but not the site.
+
+To preview it before you push:
+
+```sh
+dotnet tool restore
+dotnet docfx site/docfx.json --serve
+```
+
+Then open http://localhost:8080. A broken link or a missing comment fails the build.

@@ -1,0 +1,16 @@
+- name: Overview
+  href: index.md
+- name: Connect and configure Managed Redis
+  href: configure.md
+- name: Cache values, text and bytes
+  href: values.md
+- name: Expirations and messages
+  href: expiration-messages.md
+- name: Counters and hashes
+  href: counters-hashes.md
+- name: Lists, sets and sorted sets
+  href: lists-sets.md
+- name: Use distributed locks
+  href: locks.md
+- name: Permissions, costs and limits
+  href: limits.md

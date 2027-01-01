@@ -4,7 +4,7 @@ namespace Vifaa.WebPubSub;
 /// <remarks>
 /// <para>Register it with <c>services.AddVifaa().AddWebPubSubMessaging(...)</c> and inject this interface. One registration works with one hub.</para>
 /// <para>This is the server side: the clients themselves connect with the address from <see cref="GetClientAccessUriAsync"/>. That address is a secret. Vifaa never writes it, or the access key, to a log or an exception.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/webpubsub.md">the Vifaa Web PubSub guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/webpubsub/">the Vifaa Web PubSub guide</see>.</para>
 /// </remarks>
 public interface IWebPubSubMessagingClient {
     /// <summary>

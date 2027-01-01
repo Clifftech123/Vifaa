@@ -1,0 +1,12 @@
+- name: Overview
+  href: index.md
+- name: Send push notifications
+  href: send.md
+- name: Schedule notifications and read outcomes
+  href: schedule.md
+- name: Register devices with installations
+  href: installations.md
+- name: Registrations and jobs
+  href: registrations.md
+- name: Permissions, costs and limits
+  href: limits.md

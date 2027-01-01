@@ -7,7 +7,7 @@ namespace Vifaa.EventHubs;
 /// <remarks>
 /// <para>Register it with <c>services.AddVifaa().AddEventHubsProcessing(...)</c> and inject this interface.</para>
 /// <para>One registration works with one event hub and consumer group. To send events, use <see cref="IEventHubsSendingClient"/>.</para>
-/// <para>There is an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/eventhubs.md">the Vifaa Event Hubs guide</see>.</para>
+/// <para>There is an example in <see href="https://clifftech123.github.io/Vifaa/docs/eventhubs/">the Vifaa Event Hubs guide</see>.</para>
 /// </remarks>
 public interface IEventHubsProcessingClient {
     /// <summary>

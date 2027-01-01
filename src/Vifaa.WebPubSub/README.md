@@ -1,14 +1,23 @@
-# Vifaa.WebPubSub
+# Azure Web PubSub for .NET with Vifaa
 
-Send messages and manage connections with Azure Web PubSub. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
+`Vifaa.WebPubSub` gives your application one injectable client, `IWebPubSubMessagingClient`, for Azure Web PubSub. It creates client access addresses, sends to the hub, groups, users and connections with optional filters, and manages groups, connections and permissions. You don't need to install `Azure.Messaging.WebPubSub` beside it.
 
-## Install
+[Documentation](https://clifftech123.github.io/Vifaa/docs/webpubsub/) | [API reference](https://clifftech123.github.io/Vifaa/api/Vifaa.WebPubSub.IWebPubSubMessagingClient.html) | [Source](https://github.com/Clifftech123/Vifaa/tree/main/src/Vifaa.WebPubSub) | [Package](https://www.nuget.org/packages/Vifaa.WebPubSub)
+
+## Getting started
+
+### Install the package
 
 ```sh
 dotnet add package Vifaa.WebPubSub
 ```
 
-## Register
+### Prerequisites
+
+- .NET 8 or later, or any platform that supports .NET Standard 2.1.
+- An [Azure Web PubSub](https://learn.microsoft.com/azure/azure-web-pubsub/howto-develop-create-instance) resource.
+
+### Register the client
 
 ```csharp
 using Vifaa;
@@ -23,7 +32,16 @@ builder.Services.AddVifaa()
     });
 ```
 
-## Use
+The client signs in with the managed identity from `Vifaa.Identity`, or with the default Azure credential. Set `ConnectionString` to use the access key instead; keep it out of source control. If your application already registers a `WebPubSubServiceClient`, call `AddWebPubSubMessaging()` with no settings and Vifaa uses it.
+
+## Key concepts
+
+- **Hubs.** A hub is a named channel between your server and its WebSocket clients. One registration works with one hub.
+- **Users, groups and connections.** A connection is one client. A user can have several connections, and a group holds the connections you add.
+- **Client access address.** Your API gives each client a WebSocket address with a token, which can carry its user ID, roles and groups.
+- **Filters.** Sends to everyone or a group can take an OData filter, to reach only some connections.
+
+## Examples
 
 ```csharp
 using Vifaa.WebPubSub;
@@ -40,26 +58,18 @@ public sealed class RoomNotifier(IWebPubSubMessagingClient webPubSub)
 }
 ```
 
-## What you can do
-
-- Broadcast text, JSON or bytes to the hub, a group, a user or a connection, with OData filters
-- Add users and connections to groups, remove them, and list the connections of a group
-- Check users, connections and groups, and close connections
-- Grant and revoke the permissions of a connection
-- Create the address a client connects with. It is a secret, and `ToString()` leaves it out
-
-See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/webpubsub.md) for every method with an example.
-
-## Permissions and costs
-
-See [the guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/webpubsub.md#permissions-and-costs) for the roles the application needs and how the service is billed.
-
-## Errors
+## Troubleshooting
 
 Failed requests, including network and sign-in failures, throw `AzureServiceException`, in the `Vifaa` namespace.
 
-## Connecting
+An invalid name or argument throws `ArgumentException` before any request is sent. See [Configuration and errors](https://clifftech123.github.io/Vifaa/docs/configuration.html).
 
-Set `HubName`, and either `Endpoint` or `ConnectionString`. With `Endpoint`, the application signs in with `DefaultAzureCredential`, which uses managed identity in Azure. A configured Azure SDK client also works.
+## Next steps
 
-Targets .NET 8, .NET 9, .NET 10, .NET 11 and .NET Standard 2.1. Released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).
+- [Connect clients](https://clifftech123.github.io/Vifaa/docs/webpubsub/connect.html)
+- [Send messages](https://clifftech123.github.io/Vifaa/docs/webpubsub/send.html)
+- [Manage groups](https://clifftech123.github.io/Vifaa/docs/webpubsub/groups.html)
+- [Manage connections](https://clifftech123.github.io/Vifaa/docs/webpubsub/connections.html)
+- [Permissions, costs and limits](https://clifftech123.github.io/Vifaa/docs/webpubsub/limits.html)
+
+Vifaa is released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).

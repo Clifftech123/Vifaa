@@ -1,0 +1,14 @@
+- name: Overview
+  href: index.md
+- name: Connect clients
+  href: connect.md
+- name: Send messages
+  href: send.md
+- name: Manage groups
+  href: groups.md
+- name: Manage connections
+  href: connections.md
+- name: Manage connection permissions
+  href: permissions.md
+- name: Permissions, costs and limits
+  href: limits.md

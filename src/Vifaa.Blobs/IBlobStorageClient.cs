@@ -7,7 +7,7 @@ namespace Vifaa.Blobs;
 /// <para>Register it with <c>services.AddVifaa(...).AddBlobStorage()</c> and inject this interface.</para>
 /// <para>Failed requests to Azure throw <see cref="AzureStorageException"/>, which carries the HTTP status and the Azure error code.</para>
 /// <para>See <see href="https://learn.microsoft.com/azure/storage/blobs/storage-blobs-introduction">Introduction to Azure Blob Storage</see>.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/blobs.md">the Vifaa Blobs guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/blobs/">the Vifaa Blobs guide</see>.</para>
 /// </remarks>
 public interface IBlobStorageClient {
     // Containers

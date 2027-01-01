@@ -9,7 +9,7 @@ namespace Vifaa.EventHubs;
 /// It saves no checkpoints and does not share partitions between instances: it suits tools, tests and small
 /// readers. For production processing, use <see cref="IEventHubsProcessingClient"/>.
 /// </para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/eventhubs.md">the Vifaa Event Hubs guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/eventhubs/">the Vifaa Event Hubs guide</see>.</para>
 /// </remarks>
 public interface IEventHubsReadingClient : IAsyncDisposable, IDisposable {
 

@@ -4,7 +4,7 @@ namespace Vifaa.KeyVault;
 /// <remarks>
 /// <para>Register it with <c>services.AddVifaa().AddKeyVaultSecrets(...)</c> and inject this interface.</para>
 /// <para>Vifaa never writes a secret's value to a log or an exception, and the value is read with <see cref="KeyVaultSecretValue.GetValue"/> so that loggers which read properties do not pick it up.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/keyvault.md">the Vifaa Key Vault guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/keyvault/">the Vifaa Key Vault guide</see>.</para>
 /// </remarks>
 public interface IKeyVaultSecretClient {
     /// <summary>

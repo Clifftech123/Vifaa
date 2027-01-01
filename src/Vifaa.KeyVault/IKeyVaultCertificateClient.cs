@@ -12,7 +12,7 @@ namespace Vifaa.KeyVault;
 /// Policies, issuers and contacts use the Azure SDK's <see cref="CertificatePolicy"/>, <see cref="CertificateIssuer"/>
 /// and <see cref="CertificateContact"/>: they have many settings, and <see cref="CertificatePolicy.Default"/> makes a self-signed certificate.
 /// </para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/keyvault.md">the Vifaa Key Vault guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/keyvault/">the Vifaa Key Vault guide</see>.</para>
 /// </remarks>
 public interface IKeyVaultCertificateClient {
 

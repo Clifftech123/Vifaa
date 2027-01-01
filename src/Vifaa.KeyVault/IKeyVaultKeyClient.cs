@@ -10,7 +10,7 @@ namespace Vifaa.KeyVault;
 /// Encrypting and verifying with an RSA or elliptic curve key may run locally with the public key, when the
 /// application may read it; decrypting, signing and unwrapping always run in the vault.
 /// </para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/keyvault.md">the Vifaa Key Vault guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/keyvault/">the Vifaa Key Vault guide</see>.</para>
 /// </remarks>
 public interface IKeyVaultKeyClient {
 

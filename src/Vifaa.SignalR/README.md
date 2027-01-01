@@ -1,14 +1,23 @@
-# Vifaa.SignalR
+# Azure SignalR Service for .NET with Vifaa
 
-Send updates to users, groups and connections with Azure SignalR Service. Part of [Vifaa](https://github.com/Clifftech123/Vifaa), the .NET toolkit for Azure.
+`Vifaa.SignalR` gives your application one injectable client, `ISignalRMessagingClient`, for Azure SignalR Service. It sends to users, groups, connections and everyone, manages groups and connections, and gives clients the address and token they connect with. You don't need to install `Microsoft.Azure.SignalR.Management` beside it.
 
-## Install
+[Documentation](https://clifftech123.github.io/Vifaa/docs/signalr/) | [API reference](https://clifftech123.github.io/Vifaa/api/Vifaa.SignalR.ISignalRMessagingClient.html) | [Source](https://github.com/Clifftech123/Vifaa/tree/main/src/Vifaa.SignalR) | [Package](https://www.nuget.org/packages/Vifaa.SignalR)
+
+## Getting started
+
+### Install the package
 
 ```sh
 dotnet add package Vifaa.SignalR
 ```
 
-## Register
+### Prerequisites
+
+- .NET 8 or later, or any platform that supports .NET Standard 2.1.
+- An [Azure SignalR Service](https://learn.microsoft.com/azure/azure-signalr/signalr-quickstart-azure-functions-csharp) resource. Use the **Serverless** mode when no hub server of yours is connected to it.
+
+### Register the client
 
 ```csharp
 using Vifaa;
@@ -21,7 +30,16 @@ builder.Services.AddVifaa()
     });
 ```
 
-## Use
+The client signs in with the managed identity from `Vifaa.Identity`, or with the default Azure credential. Set `ConnectionString` in place of `Endpoint` to sign in with an access key; keep it out of source control.
+
+## Key concepts
+
+- **Hubs.** A hub is a named channel between your server and its clients. One registration works with one hub.
+- **Users, groups and connections.** A connection is one client. A user can have several connections, and a group holds connections or users you add.
+- **Negotiate.** A client first asks your API where to connect; `NegotiateAsync` gives it the service address and an access token.
+- **Sent once.** A send is not retried, so a message is never delivered twice.
+
+## Examples
 
 ```csharp
 using Vifaa.SignalR;
@@ -33,27 +51,17 @@ public sealed class OrderNotifier(ISignalRMessagingClient signalr)
 }
 ```
 
-## What you can do
-
-- Send to a user, several users, a group, several groups, a connection or everyone, leaving out some connections
-- Add users and connections to groups, remove them, and list a group's connections
-- Check whether a user, connection or group exists, and close connections
-- Create the address and token a client connects with (`NegotiateAsync`)
-
-See the [guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/signalr.md) for every method with an example.
-
-## Permissions and costs
-
-See [the guide](https://github.com/Clifftech123/Vifaa/blob/main/docs/signalr.md#permissions-and-costs) for the roles the application needs and how the service is billed.
-
-## Errors
+## Troubleshooting
 
 Failed requests, sign-ins and network connections throw `AzureServiceException`, in the `Vifaa` namespace.
 
-## Connecting
+An invalid name or argument throws `ArgumentException` before any request is sent. See [Configuration and errors](https://clifftech123.github.io/Vifaa/docs/configuration.html).
 
-Set `Endpoint` to sign in with managed identity, or `ConnectionString`. A configured Azure SDK `ServiceManager` also works.
+## Next steps
 
-On .NET 8 and later, the Azure SDK underneath needs the ASP.NET Core runtime, also in console and worker applications.
+- [Send messages](https://clifftech123.github.io/Vifaa/docs/signalr/send.html)
+- [Manage groups and users](https://clifftech123.github.io/Vifaa/docs/signalr/groups.html)
+- [Connect clients and manage connections](https://clifftech123.github.io/Vifaa/docs/signalr/connections.html)
+- [Permissions, costs and limits](https://clifftech123.github.io/Vifaa/docs/signalr/limits.html)
 
-Targets .NET 8, .NET 9, .NET 10, .NET 11 and .NET Standard 2.1. Released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).
+Vifaa is released under the MIT license. [Report an issue](https://github.com/Clifftech123/Vifaa/issues).

@@ -8,7 +8,7 @@ namespace Vifaa.Tables;
 /// <para>Register it with <c>services.AddVifaa(...).AddTableStorage()</c> and inject this interface.</para>
 /// <para>Entities are classes that implement <see cref="ITableStorageEntity"/>, or derive from <see cref="TableStorageEntity"/>. <c>decimal</c>, <c>TimeSpan</c> and enum properties are stored without losing values.</para>
 /// <para>See <see href="https://learn.microsoft.com/azure/storage/tables/table-storage-overview">Introduction to Azure Table Storage</see>.</para>
-/// <para>Every method has an example in <see href="https://github.com/Clifftech123/Vifaa/blob/main/docs/tables.md">the Vifaa Tables guide</see>.</para>
+/// <para>Every method has an example in <see href="https://clifftech123.github.io/Vifaa/docs/tables/">the Vifaa Tables guide</see>.</para>
 /// </remarks>
 public interface ITableStorageClient {
     /// <summary>

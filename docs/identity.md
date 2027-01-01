@@ -1,8 +1,6 @@
-# Vifaa Identity guide
+# Authenticate Vifaa clients to Azure
 
 `Vifaa.Identity` sets up how the Vifaa clients of an application sign in to Azure. You call one method at startup and use the clients as before.
-
-[Setup](#setup), [AddManagedIdentity](#addmanagedidentity), [AddDeveloperSignIn](#adddevelopersignin), [Give the identity access](#give-the-identity-access), [Which sign-in a client uses](#which-sign-in-a-client-uses), [What each package needs](#what-each-package-needs), [When it does not work](#when-it-does-not-work)
 
 ## Setup
 
@@ -107,18 +105,18 @@ A `TokenCredential` that your application registered for its own use is never pi
 
 | Package | Set | Roles |
 | --- | --- | --- |
-| Vifaa.Blobs | `options.Storage.AccountName` in `AddVifaa` | [Guide](blobs.md#permissions-and-costs) |
-| Vifaa.Queues | `options.Storage.AccountName` in `AddVifaa` | [Guide](queues.md#permissions-and-costs) |
-| Vifaa.Tables | `options.Storage.AccountName` in `AddVifaa` | [Guide](tables.md#permissions-and-costs) |
-| Vifaa.DataLake | `options.Storage.AccountName` in `AddVifaa` | [Guide](datalake.md#permissions-and-costs) |
-| Vifaa.KeyVault | `VaultUri` | [Guide](keyvault.md#permissions-and-costs) |
-| Vifaa.ServiceBus | `FullyQualifiedNamespace` | [Guide](servicebus.md#permissions-and-costs) |
-| Vifaa.CosmosDB | `AccountEndpoint` | [Guide](cosmosdb.md#permissions-and-costs) |
-| Vifaa.WebPubSub | `Endpoint` | [Guide](webpubsub.md#permissions-and-costs) |
-| Vifaa.SignalR | `Endpoint` | [Guide](signalr.md#permissions-and-costs) |
-| Vifaa.EventHubs | `FullyQualifiedNamespace`, and `CheckpointContainerUri` to read | [Guide](eventhubs.md#permissions-and-costs) |
-| Vifaa.EventGrid | `Endpoint` | [Guide](eventgrid.md#permissions-and-costs) |
-| Vifaa.ManagedRedis | `Endpoint` | [Guide](managedredis.md#permissions-and-costs) |
+| Vifaa.Blobs | `options.Storage.AccountName` in `AddVifaa` | [Guide](blobs/limits.md#permissions-and-costs) |
+| Vifaa.Queues | `options.Storage.AccountName` in `AddVifaa` | [Guide](queues/limits.md#permissions-and-costs) |
+| Vifaa.Tables | `options.Storage.AccountName` in `AddVifaa` | [Guide](tables/limits.md#permissions-and-costs) |
+| Vifaa.DataLake | `options.Storage.AccountName` in `AddVifaa` | [Guide](datalake/limits.md#permissions-and-costs) |
+| Vifaa.KeyVault | `VaultUri` | [Guide](keyvault/limits.md#permissions-and-costs) |
+| Vifaa.ServiceBus | `FullyQualifiedNamespace` | [Guide](servicebus/limits.md#permissions-and-costs) |
+| Vifaa.CosmosDB | `AccountEndpoint` | [Guide](cosmosdb/limits.md#permissions-and-costs) |
+| Vifaa.WebPubSub | `Endpoint` | [Guide](webpubsub/limits.md#permissions-and-costs) |
+| Vifaa.SignalR | `Endpoint` | [Guide](signalr/limits.md#permissions-and-costs) |
+| Vifaa.EventHubs | `FullyQualifiedNamespace`, and `CheckpointContainerUri` to read | [Guide](eventhubs/limits.md#permissions-and-costs) |
+| Vifaa.EventGrid | `Endpoint` | [Guide](eventgrid/limits.md#permissions-and-costs) |
+| Vifaa.ManagedRedis | `Endpoint` | [Guide](managedredis/limits.md#permissions-and-costs) |
 
 These do not use the sign-in:
 

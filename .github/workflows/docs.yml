@@ -1,0 +1,64 @@
+# Builds the documentation site with DocFX and publishes it to GitHub Pages. The release workflow
+# calls it after each release. It also runs for a push to main that changes the guides, the site or
+# the code comments, and by hand from the Actions tab, so a documentation fix needs no new release.
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'site/**'
+      - 'src/**/I*Client.cs'
+      - 'src/**/Models/**'
+      - 'src/**/Configuration/**'
+      - 'assets/brand/**'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# Only the newest site matters; a run already publishing is allowed to finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - run: dotnet tool restore
+      - run: dotnet docfx site/docfx.json --warningsAsErrors
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site/_site
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
