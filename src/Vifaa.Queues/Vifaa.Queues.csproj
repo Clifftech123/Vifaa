@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <PackageTags>$(PackageTags);queue;queue-storage</PackageTags>
+    <PackageTags>$(PackageTags);storage;queue;queue-storage</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Vifaa.Core/Vifaa.Core.csproj" />
