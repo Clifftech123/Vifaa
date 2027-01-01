@@ -7,6 +7,7 @@
     <PackageTags>vifaa;azure;dotnet;signalr;realtime</PackageTags>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" VersionOverride="11.0.1" />
     <ProjectReference Include="../Vifaa.Core/Vifaa.Core.csproj" />
     <PackageReference Include="Microsoft.Azure.SignalR.Management" />
     <PackageReference Include="Azure.Identity" />
