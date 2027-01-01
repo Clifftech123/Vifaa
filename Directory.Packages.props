@@ -36,7 +36,7 @@
     <!-- Azure Notification Hubs -->
     <PackageVersion Include="Microsoft.Azure.NotificationHubs" Version="4.2.0" />
     <!-- Pinned: the version the Notification Hubs SDK asks for has a known vulnerability. -->
-    <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="11.0.1" />
     <!-- Azure Event Grid, Event Hubs, Data Lake Storage and Managed Redis -->
     <PackageVersion Include="Azure.Messaging.EventGrid" Version="5.0.0" />
     <PackageVersion Include="Azure.Messaging.EventGrid.Namespaces" Version="1.1.0" />
@@ -48,7 +48,7 @@
     <!-- Automatic versioning from git tags -->
     <PackageVersion Include="MinVer" Version="8.0.0" />
 
-    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
 
     <!-- Test packages -->
